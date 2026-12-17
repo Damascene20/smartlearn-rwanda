@@ -3,9 +3,8 @@ Flask-SQLAlchemy
 Flask-Login
 Flask-WTF
 Flask-Migrate
-Flask-Bcrypt
 python-dotenv
-email-validator
 gunicorn
 psycopg[binary]
+requests
 openai
