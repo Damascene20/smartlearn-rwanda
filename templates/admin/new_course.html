@@ -1,0 +1,472 @@
+
+{% extends "base.html" %}
+
+{% block title %}Add Course | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+/* ==============================
+   ADD COURSE PAGE
+============================== */
+
+.new-course-page {
+    max-width: 950px;
+    margin: 45px auto;
+    padding: 0 18px 45px;
+    color: #172554;
+}
+
+.new-course-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 15px 45px rgba(15, 23, 42, 0.09);
+}
+
+/* Header */
+
+.new-course-header {
+    position: relative;
+    padding: 35px;
+    color: #ffffff;
+    background: linear-gradient(
+        125deg,
+        #0f766e 0%,
+        #2563eb 55%,
+        #6d28d9 100%
+    );
+    overflow: hidden;
+}
+
+.new-course-header::after {
+    content: "";
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    right: -55px;
+    top: -75px;
+    border: 30px solid rgba(255,255,255,.10);
+    border-radius: 50%;
+}
+
+.new-course-header h2 {
+    font-size: 27px;
+    font-weight: 800;
+    margin: 0 0 8px;
+    position: relative;
+    z-index: 1;
+}
+
+.new-course-header p {
+    margin: 0;
+    color: rgba(255,255,255,.88);
+    font-size: 15px;
+    position: relative;
+    z-index: 1;
+}
+
+.course-header-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,.17);
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 15px;
+    font-size: 25px;
+    margin-bottom: 18px;
+}
+
+/* Form body */
+
+.new-course-body {
+    padding: 35px;
+}
+
+.form-section-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #1e293b;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e8edf5;
+}
+
+.new-course-body label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 9px;
+}
+
+.required-star {
+    color: #dc2626;
+}
+
+.new-course-body .form-control,
+.new-course-body .form-select {
+    min-height: 48px;
+    border: 1px solid #d7dfeb;
+    border-radius: 11px;
+    padding: 11px 14px;
+    font-size: 15px;
+    color: #1e293b;
+    background-color: #ffffff;
+    transition: all .2s ease;
+}
+
+.new-course-body textarea.form-control {
+    min-height: 135px;
+    resize: vertical;
+}
+
+.new-course-body .form-control::placeholder {
+    color: #94a3b8;
+}
+
+.new-course-body .form-control:focus,
+.new-course-body .form-select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 4px rgba(99,102,241,.12);
+    outline: none;
+}
+
+.form-help {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 7px;
+}
+
+/* Publish option */
+
+.publish-box {
+    height: 100%;
+    min-height: 75px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px;
+    border: 1px solid #c7d2fe;
+    border-radius: 12px;
+    background: #eef2ff;
+    transition: .2s ease;
+}
+
+.publish-box:hover {
+    background: #e0e7ff;
+    border-color: #818cf8;
+}
+
+.publish-box .form-check-input {
+    width: 21px;
+    height: 21px;
+    margin: 0;
+    cursor: pointer;
+    border-color: #818cf8;
+}
+
+.publish-box .form-check-input:checked {
+    background-color: #4f46e5;
+    border-color: #4f46e5;
+}
+
+.publish-box label {
+    margin: 0;
+    cursor: pointer;
+    color: #312e81;
+    font-size: 14px;
+}
+
+.publish-box small {
+    display: block;
+    color: #6366f1;
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 3px;
+}
+
+/* Buttons */
+
+.course-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 25px;
+    border-top: 1px solid #e8edf5;
+    margin-top: 25px;
+}
+
+.btn-create-course {
+    border: none;
+    border-radius: 11px;
+    padding: 13px 25px;
+    font-weight: 750;
+    font-size: 15px;
+    color: #ffffff;
+    background: linear-gradient(120deg, #2563eb, #6d28d9);
+    box-shadow: 0 6px 16px rgba(79,70,229,.22);
+    transition: all .25s ease;
+}
+
+.btn-create-course:hover {
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 9px 22px rgba(79,70,229,.30);
+}
+
+.btn-cancel-course {
+    border: 1px solid #cbd5e1;
+    border-radius: 11px;
+    padding: 12px 23px;
+    font-weight: 700;
+    font-size: 15px;
+    color: #475569;
+    background: #ffffff;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.btn-cancel-course:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+    border-color: #94a3b8;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .new-course-page {
+        margin: 20px auto;
+        padding: 0 12px 30px;
+    }
+
+    .new-course-header {
+        padding: 25px 22px;
+    }
+
+    .new-course-header h2 {
+        font-size: 23px;
+    }
+
+    .new-course-body {
+        padding: 23px 18px;
+    }
+
+    .course-form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .btn-create-course,
+    .btn-cancel-course {
+        width: 100%;
+        text-align: center;
+    }
+}
+</style>
+
+<div class="new-course-page">
+
+    <div class="new-course-card">
+
+        <!-- PAGE HEADER -->
+        <div class="new-course-header">
+
+            <div class="course-header-icon">
+                <i class="bi bi-journal-plus"></i>
+            </div>
+
+            <h2>Add New Course</h2>
+
+            <p>
+                Create and organize a new learning course for
+                SmartLearn Rwanda students.
+            </p>
+
+        </div>
+
+        <!-- COURSE FORM -->
+        <form method="POST" class="new-course-body">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <h5 class="form-section-title">
+                <i class="bi bi-info-circle me-2 text-primary"></i>
+                Course Information
+            </h5>
+
+            <!-- COURSE TITLE -->
+            <div class="mb-4">
+
+                <label for="title">
+                    Course Title <span class="required-star">*</span>
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="title"
+                    name="title"
+                    required
+                    maxlength="200"
+                    placeholder="e.g. Introduction to Information Technology"
+                >
+
+                <div class="form-help">
+                    Enter a clear and meaningful course title.
+                </div>
+
+            </div>
+
+            <!-- SUBJECT AND CLASS -->
+            <div class="row">
+
+                <div class="col-md-6 mb-4">
+
+                    <label for="subject">
+                        Subject <span class="required-star">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="subject"
+                        name="subject"
+                        required
+                        placeholder="e.g. ICT, Mathematics, Physics"
+                    >
+
+                </div>
+
+                <div class="col-md-6 mb-4">
+
+                    <label for="grade">
+                        Class <span class="required-star">*</span>
+                    </label>
+
+                    <select
+                        class="form-select"
+                        id="grade"
+                        name="grade"
+                        required
+                    >
+                        <option value="">Select class</option>
+
+                        {% for grade in ['S1','S2','S3','S4','S5','S6'] %}
+                            <option value="{{ grade }}">
+                                {{ grade }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <!-- LANGUAGE AND PUBLISH STATUS -->
+            <div class="row">
+
+                <div class="col-md-6 mb-4">
+
+                    <label for="language">
+                        Course Language
+                    </label>
+
+                    <select
+                        class="form-select"
+                        id="language"
+                        name="language"
+                    >
+                        <option value="en">English</option>
+                        <option value="rw">Kinyarwanda</option>
+                    </select>
+
+                </div>
+
+                <div class="col-md-6 mb-4">
+
+                    <label>Publishing Status</label>
+
+                    <div class="publish-box">
+
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            id="is_published"
+                            name="is_published"
+                            checked
+                        >
+
+                        <label for="is_published">
+                            Publish this course
+
+                            <small>
+                                Make this course available to students.
+                            </small>
+                        </label>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- DESCRIPTION -->
+            <div class="mb-4">
+
+                <label for="description">
+                    Course Description
+                </label>
+
+                <textarea
+                    class="form-control"
+                    id="description"
+                    name="description"
+                    rows="5"
+                    placeholder="Describe the course, its objectives, topics and what students will learn..."
+                ></textarea>
+
+                <div class="form-help">
+                    A good description helps students understand the course.
+                </div>
+
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="course-form-actions">
+
+                <button
+                    class="btn-create-course"
+                    type="submit"
+                >
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Create Course
+                </button>
+
+                <a
+                    class="btn-cancel-course"
+                    href="{{ url_for('manage_courses') }}"
+                >
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

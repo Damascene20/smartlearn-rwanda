@@ -1,0 +1,2370 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ lesson.title }} | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+{% set required_seconds = required_study_seconds|default(600)|int %}
+{% set current_study_seconds = study_seconds|default(0)|int %}
+{% set student_user = current_user.role == "student" %}
+{% set checkpoint_lesson = quiz_required|default(false) %}
+{% set quiz_has_passed = passed_attempt is defined and passed_attempt is not none and passed_attempt.passed %}
+{% set lesson_is_completed = completed|default(false) %}
+{% set certificate_total = certificate_required|default(10)|int %}
+{% set certificate_done = certificate_progress|default(0)|int %}
+{% set certificate_percent = ((certificate_done / certificate_total) * 100)|int if certificate_total > 0 else 0 %}
+{% set quiz_total = quiz_question_count|default(20)|int %}
+{% set quiz_pass = quiz_pass_mark|default(14)|int %}
+{% set quiz_percentage = quiz_pass_percentage|default(70)|int %}
+
+<style>
+:root {
+    --lp-primary:#3157d5;
+    --lp-purple:#7655dc;
+    --lp-dark:#172554;
+    --lp-text:#334155;
+    --lp-muted:#64748b;
+    --lp-border:#e8edf5;
+    --lp-green:#10b981;
+    --lp-shadow:0 8px 28px rgba(15,23,42,.055);
+    --lp-radius:17px;
+}
+
+.lesson-page {
+    max-width:1500px;
+    margin:auto;
+    padding:25px 22px 55px;
+    color:var(--lp-text);
+}
+
+.lesson-breadcrumb {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:22px;
+    color:var(--lp-muted);
+    font-size:12px;
+}
+
+.lesson-breadcrumb a {
+    color:var(--lp-primary);
+    text-decoration:none;
+    font-weight:700;
+}
+
+.lesson-hero {
+    position:relative;
+    overflow:hidden;
+    padding:32px;
+    border-radius:22px;
+    background:linear-gradient(120deg,#172554,#3157d5 65%,#7655dc);
+    color:white;
+    margin-bottom:25px;
+    box-shadow:0 12px 30px rgba(49,87,213,.16);
+}
+
+.lesson-hero:after {
+    content:"";
+    position:absolute;
+    width:260px;
+    height:260px;
+    right:-90px;
+    top:-120px;
+    border:35px solid rgba(255,255,255,.07);
+    border-radius:50%;
+}
+
+.hero-content {
+    position:relative;
+    z-index:1;
+}
+
+.hero-tag {
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:7px 12px;
+    border-radius:30px;
+    background:rgba(255,255,255,.14);
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.5px;
+}
+
+.lesson-hero h1 {
+    max-width:800px;
+    margin:15px 0 8px;
+    font-size:clamp(23px,3.5vw,34px);
+    font-weight:850;
+    line-height:1.25;
+}
+
+.lesson-hero p {
+    color:#dbeafe;
+    font-size:14px;
+    margin:0;
+    line-height:1.7;
+}
+
+.lesson-layout {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 340px;
+    gap:24px;
+    align-items:start;
+}
+
+.lesson-main,.lesson-sidebar {
+    min-width:0;
+}
+
+.lesson-sidebar {
+    position:sticky;
+    top:18px;
+}
+
+.lesson-card,.sidebar-card {
+    background:white;
+    border:1px solid var(--lp-border);
+    border-radius:var(--lp-radius);
+    box-shadow:var(--lp-shadow);
+    margin-bottom:20px;
+}
+
+.lesson-card {
+    padding:27px;
+}
+
+.sidebar-card {
+    padding:20px;
+}
+
+.section-heading {
+    display:flex;
+    align-items:center;
+    gap:11px;
+    margin:0 0 20px;
+    color:var(--lp-dark);
+    font-size:18px;
+    font-weight:850;
+}
+
+.section-icon {
+    width:39px;
+    height:39px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:12px;
+    background:#eef2ff;
+    color:var(--lp-primary);
+}
+
+.lesson-content {
+    color:#334155;
+    font-size:15px;
+    line-height:1.95;
+    overflow-wrap:anywhere;
+}
+
+.lesson-content p {
+    margin:0 0 14px;
+}
+
+.lesson-content ul,.lesson-content ol {
+    padding-left:26px;
+    margin:12px 0 18px;
+}
+
+.lesson-content li {
+    margin-bottom:7px;
+}
+
+.lesson-content img {
+    max-width:100%;
+    height:auto;
+    border-radius:12px;
+}
+
+.lesson-content h1,.lesson-content h2,
+.lesson-content h3,.lesson-content h4 {
+    color:var(--lp-dark);
+    line-height:1.4;
+    margin:23px 0 12px;
+}
+
+.lesson-content table {
+    width:100%;
+    border-collapse:collapse;
+    margin:20px 0;
+}
+
+.lesson-content th,.lesson-content td {
+    border:1px solid var(--lp-border);
+    padding:11px;
+    text-align:left;
+}
+
+.lesson-content pre {
+    padding:17px;
+    overflow-x:auto;
+    border-radius:12px;
+    background:#101b35;
+    color:#e2e8f0;
+}
+
+.lesson-content blockquote {
+    padding:14px 18px;
+    border-left:4px solid var(--lp-primary);
+    background:#f5f7ff;
+    border-radius:0 12px 12px 0;
+}
+
+/* VIDEO */
+
+.video-wrapper {
+    margin-top:30px;
+    padding-top:25px;
+    border-top:1px solid var(--lp-border);
+}
+
+.video-container {
+    width:100%;
+    position:relative;
+    overflow:hidden;
+    aspect-ratio:16/9;
+    background:#101b35;
+    border-radius:16px;
+    box-shadow:0 10px 25px rgba(15,23,42,.12);
+}
+
+.video-container iframe,.video-container video {
+    display:block;
+    width:100%;
+    height:100%;
+    border:0;
+    background:#101b35;
+    object-fit:contain;
+}
+
+.video-loading {
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+    font-size:13px;
+    background:#101b35;
+    z-index:2;
+}
+
+.video-error {
+    display:none;
+    padding:20px;
+    margin-top:12px;
+    background:#fff7ed;
+    border:1px solid #fed7aa;
+    border-radius:12px;
+    color:#9a3412;
+    font-size:13px;
+    line-height:1.7;
+}
+
+/* READING PROGRESS */
+
+.reading-card {
+    padding:22px;
+    border:1px solid var(--lp-border);
+    border-radius:19px;
+    background:white;
+    box-shadow:var(--lp-shadow);
+    margin-bottom:18px;
+}
+
+.reading-progress-header {
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:12px;
+    font-size:12px;
+    font-weight:750;
+}
+
+.reading-progress-header span:last-child {
+    color:var(--lp-primary);
+}
+
+.reading-progress-track,.study-progress-track,
+.certificate-progress-track {
+    width:100%;
+    height:9px;
+    background:#e5eaf1;
+    border-radius:30px;
+    overflow:hidden;
+}
+
+.reading-progress-fill,.study-progress-fill,
+.certificate-progress-fill {
+    height:100%;
+    width:0;
+    border-radius:30px;
+    background:linear-gradient(90deg,#3157d5,#7655dc);
+    transition:width .4s ease;
+}
+
+/* TIMER */
+
+.study-timer-card {
+    padding:23px;
+    border-radius:19px;
+    color:white;
+    background:linear-gradient(135deg,#2449c7,#3157d5 55%,#7655dc);
+    box-shadow:0 12px 25px rgba(49,87,213,.19);
+    margin-bottom:17px;
+}
+
+.study-timer-label {
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:.8px;
+    color:#e0e7ff;
+}
+
+.study-timer-value {
+    font-size:clamp(30px,3vw,39px);
+    font-weight:900;
+    letter-spacing:-1.5px;
+    margin:22px 0 17px;
+    font-variant-numeric:tabular-nums;
+    line-height:1;
+}
+
+.active-session {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    color:#e0f2fe;
+    font-weight:650;
+}
+
+.active-dot {
+    width:8px;
+    height:8px;
+    background:#6ee7b7;
+    border-radius:50%;
+}
+
+.timer-divider {
+    height:1px;
+    background:rgba(255,255,255,.2);
+    margin:20px 0 15px;
+}
+
+.timer-instruction {
+    color:#e0e7ff;
+    font-size:12px;
+    line-height:1.8;
+    margin:0;
+}
+
+.study-requirement-card {
+    padding:22px;
+    border:1px solid var(--lp-border);
+    border-radius:19px;
+    background:white;
+    box-shadow:var(--lp-shadow);
+    margin-bottom:18px;
+}
+
+.study-requirement-heading {
+    font-size:15px;
+    font-weight:850;
+    color:var(--lp-dark);
+    margin-bottom:22px;
+}
+
+.study-requirement-numbers {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin-bottom:18px;
+}
+
+.study-requirement-number {
+    font-size:25px;
+    font-weight:900;
+    color:var(--lp-primary);
+}
+
+.study-requirement-caption {
+    font-size:11px;
+    color:var(--lp-muted);
+}
+
+.study-requirement-footer {
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:12px;
+    font-size:11px;
+    color:var(--lp-muted);
+}
+
+.study-error {
+    display:none;
+    margin-bottom:18px;
+    padding:12px;
+    background:#fef2f2;
+    border:1px solid #fecaca;
+    color:#b91c1c;
+    border-radius:10px;
+    font-size:12px;
+    line-height:1.6;
+}
+
+/* ASSESSMENT */
+
+.assessment-navigation,.linked-questions-card {
+    padding:20px;
+    margin-bottom:18px;
+    border:1px solid #dbe5ff;
+    border-radius:17px;
+    background:linear-gradient(135deg,#f5f8ff,#f8f5ff);
+}
+
+.assessment-navigation h3,.linked-questions-card h3 {
+    color:var(--lp-dark);
+    font-size:14px;
+    font-weight:850;
+    margin:0 0 8px;
+}
+
+.assessment-navigation p,.linked-questions-card p {
+    color:var(--lp-muted);
+    font-size:11px;
+    line-height:1.7;
+    margin:12px 0 0;
+}
+
+.go-to-assessment-btn,.linked-questions-button {
+    display:block;
+    width:100%;
+    padding:14px 15px;
+    border:0;
+    border-radius:12px;
+    background:linear-gradient(110deg,#3157d5,#7655dc);
+    color:white;
+    font-size:13px;
+    font-weight:850;
+    cursor:pointer;
+    transition:.25s ease;
+}
+
+.go-to-assessment-btn:hover:not(:disabled),
+.linked-questions-button:hover:not(:disabled) {
+    transform:translateY(-2px);
+    box-shadow:0 8px 20px rgba(49,87,213,.2);
+}
+
+.go-to-assessment-btn:disabled,
+.linked-questions-button:disabled {
+    background:#94a3b8;
+    cursor:not-allowed;
+    opacity:.75;
+}
+
+#lessonQuiz {
+    scroll-margin-top:25px;
+}
+
+.quiz-section {
+    margin-top:22px;
+}
+
+.quiz-intro {
+    padding:20px;
+    margin-bottom:20px;
+    border:1px solid #dbe5ff;
+    border-radius:15px;
+    background:linear-gradient(135deg,#f5f8ff,#f8f5ff);
+}
+
+.quiz-intro h3 {
+    color:var(--lp-dark);
+    font-size:16px;
+    font-weight:850;
+    margin:0 0 8px;
+}
+
+.quiz-intro p {
+    color:var(--lp-muted);
+    font-size:12px;
+    line-height:1.8;
+    margin:0;
+}
+
+.quiz-rules {
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px;
+    margin-top:14px;
+}
+
+.quiz-rule {
+    padding:7px 11px;
+    background:white;
+    border:1px solid #e1e8f8;
+    border-radius:30px;
+    color:var(--lp-primary);
+    font-size:11px;
+    font-weight:800;
+}
+
+.quiz-question {
+    padding:20px;
+    margin-bottom:15px;
+    border:1px solid var(--lp-border);
+    border-radius:15px;
+    background:white;
+}
+
+.quiz-question-title {
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    color:var(--lp-dark);
+    font-size:14px;
+    font-weight:800;
+    line-height:1.7;
+    margin-bottom:15px;
+}
+
+.quiz-number {
+    width:29px;
+    height:29px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:9px;
+    background:#eef2ff;
+    color:var(--lp-primary);
+    font-size:12px;
+    font-weight:900;
+}
+
+.quiz-option {
+    display:flex;
+    align-items:flex-start;
+    gap:11px;
+    padding:12px 14px;
+    margin-top:9px;
+    border:1px solid #e8edf5;
+    border-radius:11px;
+    background:white;
+    cursor:pointer;
+    color:var(--lp-text);
+    font-size:13px;
+    line-height:1.6;
+    transition:.2s ease;
+}
+
+.quiz-option:hover {
+    border-color:#a5b4fc;
+    background:#f8faff;
+}
+
+.quiz-option input {
+    margin-top:4px;
+    accent-color:var(--lp-primary);
+}
+
+.quiz-option:has(input:checked) {
+    border-color:var(--lp-primary);
+    background:#f0f4ff;
+}
+
+.quiz-submit,.complete-button {
+    width:100%;
+    padding:14px 18px;
+    border:0;
+    border-radius:12px;
+    background:linear-gradient(110deg,#3157d5,#7655dc);
+    color:white;
+    font-size:13px;
+    font-weight:850;
+    cursor:pointer;
+    transition:.2s ease;
+}
+
+.quiz-submit:hover:not(:disabled),
+.complete-button:hover:not(:disabled) {
+    transform:translateY(-2px);
+    box-shadow:0 8px 18px rgba(49,87,213,.18);
+}
+
+.quiz-submit:disabled,.complete-button:disabled {
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.quiz-result {
+    padding:17px;
+    margin-bottom:17px;
+    border-radius:13px;
+    font-size:13px;
+    line-height:1.7;
+}
+
+.quiz-result.passed {
+    color:#047857;
+    background:#ecfdf5;
+    border:1px solid #a7f3d0;
+}
+
+.quiz-result.failed {
+    color:#92400e;
+    background:#fffbeb;
+    border:1px solid #fde68a;
+}
+
+.quiz-attempt-row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:12px 0;
+    border-bottom:1px solid var(--lp-border);
+    font-size:12px;
+}
+
+.quiz-attempt-row:last-child {
+    border-bottom:0;
+}
+
+.quiz-passed {
+    color:#059669;
+    font-weight:850;
+}
+
+.quiz-failed {
+    color:#d97706;
+    font-weight:850;
+}
+
+.assessment-locked {
+    padding:28px 20px;
+    text-align:center;
+    border:1px dashed #a5b4fc;
+    border-radius:15px;
+    background:#f8faff;
+}
+
+.assessment-locked[hidden],
+#assessmentContent[hidden] {
+    display:none !important;
+}
+
+.assessment-locked-icon {
+    width:55px;
+    height:55px;
+    margin:0 auto 14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:16px;
+    background:#eef2ff;
+    color:var(--lp-primary);
+    font-size:22px;
+}
+
+.assessment-locked h3 {
+    color:var(--lp-dark);
+    font-size:16px;
+    font-weight:850;
+    margin:0 0 8px;
+}
+
+.assessment-locked p {
+    color:var(--lp-muted);
+    font-size:12px;
+    line-height:1.7;
+    margin:0;
+}
+
+/* CERTIFICATE */
+
+.certificate-progress-card {
+    padding:20px;
+    margin-bottom:18px;
+    border:1px solid #e0e7ff;
+    border-radius:17px;
+    background:linear-gradient(135deg,#f5f8ff,#faf7ff);
+}
+
+.certificate-progress-card h3 {
+    margin:0 0 9px;
+    color:var(--lp-dark);
+    font-size:14px;
+    font-weight:850;
+}
+
+.certificate-progress-card p {
+    color:var(--lp-muted);
+    font-size:11px;
+    line-height:1.7;
+    margin:0 0 15px;
+}
+
+.certificate-progress-numbers {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+    color:var(--lp-dark);
+    font-size:12px;
+    font-weight:800;
+}
+
+/* SIDEBAR */
+
+.sidebar-title {
+    display:flex;
+    align-items:center;
+    gap:9px;
+    color:var(--lp-dark);
+    font-size:14px;
+    font-weight:850;
+    margin:0 0 17px;
+}
+
+.sidebar-title i {
+    color:var(--lp-primary);
+}
+
+.sidebar-stat {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    padding:12px 0;
+    border-bottom:1px solid var(--lp-border);
+    font-size:12px;
+}
+
+.sidebar-stat:last-child {
+    border-bottom:0;
+}
+
+.sidebar-stat span {
+    color:var(--lp-muted);
+}
+
+.sidebar-stat strong {
+    color:var(--lp-dark);
+    text-align:right;
+    overflow-wrap:anywhere;
+}
+
+.learning-tips {
+    list-style:none;
+    margin:0;
+    padding:0;
+}
+
+.learning-tips li {
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:11px 0;
+    border-bottom:1px solid var(--lp-border);
+    color:var(--lp-muted);
+    font-size:12px;
+    line-height:1.7;
+}
+
+.learning-tips li:last-child {
+    border-bottom:0;
+}
+
+.learning-tips i {
+    color:var(--lp-green);
+    margin-top:3px;
+}
+
+/* COMPLETION */
+
+.completion-card {
+    padding:24px;
+    background:white;
+    border:1px solid var(--lp-border);
+    border-radius:17px;
+    box-shadow:var(--lp-shadow);
+    margin-top:22px;
+}
+
+.completed-message {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:17px;
+    background:#ecfdf5;
+    color:#047857;
+    border:1px solid #a7f3d0;
+    border-radius:13px;
+    font-size:13px;
+    font-weight:800;
+}
+
+.completed-message i {
+    font-size:22px;
+}
+
+.next-lesson-button {
+    display:block;
+    margin-top:17px;
+    padding:17px 19px;
+    border:1px solid #c7d2fe;
+    border-radius:14px;
+    background:linear-gradient(120deg,#f5f8ff,#f8f5ff);
+    color:#1e3a8a;
+    text-decoration:none;
+    transition:.2s ease;
+}
+
+.next-lesson-button:hover {
+    transform:translateY(-2px);
+    border-color:#818cf8;
+    box-shadow:0 8px 18px rgba(49,87,213,.10);
+    color:#1e3a8a;
+}
+
+.next-label {
+    display:block;
+    margin-bottom:8px;
+    color:#3157d5;
+    font-size:11px;
+    font-weight:900;
+    text-transform:uppercase;
+}
+
+.next-title {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    font-size:15px;
+    font-weight:850;
+    line-height:1.5;
+}
+
+.course-finished-message {
+    margin-top:17px;
+    padding:16px;
+    border:1px solid #bfdbfe;
+    border-radius:13px;
+    background:#eff6ff;
+    color:#1e40af;
+    font-size:13px;
+    font-weight:750;
+    line-height:1.7;
+}
+
+@media(max-width:1050px) {
+    .lesson-layout {
+        grid-template-columns:minmax(0,1fr) 300px;
+        gap:17px;
+    }
+}
+
+@media(max-width:850px) {
+    .lesson-layout {
+        grid-template-columns:1fr;
+    }
+
+    .lesson-sidebar {
+        position:static;
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:15px;
+    }
+}
+
+@media(max-width:600px) {
+    .lesson-page {
+        padding:15px 10px 35px;
+    }
+
+    .lesson-hero {
+        padding:23px 19px;
+    }
+
+    .lesson-card {
+        padding:19px;
+    }
+
+    .lesson-sidebar {
+        display:flex;
+        flex-direction:column;
+    }
+
+    .study-timer-value {
+        font-size:35px;
+    }
+
+    .quiz-question {
+        padding:15px;
+    }
+}
+</style>
+
+<div class="lesson-page">
+
+    <nav class="lesson-breadcrumb">
+        <a href="{{ url_for('dashboard') }}">
+            <i class="fas fa-home"></i> Dashboard
+        </a>
+
+        <i class="fas fa-chevron-right"></i>
+
+        {% if course %}
+            <a href="{{ url_for('course_detail', course_id=course.id) }}">
+                {{ course.title }}
+            </a>
+            <i class="fas fa-chevron-right"></i>
+        {% endif %}
+
+        <span>{{ lesson.title }}</span>
+    </nav>
+
+    <header class="lesson-hero">
+        <div class="hero-content">
+
+            <span class="hero-tag">
+                <i class="fas fa-graduation-cap"></i>
+                SMARTLEARN RWANDA LEARNING
+            </span>
+
+            <h1>{{ lesson.title }}</h1>
+
+            <p>
+                {% if course %}
+                    {{ course.title }}
+                {% else %}
+                    Learn, practice and develop your knowledge.
+                {% endif %}
+            </p>
+
+            {% if student_user %}
+                <p style="margin-top:12px;font-weight:700;">
+                    {% if checkpoint_lesson %}
+                        <i class="fas fa-clipboard-check"></i>
+                        Assessment checkpoint lesson
+                    {% else %}
+                        <i class="fas fa-book-open"></i>
+                        Regular learning lesson
+                    {% endif %}
+                </p>
+            {% endif %}
+
+        </div>
+    </header>
+
+    <div class="lesson-layout">
+
+        <main class="lesson-main">
+
+            <!-- LESSON CONTENT -->
+
+            <section class="lesson-card">
+
+                <h2 class="section-heading">
+                    <span class="section-icon">
+                        <i class="fas fa-book-open"></i>
+                    </span>
+                    Lesson Content
+                </h2>
+
+                {% if lesson.image %}
+                    <div style="margin-bottom:25px;">
+                        <img
+                            src="{{ url_for('static', filename='uploads/lessons/' ~ lesson.image) }}"
+                            alt="{{ lesson.title }}"
+                            loading="lazy"
+                            style="display:block;width:100%;max-height:450px;object-fit:contain;background:#f8fafc;border-radius:15px;border:1px solid #e8edf5;">
+                    </div>
+                {% endif %}
+
+                <div class="lesson-content" id="lessonContent">
+                    {{ lesson_content|default(lesson.content or '', true)|safe }}
+                </div>
+
+                <!-- VIDEO -->
+
+                {% if lesson.video_url %}
+                    <div class="video-wrapper">
+
+                        <h2 class="section-heading">
+                            <span class="section-icon">
+                                <i class="fas fa-play-circle"></i>
+                            </span>
+                            Lesson Video
+                        </h2>
+
+                        <div
+                            class="video-container"
+                            id="lessonVideoContainer"
+                            data-video-url="{{ lesson.video_url|e }}">
+
+                            <div class="video-loading" id="videoLoading">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                &nbsp; Loading lesson video...
+                            </div>
+
+                        </div>
+
+                        <div class="video-error" id="videoError">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <strong>Unable to play this video inside SmartLearn.</strong>
+                            The provider may block embedded playback or the URL may be unsupported.
+                        </div>
+
+                        <p style="margin-top:12px;text-align:center;">
+                            <a
+                                id="openExternalVideo"
+                                href="{{ lesson.video_url|e }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style="display:inline-flex;align-items:center;gap:8px;color:#3157d5;font-weight:800;text-decoration:none;">
+
+                                <i class="fas fa-external-link-alt"></i>
+                                Open video in a new tab
+                            </a>
+                        </p>
+
+                    </div>
+                {% endif %}
+
+            </section>
+
+            {% if student_user %}
+
+                <!-- READING PROGRESS -->
+
+                <section class="reading-card">
+
+                    <div class="reading-progress-header">
+                        <span>
+                            <i class="fas fa-book-reader"></i>
+                            Your Reading Progress
+                        </span>
+
+                        <span id="readingPercentage">
+                            {{ reading_position|default(0)|int }}%
+                        </span>
+                    </div>
+
+                    <div class="reading-progress-track">
+                        <div
+                            class="reading-progress-fill"
+                            id="readingProgressBar"
+                            style="width:{{ reading_position|default(0)|int }}%;">
+                        </div>
+                    </div>
+
+                </section>
+
+                {% if checkpoint_lesson %}
+
+                    <!-- LINKED ASSESSMENT -->
+
+                    <section class="linked-questions-card">
+
+                        <h3>
+                            <i class="fas fa-link"></i>
+                            Linked Assessment Questions
+                        </h3>
+
+                        <p>
+                            Your teacher has linked assessment questions to this lesson.
+                            You can attempt the assessment immediately. You must pass it
+                            and complete 10 minutes of active study to finish this lesson.
+                        </p>
+
+                        <button
+                            type="button"
+                            id="linkedQuestionsButton"
+                            class="linked-questions-button">
+
+                            <i class="fas fa-arrow-down"></i>
+                            Open Linked Questions
+                        </button>
+
+                        <p id="linkedQuestionsStatus">
+                            {% if quiz_has_passed %}
+                                <i class="fas fa-check-circle"></i>
+                                You have already passed this checkpoint.
+                            {% else %}
+                                <i class="fas fa-check-circle"></i>
+                                Your linked questions are available now.
+                            {% endif %}
+                        </p>
+
+                    </section>
+
+                    <!-- QUIZ -->
+
+                    <section class="lesson-card quiz-section" id="lessonQuiz">
+
+                        <h2 class="section-heading">
+                            <span class="section-icon">
+                                <i class="fas fa-clipboard-check"></i>
+                            </span>
+                            Learning Assessment
+                        </h2>
+
+                        <div class="quiz-intro">
+
+                            <h3>Test Your Understanding</h3>
+
+                            <p>
+                                This checkpoint assessment covers the learning material
+                                in this lesson. Answer all questions carefully. You need
+                                at least {{ quiz_percentage }}% to pass. You may retry if necessary.
+                            </p>
+
+                            <div class="quiz-rules">
+
+                                <span class="quiz-rule">
+                                    <i class="fas fa-question-circle"></i>
+                                    {{ quiz_total }} Questions
+                                </span>
+
+                                <span class="quiz-rule">
+                                    <i class="fas fa-check-circle"></i>
+                                    Pass: {{ quiz_pass }}/{{ quiz_total }}
+                                </span>
+
+                                <span class="quiz-rule">
+                                    <i class="fas fa-percentage"></i>
+                                    {{ quiz_percentage }}% Required
+                                </span>
+
+                                <span class="quiz-rule">
+                                    <i class="fas fa-redo"></i>
+                                    Unlimited Attempts
+                                </span>
+
+                            </div>
+                        </div>
+
+                        <div
+                            class="assessment-locked"
+                            id="assessmentLocked"
+                            hidden>
+
+                            <div class="assessment-locked-icon">
+                                <i class="fas fa-lock"></i>
+                            </div>
+
+                            <h3>Assessment Unavailable</h3>
+
+                            <p>
+                                No assessment is currently available for this lesson.
+                                Please contact your teacher.
+                            </p>
+
+                        </div>
+
+                        <div id="assessmentContent">
+
+                            {% if passed_attempt %}
+
+                                <div class="quiz-result passed">
+                                    <strong>
+                                        <i class="fas fa-check-circle"></i>
+                                        Assessment Passed!
+                                    </strong>
+                                    <br>
+                                    Your qualifying result is
+                                    {{ passed_attempt.score }}/{{ passed_attempt.total_questions }}.
+                                    You have satisfied the assessment requirement.
+                                </div>
+
+                            {% elif quiz_attempts %}
+
+                                {% set latest_attempt = quiz_attempts[0] %}
+
+                                <div class="quiz-result failed">
+                                    <strong>
+                                        <i class="fas fa-info-circle"></i>
+                                        Keep Practising
+                                    </strong>
+                                    <br>
+                                    Your latest result is
+                                    {{ latest_attempt.score }}/{{ latest_attempt.total_questions }}.
+                                    You can try again.
+                                </div>
+
+                            {% endif %}
+
+                            {% if quiz and quiz_questions and not quiz_has_passed %}
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('lesson', lesson_id=lesson.id) }}"
+                                    id="lessonQuizForm">
+
+                                    {% if csrf_token is defined %}
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}">
+                                    {% endif %}
+
+                                    <input type="hidden" name="action" value="submit_quiz">
+
+                                    {% for question in quiz_questions %}
+
+                                        <div class="quiz-question">
+
+                                            <div class="quiz-question-title">
+                                                <span class="quiz-number">{{ loop.index }}</span>
+                                                <span>{{ question.question_text }}</span>
+                                            </div>
+
+                                            {% set option_values = [
+                                                ('A', question.option_a),
+                                                ('B', question.option_b),
+                                                ('C', question.option_c),
+                                                ('D', question.option_d)
+                                            ] %}
+
+                                            {% for option_letter, option_text in option_values %}
+
+                                                <label class="quiz-option">
+                                                    <input
+                                                        type="radio"
+                                                        name="question_{{ question.id }}"
+                                                        value="{{ option_letter }}"
+                                                        required>
+
+                                                    <span>
+                                                        <strong>{{ option_letter }}.</strong>
+                                                        {{ option_text }}
+                                                    </span>
+                                                </label>
+
+                                            {% endfor %}
+
+                                        </div>
+
+                                    {% endfor %}
+
+                                    <button
+                                        type="submit"
+                                        class="quiz-submit"
+                                        id="submitQuizButton">
+
+                                        <i class="fas fa-paper-plane"></i>
+                                        Submit Assessment
+                                    </button>
+
+                                </form>
+
+                            {% elif quiz_has_passed %}
+
+                                <div class="completed-message">
+                                    <i class="fas fa-award"></i>
+                                    <span>
+                                        You have already passed this assessment.
+                                        Your quiz requirement is complete.
+                                    </span>
+                                </div>
+
+                            {% else %}
+
+                                <div class="quiz-result failed">
+                                    <strong>
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        Assessment Not Available
+                                    </strong>
+                                    <br>
+                                    Your teacher has not yet provided a complete
+                                    assessment for this checkpoint. Please contact your teacher.
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                        <!-- ASSESSMENT HISTORY -->
+
+                        {% if quiz_attempts %}
+
+                            <div style="margin-top:25px;">
+
+                                <h3 class="sidebar-title">
+                                    <i class="fas fa-history"></i>
+                                    Assessment History
+                                </h3>
+
+                                {% for attempt in quiz_attempts %}
+
+                                    <div class="quiz-attempt-row">
+
+                                        <div>
+                                            <strong>Attempt {{ loop.index }}</strong>
+
+                                            <div style="color:#64748b;margin-top:4px;">
+                                                {{ attempt.created_at.strftime('%d %b %Y, %H:%M') if attempt.created_at else 'Date unavailable' }}
+                                            </div>
+                                        </div>
+
+                                        <div style="text-align:right;">
+                                            <strong>
+                                                {{ attempt.score }}/{{ attempt.total_questions }}
+                                            </strong>
+
+                                            <div class="{% if attempt.passed %}quiz-passed{% else %}quiz-failed{% endif %}">
+                                                {{ 'Passed' if attempt.passed else 'Not passed' }}
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                        {% endif %}
+
+                    </section>
+
+                {% endif %}
+
+                <!-- LESSON COMPLETION -->
+
+                <section class="completion-card">
+
+                    <h2 class="section-heading">
+                        <span class="section-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </span>
+                        Lesson Completion
+                    </h2>
+
+                    {% if lesson_is_completed %}
+
+                        <div class="completed-message">
+                            <i class="fas fa-check-circle"></i>
+                            <span>
+                                Congratulations! You have successfully completed this lesson.
+                            </span>
+                        </div>
+
+                        {% if next_lesson and next_lesson_url %}
+
+                            <a
+                                href="{{ next_lesson_url }}"
+                                class="next-lesson-button"
+                                id="nextLessonLink">
+
+                                <span class="next-label">
+                                    <i class="fas fa-arrow-right"></i>
+                                    Continue Learning
+                                </span>
+
+                                <span class="next-title">
+                                    <span>Next: {{ next_lesson.title }}</span>
+                                    <i class="fas fa-chevron-right"></i>
+                                </span>
+
+                            </a>
+
+                        {% else %}
+
+                            <div class="course-finished-message">
+                                <i class="fas fa-flag-checkered"></i>
+                                You have completed all lessons in this course. Well done!
+                            </div>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('lesson', lesson_id=lesson.id) }}"
+                            id="completeLessonForm">
+
+                            {% if csrf_token is defined %}
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}">
+                            {% endif %}
+
+                            <input type="hidden" name="action" value="complete_lesson">
+
+                            <button
+                                type="submit"
+                                class="complete-button"
+                                id="completeLessonButton"
+                                disabled>
+
+                                <i class="fas fa-lock"></i>
+                                Complete Lesson
+                            </button>
+
+                            <p
+                                id="completionMessage"
+                                style="text-align:center;color:#64748b;font-size:12px;margin:13px 0 0;">
+
+                                Complete 10 minutes of active study
+                                {% if checkpoint_lesson and not quiz_has_passed %}
+                                    and pass the assessment
+                                {% endif %}
+                                to complete this lesson.
+
+                            </p>
+
+                        </form>
+
+                    {% endif %}
+
+                </section>
+
+            {% endif %}
+
+        </main>
+
+        <!-- RIGHT SIDEBAR -->
+
+        <aside class="lesson-sidebar">
+
+            {% if student_user %}
+
+                {% if not lesson_is_completed %}
+
+                    <section class="study-timer-card">
+
+                        <div class="study-timer-label">
+                            ACTIVE STUDY TIME
+                        </div>
+
+                        <div class="study-timer-value" id="studyTimer">
+                            00:00:00
+                        </div>
+
+                        <div class="active-session">
+                            <span class="active-dot"></span>
+                            <span>Active study session</span>
+                        </div>
+
+                        <div class="timer-divider"></div>
+
+                        <p class="timer-instruction">
+                            Minimum required study time: 10 minutes.
+                            Keep this lesson open and visible while studying.
+                        </p>
+
+                    </section>
+
+                    <section class="study-requirement-card">
+
+                        <h3 class="study-requirement-heading">
+                            Study Requirement
+                        </h3>
+
+                        <div class="study-requirement-numbers">
+
+                            <div class="study-requirement-number">
+                                <span id="studyMinutes">
+                                    {{ current_study_seconds // 60 }}
+                                </span> / 10
+                            </div>
+
+                            <span class="study-requirement-caption">
+                                Minutes completed
+                            </span>
+
+                        </div>
+
+                        <div class="study-progress-track">
+                            <div
+                                class="study-progress-fill"
+                                id="studyProgressBar"
+                                style="width:{{ [((current_study_seconds / required_seconds) * 100)|int, 100]|min if required_seconds > 0 else 0 }}%;">
+                            </div>
+                        </div>
+
+                        <div class="study-requirement-footer">
+                            <span id="studyProgressText">
+                                {{ [((current_study_seconds / required_seconds) * 100)|int, 100]|min if required_seconds > 0 else 0 }}% completed
+                            </span>
+                            <span>10 minutes required</span>
+                        </div>
+
+                    </section>
+
+                    {% if checkpoint_lesson %}
+
+                        <section class="assessment-navigation">
+
+                            <h3>
+                                <i class="fas fa-clipboard-check"></i>
+                                Assessment Navigation
+                            </h3>
+
+                            <button
+                                type="button"
+                                id="goToAssessmentBtn"
+                                class="go-to-assessment-btn">
+
+                                <i class="fas fa-arrow-down"></i>
+                                Go to Assessment
+                            </button>
+
+                            <p id="assessmentUnlockMessage">
+                                {% if quiz_has_passed %}
+                                    <i class="fas fa-check-circle"></i>
+                                    You have already passed this assessment.
+                                {% else %}
+                                    <i class="fas fa-check-circle"></i>
+                                    Your assessment is available now.
+                                {% endif %}
+                            </p>
+
+                        </section>
+
+                    {% endif %}
+
+                    <div class="study-error" id="studyError"></div>
+
+                {% else %}
+
+                    <section class="completed-message">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Lesson successfully completed.</span>
+                    </section>
+
+                {% endif %}
+
+                <!-- CERTIFICATE PROGRESS -->
+
+                <section class="certificate-progress-card">
+
+                    <h3>
+                        <i class="fas fa-award"></i>
+                        Certificate Progress
+                    </h3>
+
+                    <p>
+                        Complete at least 10 distinct lessons and satisfy
+                        the required checkpoint assessments to qualify
+                        for your learning certificate.
+                    </p>
+
+                    <div class="certificate-progress-numbers">
+                        <span>
+                            {{ certificate_done }} / {{ certificate_total }} lessons
+                        </span>
+                        <span>{{ [certificate_percent,100]|min }}%</span>
+                    </div>
+
+                    <div class="certificate-progress-track">
+                        <div
+                            class="certificate-progress-fill"
+                            style="width:{{ [certificate_percent,100]|min }}%;">
+                        </div>
+                    </div>
+
+                    {% if certificate %}
+
+                        <p style="margin-top:14px;color:#047857;font-weight:800;">
+                            <i class="fas fa-check-circle"></i>
+                            Certificate issued.
+                        </p>
+
+                    {% elif certificate_done >= certificate_total %}
+
+                        <p style="margin-top:14px;color:#047857;font-weight:800;">
+                            <i class="fas fa-check-circle"></i>
+                            Lesson count completed. Checkpoint requirements may still apply.
+                        </p>
+
+                    {% else %}
+
+                        <p style="margin-top:14px;">
+                            {{ certificate_total - certificate_done }}
+                            more completed lessons required.
+                        </p>
+
+                    {% endif %}
+
+                </section>
+
+            {% endif %}
+
+            <!-- LESSON INFORMATION -->
+
+            <section class="sidebar-card">
+
+                <h3 class="sidebar-title">
+                    <i class="fas fa-info-circle"></i>
+                    Lesson Information
+                </h3>
+
+                <div class="sidebar-stat">
+                    <span>Lesson</span>
+                    <strong>{{ lesson.title }}</strong>
+                </div>
+
+                {% if course %}
+                    <div class="sidebar-stat">
+                        <span>Course</span>
+                        <strong>{{ course.title }}</strong>
+                    </div>
+                {% endif %}
+
+                <div class="sidebar-stat">
+                    <span>Status</span>
+                    <strong>
+                        {{ 'Completed' if lesson_is_completed else 'In Progress' }}
+                    </strong>
+                </div>
+
+                {% if student_user %}
+                    <div class="sidebar-stat">
+                        <span>Assessment</span>
+                        <strong id="assessmentStatus">
+                            {% if not checkpoint_lesson %}
+                                Not required
+                            {% elif quiz_has_passed %}
+                                Passed
+                            {% else %}
+                                Available
+                            {% endif %}
+                        </strong>
+                    </div>
+                {% endif %}
+
+            </section>
+
+            <!-- LEARNING TIPS -->
+
+            <section class="sidebar-card">
+
+                <h3 class="sidebar-title">
+                    <i class="fas fa-lightbulb"></i>
+                    Learning Tips
+                </h3>
+
+                <ul class="learning-tips">
+                    <li><i class="fas fa-check-circle"></i> Read the lesson carefully.</li>
+                    <li><i class="fas fa-check-circle"></i> Take notes of important ideas.</li>
+                    <li><i class="fas fa-check-circle"></i> Practice the examples.</li>
+                    <li><i class="fas fa-check-circle"></i> Review what you have learned.</li>
+                    <li><i class="fas fa-check-circle"></i> Ask your teacher when you need help.</li>
+                </ul>
+
+            </section>
+
+            {% if course %}
+                <a
+                    href="{{ url_for('course_detail', course_id=course.id) }}"
+                    class="complete-button"
+                    style="display:block;text-align:center;text-decoration:none;">
+
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Course
+                </a>
+            {% endif %}
+
+        </aside>
+
+    </div>
+</div>
+
+<!-- VIDEO PLAYER -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
+
+    const container = document.getElementById("lessonVideoContainer");
+    if (!container) return;
+
+    const loading = document.getElementById("videoLoading");
+    const errorBox = document.getElementById("videoError");
+    const externalLink = document.getElementById("openExternalVideo");
+    const rawUrl = (container.dataset.videoUrl || "").trim();
+
+    function hideLoading() {
+        if (loading) loading.style.display = "none";
+    }
+
+    function showError() {
+        hideLoading();
+        if (errorBox) errorBox.style.display = "block";
+    }
+
+    function normalizeUrl(value) {
+        if (!value) return null;
+
+        let candidate = value.trim();
+
+        if (!/^https?:\/\//i.test(candidate)) {
+            candidate = "https://" + candidate;
+        }
+
+        try {
+            const parsed = new URL(candidate);
+
+            if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+                return null;
+            }
+
+            return parsed;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    const original = normalizeUrl(rawUrl);
+
+    if (!original) {
+        showError();
+        if (externalLink) externalLink.style.display = "none";
+        return;
+    }
+
+    if (externalLink) externalLink.href = original.href;
+
+    function createIframe(embedUrl) {
+        const iframe = document.createElement("iframe");
+
+        iframe.src = embedUrl;
+        iframe.title = "SmartLearn Rwanda Lesson Video";
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+
+        iframe.addEventListener("load", hideLoading, { once:true });
+
+        container.appendChild(iframe);
+        window.setTimeout(hideLoading, 8000);
+    }
+
+    function createVideo(videoUrl) {
+        const video = document.createElement("video");
+
+        video.controls = true;
+        video.preload = "metadata";
+        video.playsInline = true;
+
+        video.addEventListener("loadedmetadata", hideLoading, { once:true });
+        video.addEventListener("error", showError);
+
+        const source = document.createElement("source");
+        source.src = videoUrl;
+
+        const path = new URL(videoUrl).pathname.toLowerCase();
+
+        if (path.endsWith(".webm")) {
+            source.type = "video/webm";
+        } else if (path.endsWith(".ogg") || path.endsWith(".ogv")) {
+            source.type = "video/ogg";
+        } else {
+            source.type = "video/mp4";
+        }
+
+        video.appendChild(source);
+        container.appendChild(video);
+
+        window.setTimeout(function () {
+            if (video.readyState === 0) showError();
+        }, 10000);
+    }
+
+    function getVideoDetails(url) {
+        const host = url.hostname.toLowerCase().replace(/^www\./, "");
+        const parts = url.pathname.split("/").filter(Boolean);
+
+        if (
+            host === "youtube.com" ||
+            host === "m.youtube.com" ||
+            host === "youtube-nocookie.com"
+        ) {
+            let id = "";
+
+            if (url.pathname === "/watch") {
+                id = url.searchParams.get("v") || "";
+            } else if (["embed","shorts","live"].includes(parts[0])) {
+                id = parts[1] || "";
+            }
+
+            if (/^[A-Za-z0-9_-]{11}$/.test(id)) {
+                return {
+                    type:"iframe",
+                    url:"https://www.youtube-nocookie.com/embed/" + id
+                };
+            }
+        }
+
+        if (host === "youtu.be") {
+            const id = parts[0] || "";
+
+            if (/^[A-Za-z0-9_-]{11}$/.test(id)) {
+                return {
+                    type:"iframe",
+                    url:"https://www.youtube-nocookie.com/embed/" + id
+                };
+            }
+        }
+
+        if (host === "vimeo.com" || host === "player.vimeo.com") {
+            const match = url.pathname.match(/\/(?:video\/)?(\d+)/);
+
+            if (match) {
+                return {
+                    type:"iframe",
+                    url:"https://player.vimeo.com/video/" + match[1]
+                };
+            }
+        }
+
+        if (host === "drive.google.com") {
+            let id = "";
+            const match = url.pathname.match(/\/file\/d\/([^/]+)/);
+
+            if (match) id = match[1];
+            if (!id) id = url.searchParams.get("id") || "";
+
+            if (id) {
+                return {
+                    type:"iframe",
+                    url:"https://drive.google.com/file/d/" +
+                        encodeURIComponent(id) + "/preview"
+                };
+            }
+        }
+
+        if (/\.(mp4|webm|ogg|ogv|m4v)$/i.test(url.pathname)) {
+            return {
+                type:"video",
+                url:url.href
+            };
+        }
+
+        return null;
+    }
+
+    const details = getVideoDetails(original);
+
+    if (!details) {
+        showError();
+        return;
+    }
+
+    if (details.type === "iframe") {
+        createIframe(details.url);
+    } else {
+        createVideo(details.url);
+    }
+});
+</script>
+
+<!-- QUIZ SUBMISSION VALIDATION -->
+
+{% if student_user and checkpoint_lesson and not quiz_has_passed %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const quizForm = document.getElementById("lessonQuizForm");
+    const submitButton = document.getElementById("submitQuizButton");
+
+    if (!quizForm || !submitButton) return;
+
+    quizForm.addEventListener("submit", function (event) {
+        const questions = quizForm.querySelectorAll(".quiz-question");
+        let unanswered = 0;
+
+        questions.forEach(function (question) {
+            if (!question.querySelector('input[type="radio"]:checked')) {
+                unanswered++;
+            }
+        });
+
+        if (unanswered > 0) {
+            event.preventDefault();
+            alert("Please answer all questions before submitting your assessment.");
+            return;
+        }
+
+        if (submitButton.disabled) {
+            event.preventDefault();
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.innerHTML =
+            '<i class="fas fa-spinner fa-spin"></i> Submitting Assessment...';
+    });
+});
+</script>
+{% endif %}
+
+<!-- STUDY TIMER AND COMPLETION -->
+
+{% if student_user and not lesson_is_completed %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
+
+    const REQUIRED_SECONDS = {{ required_seconds }};
+    const HEARTBEAT_INTERVAL = 15000;
+    const LESSON_URL = {{ url_for('lesson', lesson_id=lesson.id)|tojson }};
+
+    const QUIZ_REQUIRED = {{ 'true' if checkpoint_lesson else 'false' }};
+    const QUIZ_PASSED = {{ 'true' if quiz_has_passed else 'false' }};
+
+    const timerElement = document.getElementById("studyTimer");
+    const minutesElement = document.getElementById("studyMinutes");
+    const progressBar = document.getElementById("studyProgressBar");
+    const progressText = document.getElementById("studyProgressText");
+
+    const completeButton = document.getElementById("completeLessonButton");
+    const completionMessage = document.getElementById("completionMessage");
+    const completionForm = document.getElementById("completeLessonForm");
+
+    const errorElement = document.getElementById("studyError");
+    const assessmentStatus = document.getElementById("assessmentStatus");
+
+    const goToAssessmentBtn = document.getElementById("goToAssessmentBtn");
+    const linkedQuestionsButton = document.getElementById("linkedQuestionsButton");
+
+    const assessmentUnlockMessage =
+        document.getElementById("assessmentUnlockMessage");
+
+    const linkedQuestionsStatus =
+        document.getElementById("linkedQuestionsStatus");
+
+    const quizSection = document.getElementById("lessonQuiz");
+
+    const readingBar = document.getElementById("readingProgressBar");
+    const readingPercentage = document.getElementById("readingPercentage");
+
+    if (!timerElement) return;
+
+    let serverStudySeconds = {{ current_study_seconds }};
+    let lastServerSync = Date.now();
+    let readingPosition = {{ reading_position|default(0)|int }};
+    let isSending = false;
+    let isCompleting = false;
+
+    let serverAllowsCompletion =
+        {{ 'true' if can_complete|default(false) else 'false' }};
+
+    function formatTime(seconds) {
+        seconds = Math.max(0, Math.floor(seconds));
+
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const remainingSeconds = seconds % 60;
+
+        return [
+            String(hours).padStart(2, "0"),
+            String(minutes).padStart(2, "0"),
+            String(remainingSeconds).padStart(2, "0")
+        ].join(":");
+    }
+
+    function getDisplaySeconds() {
+        if (document.hidden) return serverStudySeconds;
+
+        const elapsed = Math.floor((Date.now() - lastServerSync) / 1000);
+
+        return Math.min(
+            REQUIRED_SECONDS,
+            serverStudySeconds + Math.max(0, elapsed)
+        );
+    }
+
+    function requirementsSatisfied() {
+        return (
+            serverStudySeconds >= REQUIRED_SECONDS &&
+            (!QUIZ_REQUIRED || QUIZ_PASSED) &&
+            serverAllowsCompletion
+        );
+    }
+
+    function scrollToAssessment() {
+        if (!quizSection) return;
+
+        quizSection.scrollIntoView({
+            behavior:"smooth",
+            block:"start"
+        });
+    }
+
+    if (goToAssessmentBtn) {
+        goToAssessmentBtn.addEventListener("click", scrollToAssessment);
+    }
+
+    if (linkedQuestionsButton) {
+        linkedQuestionsButton.addEventListener("click", scrollToAssessment);
+    }
+
+    function updateAssessmentButton() {
+        const available = QUIZ_REQUIRED || QUIZ_PASSED;
+
+        if (goToAssessmentBtn) {
+            goToAssessmentBtn.disabled = !available;
+        }
+
+        if (linkedQuestionsButton) {
+            linkedQuestionsButton.disabled = !available;
+        }
+
+        if (assessmentUnlockMessage) {
+            assessmentUnlockMessage.innerHTML = QUIZ_PASSED
+                ? '<i class="fas fa-check-circle"></i> You have already passed this assessment.'
+                : '<i class="fas fa-check-circle"></i> Your assessment is available now.';
+        }
+
+        if (linkedQuestionsStatus) {
+            linkedQuestionsStatus.innerHTML = QUIZ_PASSED
+                ? '<i class="fas fa-check-circle"></i> You have already passed this checkpoint.'
+                : '<i class="fas fa-check-circle"></i> Your linked questions are ready now.';
+        }
+    }
+
+    function updateReadingProgress() {
+        const documentHeight =
+            document.documentElement.scrollHeight - window.innerHeight;
+
+        if (documentHeight <= 0) {
+            readingPosition = 100;
+        } else {
+            readingPosition = Math.min(
+                100,
+                Math.max(0, Math.round((window.scrollY / documentHeight) * 100))
+            );
+        }
+
+        if (readingBar) {
+            readingBar.style.width = readingPosition + "%";
+        }
+
+        if (readingPercentage) {
+            readingPercentage.textContent = readingPosition + "%";
+        }
+    }
+
+    function updateStudyDisplay() {
+        const displaySeconds = getDisplaySeconds();
+
+        const percentage = REQUIRED_SECONDS > 0
+            ? Math.min(100, Math.round((displaySeconds / REQUIRED_SECONDS) * 100))
+            : 100;
+
+        timerElement.textContent = formatTime(displaySeconds);
+
+        if (minutesElement) {
+            minutesElement.textContent = Math.min(
+                REQUIRED_SECONDS / 60,
+                Math.floor(serverStudySeconds / 60)
+            );
+        }
+
+        if (progressBar) {
+            progressBar.style.width = percentage + "%";
+        }
+
+        if (progressText) {
+            progressText.textContent = percentage + "% completed";
+        }
+
+        if (assessmentStatus && QUIZ_PASSED) {
+            assessmentStatus.textContent = "Passed";
+        }
+
+        updateAssessmentButton();
+
+        const canComplete = requirementsSatisfied();
+
+        if (completeButton) {
+            completeButton.disabled = !canComplete || isCompleting;
+
+            completeButton.innerHTML = canComplete
+                ? '<i class="fas fa-check-circle"></i> Complete Lesson'
+                : '<i class="fas fa-lock"></i> Complete Lesson';
+        }
+
+        if (completionMessage) {
+            if (serverStudySeconds < REQUIRED_SECONDS) {
+                const remaining = REQUIRED_SECONDS - serverStudySeconds;
+
+                completionMessage.textContent =
+                    "You still need " + Math.ceil(remaining / 60) +
+                    " more minute(s) of recorded study time.";
+
+            } else if (QUIZ_REQUIRED && !QUIZ_PASSED) {
+                completionMessage.textContent =
+                    "Study requirement completed. Pass the assessment to complete this lesson.";
+
+            } else if (!serverAllowsCompletion) {
+                completionMessage.textContent =
+                    "Waiting for server confirmation of your study requirements.";
+
+            } else {
+                completionMessage.textContent =
+                    "Your requirements are complete. You can now complete this lesson.";
+            }
+        }
+    }
+
+    function automaticallyCompleteLesson() {
+        if (
+            isCompleting ||
+            !completionForm ||
+            !requirementsSatisfied()
+        ) {
+            return;
+        }
+
+        isCompleting = true;
+
+        if (completeButton) {
+            completeButton.disabled = true;
+            completeButton.innerHTML =
+                '<i class="fas fa-spinner fa-spin"></i> Completing Lesson...';
+        }
+
+        if (completionMessage) {
+            completionMessage.textContent =
+                "Your lesson is being saved. Please wait...";
+        }
+
+        HTMLFormElement.prototype.submit.call(completionForm);
+    }
+
+    async function sendStudyPing() {
+        if (isSending || document.hidden || isCompleting) return;
+
+        isSending = true;
+
+        const formData = new FormData();
+
+        formData.append("action", "study_ping");
+        formData.append("reading_position", String(readingPosition));
+
+        const csrfInput = document.querySelector('input[name="csrf_token"]');
+
+        if (csrfInput) {
+            formData.append("csrf_token", csrfInput.value);
+        }
+
+        try {
+            const response = await fetch(LESSON_URL, {
+                method:"POST",
+                body:formData,
+                credentials:"same-origin",
+                headers:{
+                    "X-Requested-With":"XMLHttpRequest",
+                    "Accept":"application/json"
+                }
+            });
+
+            const contentType = response.headers.get("content-type") || "";
+
+            if (!contentType.includes("application/json")) {
+                const responseText = await response.text();
+
+                console.error(
+                    "Expected JSON but received:",
+                    responseText.substring(0, 500)
+                );
+
+                throw new Error(
+                    "The server returned HTML instead of JSON. Check your Flask route, login session and CSRF protection."
+                );
+            }
+
+            const data = await response.json();
+
+            if (
+                !response.ok ||
+                data.success !== true ||
+                data.study_seconds === undefined
+            ) {
+                throw new Error(
+                    data.message || "Study progress could not be saved."
+                );
+            }
+
+            serverStudySeconds = Number(data.study_seconds);
+
+            if (!Number.isFinite(serverStudySeconds)) {
+                throw new Error("The server returned an invalid study time.");
+            }
+
+            if (data.reading_position !== undefined) {
+                readingPosition = Number(data.reading_position);
+            }
+
+            if (typeof data.can_complete === "boolean") {
+                serverAllowsCompletion = data.can_complete;
+            }
+
+            lastServerSync = Date.now();
+
+            updateStudyDisplay();
+
+            if (errorElement) {
+                errorElement.style.display = "none";
+                errorElement.textContent = "";
+            }
+
+            if (
+                data.can_complete === true &&
+                serverStudySeconds >= REQUIRED_SECONDS &&
+                (!QUIZ_REQUIRED || QUIZ_PASSED)
+            ) {
+                automaticallyCompleteLesson();
+            }
+
+        } catch (error) {
+            console.error("Study tracking error:", error);
+
+            if (errorElement) {
+                errorElement.textContent = error.message;
+                errorElement.style.display = "block";
+            }
+
+        } finally {
+            isSending = false;
+        }
+    }
+
+    document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+            updateStudyDisplay();
+        } else {
+            lastServerSync = Date.now();
+            sendStudyPing();
+        }
+    });
+
+    window.addEventListener("scroll", updateReadingProgress);
+
+    if (completionForm) {
+        completionForm.addEventListener("submit", function (event) {
+            if (!requirementsSatisfied()) {
+                event.preventDefault();
+
+                alert(
+                    QUIZ_REQUIRED && !QUIZ_PASSED
+                        ? "Please pass the checkpoint assessment before completing this lesson."
+                        : "Please complete at least 10 minutes of recorded active study first."
+                );
+
+                return;
+            }
+
+            if (isCompleting) {
+                event.preventDefault();
+                return;
+            }
+
+            isCompleting = true;
+
+            if (completeButton) {
+                completeButton.disabled = true;
+                completeButton.innerHTML =
+                    '<i class="fas fa-spinner fa-spin"></i> Completing Lesson...';
+            }
+        });
+    }
+
+    updateStudyDisplay();
+    updateReadingProgress();
+
+    sendStudyPing();
+
+    window.setInterval(updateStudyDisplay, 1000);
+    window.setInterval(sendStudyPing, HEARTBEAT_INTERVAL);
+});
+</script>
+{% endif %}
+
+<!-- AUTOMATIC NEXT LESSON -->
+
+{% if student_user and lesson_is_completed and next_lesson and next_lesson_url %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
+
+    const nextLessonUrl = {{ next_lesson_url|tojson }};
+    const nextLessonTitle = {{ next_lesson.title|tojson }};
+
+    if (!nextLessonUrl) return;
+
+    let navigationCancelled = false;
+    let secondsRemaining = 5;
+
+    const countdown = document.createElement("p");
+
+    countdown.style.cssText =
+        "margin-top:12px;color:#3157d5;font-size:12px;font-weight:800;text-align:center;";
+
+    countdown.textContent =
+        "Opening the next lesson in 5 seconds...";
+
+    const completionCard = document.querySelector(".completion-card");
+
+    if (completionCard) {
+        completionCard.appendChild(countdown);
+    }
+
+    document.addEventListener("click", function (event) {
+        const link = event.target.closest("a");
+
+        if (link && link.id !== "nextLessonLink") {
+            navigationCancelled = true;
+        }
+    });
+
+    const interval = window.setInterval(function () {
+        if (navigationCancelled) {
+            window.clearInterval(interval);
+            if (countdown) {
+                countdown.textContent = "Automatic navigation cancelled.";
+            }
+            return;
+        }
+
+        secondsRemaining--;
+
+        countdown.textContent =
+            "Opening " + nextLessonTitle + " in " +
+            Math.max(secondsRemaining, 0) + " seconds...";
+
+        if (secondsRemaining <= 0) {
+            window.clearInterval(interval);
+            window.location.assign(nextLessonUrl);
+        }
+
+    }, 1000);
+});
+</script>
+{% endif %}
+
+{% endblock %}

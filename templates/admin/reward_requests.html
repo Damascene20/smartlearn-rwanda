@@ -1,0 +1,176 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Reward Requests | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+.admin-rewards{max-width:1450px;margin:35px auto;padding:0 18px 45px;color:#1e293b}
+.admin-rewards-header{padding:30px;border-radius:20px;color:white;background:linear-gradient(120deg,#1e3a8a,#4f46e5,#7c3aed);margin-bottom:25px}
+.admin-rewards-header h2{font-weight:800}
+.admin-rewards-header p{margin:0;color:#e0e7ff}
+.admin-rewards-card{background:white;border:1px solid #e2e8f0;border-radius:17px;padding:23px;box-shadow:0 7px 24px rgba(15,23,42,.05)}
+.admin-rewards-card h5{font-weight:800;margin-bottom:20px}
+.reward-admin-table{width:100%;min-width:850px;border-collapse:collapse}
+.reward-admin-table th{padding:14px;background:#f1f5f9;color:#475569;font-size:12px;text-transform:uppercase;text-align:left}
+.reward-admin-table td{padding:14px;border-bottom:1px solid #edf2f7;font-size:14px;vertical-align:middle}
+.reward-admin-table tr:hover td{background:#f8fafc}
+.admin-status{padding:5px 10px;border-radius:20px;font-size:12px;font-weight:750}
+.pending{background:#fef3c7;color:#92400e}
+.approved{background:#dcfce7;color:#166534}
+.rejected{background:#fee2e2;color:#991b1b}
+.admin-action-form{min-width:190px}
+.admin-action-form textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px;font-size:12px;margin-bottom:7px}
+.admin-action-form button{border:0;border-radius:8px;padding:7px 11px;color:white;font-size:12px;font-weight:700;margin:2px}
+.approve-btn{background:#059669}
+.reject-btn{background:#dc2626}
+@media(max-width:600px){.admin-rewards-header{padding:23px}.admin-rewards-card{padding:15px}}
+</style>
+
+<div class="admin-rewards">
+
+    <div class="admin-rewards-header">
+        <h2><i class="bi bi-gift me-2"></i>Manage Reward Requests</h2>
+        <p>Review student requests and manage approved learning rewards.</p>
+    </div>
+
+    <div class="alert alert-warning">
+        <i class="bi bi-shield-check me-2"></i>
+        Verify the student's available coin balance and reward eligibility before approving. Deduct coins only once, after successful approval and redemption.
+    </div>
+
+    <div class="admin-rewards-card">
+
+        <h5><i class="bi bi-list-check text-primary me-2"></i>Student Reward Requests</h5>
+
+        <div class="table-responsive">
+
+            <table class="reward-admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Reward</th>
+                        <th>Coins</th>
+                        <th>Request Date</th>
+                        <th>Status</th>
+                        <th>Admin Review</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in reward_requests|default([]) %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ item.student_name|default('Student') }}</strong>
+                            <br>
+                            <small class="text-muted">{{ item.student_email|default('') }}</small>
+                        </td>
+
+                        <td>
+                            {{ item.reward_name }}
+                            <br>
+                            <small class="text-muted">{{ item.reason or '' }}</small>
+                        </td>
+
+                        <td class="fw-bold text-primary">
+                            {{ item.coins_requested }}
+                        </td>
+
+                        <td>
+                            {{ item.created_at.strftime('%d %b %Y') if item.created_at else '-' }}
+                        </td>
+
+                        <td>
+                            {% if item.status == 'approved' %}
+                                <span class="admin-status approved">Approved</span>
+                            {% elif item.status == 'rejected' %}
+                                <span class="admin-status rejected">Rejected</span>
+                            {% else %}
+                                <span class="admin-status pending">Pending</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+
+                            {% if item.status == 'pending' %}
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('review_reward_request', request_id=item.id) }}"
+                                class="admin-action-form"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+
+                                <textarea
+                                    name="admin_note"
+                                    rows="2"
+                                    maxlength="500"
+                                    placeholder="Optional review note..."
+                                ></textarea>
+
+                                <button
+                                    type="submit"
+                                    name="decision"
+                                    value="approved"
+                                    class="approve-btn"
+                                    onclick="return confirm('Approve this reward request?');"
+                                >
+                                    <i class="bi bi-check-circle me-1"></i>Approve
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    name="decision"
+                                    value="rejected"
+                                    class="reject-btn"
+                                    onclick="return confirm('Reject this reward request?');"
+                                >
+                                    <i class="bi bi-x-circle me-1"></i>Reject
+                                </button>
+
+                            </form>
+
+                            {% else %}
+
+                                <span class="text-muted">
+                                    {{ item.admin_note or 'Already reviewed' }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-5">
+                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                            No reward requests found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

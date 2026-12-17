@@ -1,0 +1,1376 @@
+
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+{% set safe_courses = courses|default([], true) %}
+{% set completed = completed_count|default(completed_lessons|default(0, true), true)|int %}
+{% set total = total_lessons|default(0, true)|int %}
+{% set progress = progress_percent|default(0, true)|int %}
+{% set progress = [[progress, 100]|min, 0]|max %}
+{% set remaining = remaining_lessons|default([total - completed, 0]|max, true)|int %}
+{% set certificate_count = completed %}
+{% set certificate_progress = [[certificate_count * 10, 100]|min, 0]|max %}
+{% set wallet_balance = wallet_balance|default(current_user.wallet_balance|default(0, true), true)|float %}
+{% set recent_payments = recent_payments|default([], true) %}
+{% set learning_coins = learning_coins|default(current_user.coins|default(0, true), true)|int %}
+
+<style>
+:root {
+    --primary: #4361ee;
+    --primary-dark: #3151cf;
+    --purple: #7655dc;
+    --dark: #172554;
+    --text: #334155;
+    --muted: #718096;
+    --border: #e8edf5;
+    --background: #f5f7fc;
+    --white: #ffffff;
+    --success: #16a34a;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --radius: 18px;
+}
+
+.student-dashboard {
+    max-width: 1450px;
+    margin: auto;
+    padding: 28px 20px 45px;
+    color: var(--text);
+    background: var(--background);
+    font-family: inherit;
+}
+
+/* GLOBAL */
+.student-dashboard * {
+    box-sizing: border-box;
+}
+
+.dashboard-header,
+.wallet-top,
+.section-heading,
+.payment-heading,
+.payment-history-header,
+.course-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.dashboard-header {
+    margin-bottom: 28px;
+}
+
+.dashboard-header h1 {
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 900;
+    color: var(--dark);
+    margin: 0;
+    letter-spacing: -.7px;
+}
+
+.dashboard-header p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.coins-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 19px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #3157d5, #7655dc);
+    color: white;
+    box-shadow: 0 8px 20px rgba(49,87,213,.18);
+}
+
+.coins-icon {
+    font-size: 26px;
+}
+
+.coins-box small {
+    display: block;
+    opacity: .85;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.coins-box strong {
+    display: block;
+    font-size: 21px;
+    margin-top: 3px;
+}
+
+/* COMMON CARDS */
+.dashboard-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 5px 20px rgba(15,23,42,.035);
+}
+
+.section-heading {
+    margin-bottom: 21px;
+}
+
+.section-heading h2 {
+    color: var(--dark);
+    font-size: 20px;
+    font-weight: 850;
+    margin: 0;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 5px 0 0;
+}
+
+.section-tag {
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #eef2ff;
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* WALLET */
+.wallet-payment-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 21px;
+    margin-bottom: 22px;
+}
+
+.wallet-card {
+    position: relative;
+    overflow: hidden;
+    padding: 27px;
+    min-height: 260px;
+    border-radius: 21px;
+    background: linear-gradient(120deg, #3157d5 0%, #5548ce 55%, #7655dc 100%);
+    color: white;
+    box-shadow: 0 13px 30px rgba(49,87,213,.2);
+}
+
+.wallet-card::before {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.08);
+    right: -70px;
+    top: -100px;
+}
+
+.wallet-card::after {
+    content: "";
+    position: absolute;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.07);
+    right: 90px;
+    bottom: -115px;
+}
+
+.wallet-content {
+    position: relative;
+    z-index: 2;
+}
+
+.wallet-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    font-weight: 800;
+    opacity: .85;
+}
+
+.wallet-top h2 {
+    margin: 7px 0;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.wallet-icon {
+    width: 53px;
+    height: 53px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    background: rgba(255,255,255,.17);
+}
+
+.wallet-balance {
+    margin: 25px 0 8px;
+    font-size: clamp(29px, 4vw, 41px);
+    font-weight: 900;
+    letter-spacing: -.8px;
+    overflow-wrap: anywhere;
+}
+
+.wallet-balance span {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.wallet-description {
+    font-size: 12px;
+    opacity: .85;
+}
+
+.wallet-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 23px;
+}
+
+.wallet-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 11px 16px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 800;
+    transition: .2s;
+}
+
+.wallet-btn:hover {
+    transform: translateY(-2px);
+}
+
+.wallet-primary {
+    background: white;
+    color: #3157d5 !important;
+}
+
+.wallet-secondary {
+    border: 1px solid rgba(255,255,255,.65);
+    color: white !important;
+}
+
+/* PAYMENT OVERVIEW */
+.payment-overview {
+    padding: 25px;
+    background: linear-gradient(145deg, #ffffff, #f4f5ff);
+}
+
+.payment-icon {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    background: #ecebff;
+    color: var(--purple);
+    font-size: 25px;
+}
+
+.payment-label {
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 1.3px;
+    color: var(--muted);
+}
+
+.payment-overview h2 {
+    font-size: 20px;
+    font-weight: 850;
+    color: var(--dark);
+    margin: 7px 0;
+}
+
+.payment-number {
+    color: var(--primary);
+    font-size: 45px;
+    font-weight: 900;
+    margin-top: 25px;
+}
+
+.payment-overview p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.payment-link {
+    display: inline-block;
+    margin-top: 15px;
+    color: var(--primary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+/* PAYMENT HISTORY */
+.payment-history {
+    padding: 25px;
+    margin-bottom: 28px;
+}
+
+.payment-history-header {
+    margin-bottom: 20px;
+}
+
+.payment-history-header h2 {
+    color: var(--dark);
+    font-size: 20px;
+    margin: 7px 0;
+}
+
+.payment-history-header p {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0;
+}
+
+.payment-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.payment-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+}
+
+.payment-table th {
+    padding: 14px;
+    background: #f7f8fc;
+    color: #64748b;
+    text-align: left;
+    font-size: 10px;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+}
+
+.payment-table td {
+    padding: 15px 14px;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 13px;
+    color: var(--text);
+}
+
+.payment-amount {
+    font-weight: 850;
+    color: var(--dark) !important;
+}
+
+.payment-status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 850;
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.payment-status.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.payment-status.approved,
+.payment-status.completed,
+.payment-status.success {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.payment-status.rejected,
+.payment-status.failed {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.empty-payment {
+    text-align: center;
+    padding: 35px !important;
+}
+
+.empty-payment span,
+.empty-payment strong,
+.empty-payment small {
+    display: block;
+    margin: 8px;
+}
+
+.empty-payment span {
+    font-size: 30px;
+}
+
+.empty-payment small {
+    color: var(--muted);
+}
+
+/* STATISTICS */
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    padding: 21px;
+    transition: .25s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(15,23,42,.07);
+}
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.stat-icon {
+    width: 47px;
+    height: 47px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+}
+
+.stat-blue { background: #eaf0ff; }
+.stat-purple { background: #f1eaff; }
+.stat-green { background: #e5f8ed; }
+.stat-orange { background: #fff3e6; }
+
+.stat-label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 18px;
+}
+
+.stat-card h2 {
+    font-size: 29px;
+    color: var(--dark);
+    font-weight: 900;
+    margin: 8px 0 0;
+    overflow-wrap: anywhere;
+}
+
+/* LEARNING PROGRESS */
+.progress-section {
+    padding: 25px;
+    margin-bottom: 27px;
+}
+
+.progress-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 260px);
+    gap: 35px;
+    align-items: center;
+}
+
+.progress-description {
+    color: var(--muted);
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+.progress-track {
+    height: 13px;
+    border-radius: 30px;
+    background: #edf0f7;
+    overflow: hidden;
+    margin-top: 22px;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 30px;
+    background: linear-gradient(90deg, #3157d5, #7655dc);
+    transition: width .5s ease;
+}
+
+.progress-percent {
+    margin-top: 12px;
+    color: var(--primary);
+    font-weight: 850;
+    font-size: 14px;
+}
+
+.progress-chart {
+    width: 100%;
+    max-width: 230px;
+    margin: auto;
+}
+
+/* CERTIFICATE */
+.certificate-section {
+    padding: 26px;
+    margin-bottom: 27px;
+    border-radius: 20px;
+    border: 1px solid #d8ddff;
+    background: linear-gradient(120deg, #eef2ff, #ffffff);
+}
+
+.certificate-status {
+    font-size: 17px;
+    font-weight: 850;
+    margin: 15px 0;
+}
+
+.certificate-earned {
+    color: #047857;
+}
+
+.certificate-pending {
+    color: #3730a3;
+}
+
+.certificate-description {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.certificate-progress {
+    height: 13px;
+    background: #e1e7f2;
+    border-radius: 30px;
+    overflow: hidden;
+    margin: 17px 0;
+}
+
+.certificate-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3730a3, #818cf8);
+    border-radius: 30px;
+}
+
+.certificate-number {
+    font-size: 13px;
+    color: var(--text);
+    margin-top: 13px;
+    overflow-wrap: anywhere;
+}
+
+.certificate-button {
+    display: inline-flex;
+    padding: 11px 17px;
+    margin: 10px 8px 0 0;
+    border-radius: 9px;
+    background: #3730a3;
+    color: white !important;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 12px;
+    transition: .2s;
+}
+
+.certificate-button:hover {
+    background: #1e1b4b;
+    transform: translateY(-2px);
+}
+
+/* COURSES */
+.courses-section {
+    padding: 25px;
+    margin-bottom: 27px;
+}
+
+.course-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.course-card {
+    overflow: hidden;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    transition: .25s ease;
+}
+
+.course-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 13px 28px rgba(15,23,42,.08);
+}
+
+.course-image {
+    height: 155px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    background: linear-gradient(135deg, #3157d5, #8ba6ff);
+    color: white;
+    font-size: 45px;
+}
+
+.course-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.course-info {
+    padding: 19px;
+}
+
+.course-info h3 {
+    color: var(--dark);
+    font-size: 17px;
+    font-weight: 850;
+    margin: 0 0 11px;
+    overflow-wrap: anywhere;
+}
+
+.course-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #edf2ff;
+    color: var(--primary);
+    font-size: 10px;
+    font-weight: 850;
+}
+
+.course-info p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 9px 0;
+}
+
+.course-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 12px;
+    padding: 11px 16px;
+    border-radius: 9px;
+    background: var(--primary);
+    color: white !important;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 800;
+    transition: .2s;
+}
+
+.course-button:hover {
+    background: var(--primary-dark);
+}
+
+/* QUICK ACTIONS */
+.quick-section {
+    padding: 25px;
+    margin-bottom: 27px;
+}
+
+.quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.quick-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 17px;
+    border-radius: 10px;
+    background: #eef2ff;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.quick-links a:hover {
+    background: #dfe7ff;
+    transform: translateY(-2px);
+}
+
+/* RECOMMENDATION */
+.recommendation-section {
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.recommendation-section p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* EMPTY STATE */
+.empty-state {
+    text-align: center;
+    padding: 45px 15px;
+    color: var(--muted);
+}
+
+.empty-icon {
+    font-size: 45px;
+    margin-bottom: 12px;
+}
+
+.empty-state h3 {
+    color: var(--dark);
+}
+
+/* RESPONSIVE */
+@media(max-width: 1050px) {
+    .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .course-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 760px) {
+    .wallet-payment-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .progress-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .progress-chart {
+        max-width: 210px;
+    }
+
+    .student-dashboard {
+        padding: 18px 12px 35px;
+    }
+}
+
+@media(max-width: 520px) {
+    .dashboard-cards,
+    .course-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-header h1 {
+        font-size: 25px;
+    }
+
+    .wallet-card,
+    .payment-overview,
+    .payment-history,
+    .progress-section,
+    .courses-section,
+    .quick-section,
+    .certificate-section {
+        padding: 18px;
+    }
+
+    .wallet-buttons {
+        flex-direction: column;
+    }
+
+    .wallet-btn {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="student-dashboard">
+
+    <!-- DASHBOARD HEADER -->
+    <header class="dashboard-header">
+
+        <div>
+            <h1>Welcome Back, {{ current_user.full_name or current_user.email }}!</h1>
+            <p>
+                Welcome to your SmartLearn Rwanda learning space.
+                Continue learning and achieve your goals.
+            </p>
+        </div>
+
+        <div class="header-actions">
+            <div class="coins-box">
+                <div class="coins-icon">🪙</div>
+                <div>
+                    <small>MY LEARNING COINS</small>
+                    <strong>{{ learning_coins }}</strong>
+                </div>
+            </div>
+        </div>
+
+    </header>
+
+    <!-- WALLET AND PAYMENTS -->
+    <section class="wallet-payment-grid">
+
+        <!-- WALLET -->
+        <div class="wallet-card">
+
+            <div class="wallet-content">
+
+                <div class="wallet-top">
+                    <div>
+                        <span class="wallet-label">SMARTLEARN RWANDA</span>
+                        <h2>My Digital Wallet</h2>
+                    </div>
+
+                    <div class="wallet-icon">💳</div>
+                </div>
+
+                <div class="wallet-balance">
+                    {{ "{:,.0f}".format(wallet_balance) }}
+                    <span>RWF</span>
+                </div>
+
+                <p class="wallet-description">
+                    Available wallet balance for your learning services
+                    and subscriptions.
+                </p>
+
+                <div class="wallet-buttons">
+
+                    <a href="#payment-history"
+                       class="wallet-btn wallet-primary">
+                        View Transactions →
+                    </a>
+
+                    <a href="{{ url_for('subscribe') }}"
+                       class="wallet-btn wallet-secondary">
+                        Subscription Plans
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- PAYMENT OVERVIEW -->
+        <div class="dashboard-card payment-overview">
+
+            <div class="payment-heading">
+
+                <div>
+                    <span class="payment-label">PAYMENT CENTER</span>
+                    <h2>Payment Overview</h2>
+                </div>
+
+                <div class="payment-icon">💰</div>
+
+            </div>
+
+            <div class="payment-number">
+                {{ recent_payments|length }}
+            </div>
+
+            <p>Recent payment records</p>
+
+            <a href="#payment-history" class="payment-link">
+                View payment history →
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- PAYMENT HISTORY -->
+    <section class="dashboard-card payment-history" id="payment-history">
+
+        <div class="payment-history-header">
+
+            <div>
+                <span class="payment-label">FINANCIAL ACTIVITY</span>
+                <h2>Recent Payment History</h2>
+                <p>Review your recent payment records and their status.</p>
+            </div>
+
+            <div class="payment-icon">📄</div>
+
+        </div>
+
+        <div class="payment-table-wrapper">
+
+            <table class="payment-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Payment Type</th>
+                        <th>Reference</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for payment in recent_payments %}
+
+                    <tr>
+
+                        <td>
+                            {% if payment.created_at %}
+                                {{ payment.created_at.strftime('%d %b %Y') }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ payment.payment_type|replace('_', ' ')|title }}
+                        </td>
+
+                        <td>
+                            {{ payment.payment_reference or 'Not provided' }}
+                        </td>
+
+                        <td class="payment-amount">
+                            {{ "{:,.0f}".format(payment.amount|float) }} RWF
+                        </td>
+
+                        <td>
+                            <span class="payment-status {{ payment.status|lower }}">
+                                {{ payment.status|title }}
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5" class="empty-payment">
+                            <span>💳</span>
+                            <strong>No payment records yet</strong>
+                            <small>Your payment history will appear here.</small>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- STUDENT STATISTICS -->
+    <section class="dashboard-cards">
+
+        <div class="dashboard-card stat-card">
+            <div class="stat-top">
+                <div class="stat-icon stat-blue">🎓</div>
+            </div>
+            <div class="stat-label">MY GRADE</div>
+            <h2>{{ current_user.grade or "Not selected" }}</h2>
+        </div>
+
+        <div class="dashboard-card stat-card">
+            <div class="stat-top">
+                <div class="stat-icon stat-purple">📚</div>
+            </div>
+            <div class="stat-label">MY COURSES</div>
+            <h2>{{ safe_courses|length }}</h2>
+        </div>
+
+        <div class="dashboard-card stat-card">
+            <div class="stat-top">
+                <div class="stat-icon stat-green">✅</div>
+            </div>
+            <div class="stat-label">COMPLETED LESSONS</div>
+            <h2>{{ completed }}</h2>
+        </div>
+
+        <div class="dashboard-card stat-card">
+            <div class="stat-top">
+                <div class="stat-icon stat-orange">📈</div>
+            </div>
+            <div class="stat-label">LEARNING PROGRESS</div>
+            <h2>{{ progress }}%</h2>
+        </div>
+
+    </section>
+
+    <!-- LEARNING PROGRESS -->
+    <section class="dashboard-card progress-section">
+
+        <div class="section-heading">
+            <div>
+                <h2>My Learning Progress</h2>
+                <p>Monitor your learning achievements.</p>
+            </div>
+
+            <span class="section-tag">LEARNING ANALYTICS</span>
+        </div>
+
+        <div class="progress-layout">
+
+            <div>
+
+                <p class="progress-description">
+                    You have completed
+                    <strong>{{ completed }}</strong>
+                    lessons out of
+                    <strong>{{ total }}</strong>
+                    available lessons in your learning courses.
+                </p>
+
+                <div class="progress-track">
+                    <div class="progress-fill"
+                         style="width: {{ progress }}%;">
+                    </div>
+                </div>
+
+                <div class="progress-percent">
+                    {{ progress }}% COMPLETED
+                </div>
+
+                <p class="progress-description">
+                    {{ remaining }} lessons remaining.
+                </p>
+
+                {% if total == 0 %}
+                    <p style="color:#b45309;">
+                        No lessons are currently available in your courses.
+                    </p>
+                {% endif %}
+
+            </div>
+
+            <div class="progress-chart">
+                <canvas id="learningChart"></canvas>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- CERTIFICATE -->
+    <section class="certificate-section">
+
+        <div class="section-heading">
+
+            <div>
+                <h2>🏆 My Achievement Certificate</h2>
+                <p>Your learning achievements and certification status.</p>
+            </div>
+
+            <span class="section-tag">ACHIEVEMENTS</span>
+
+        </div>
+
+        {% if certificate %}
+
+            <div class="certificate-status certificate-earned">
+                ✓ Congratulations! Certificate Earned.
+            </div>
+
+            <p class="certificate-description">
+                Congratulations, {{ current_user.full_name }}!
+                Your SmartLearn Rwanda certificate has been issued.
+            </p>
+
+            <div class="certificate-number">
+                <strong>Certificate Number:</strong>
+                {{ certificate.certificate_number }}
+            </div>
+
+            <a href="{{ url_for('student_certificate') }}"
+               class="certificate-button">
+                🏆 View My Certificate
+            </a>
+
+           
+
+        {% else %}
+
+            <div class="certificate-status certificate-pending">
+                {{ certificate_count }} / 10 Lessons Completed
+            </div>
+
+            <p class="certificate-description">
+                Complete 10 different lessons across your courses
+                to qualify for your SmartLearn Rwanda certificate.
+            </p>
+
+            <div class="certificate-progress">
+                <div class="certificate-progress-fill"
+                     style="width: {{ certificate_progress }}%;">
+                </div>
+            </div>
+
+            {% if certificate_count < 10 %}
+
+                <p class="certificate-description">
+                    {{ 10 - certificate_count }}
+                    more lessons required to qualify.
+                </p>
+
+            {% else %}
+
+                <p class="certificate-description" style="color:#047857;">
+                    You have completed the required lessons.
+                    Check your certificate status.
+                </p>
+
+            {% endif %}
+
+            <a href="{{ url_for('student_certificate') }}"
+               class="certificate-button">
+                Check My Certificate →
+            </a>
+
+        {% endif %}
+
+    </section>
+
+    <!-- COURSES -->
+    <section class="dashboard-card courses-section">
+
+        <div class="section-heading">
+
+            <div>
+                <h2>My Assigned Courses</h2>
+                <p>Continue with your available learning materials.</p>
+            </div>
+
+            <span class="section-tag">
+                {{ safe_courses|length }} COURSES
+            </span>
+
+        </div>
+
+        {% if safe_courses %}
+
+            <div class="course-grid">
+
+                {% for course in safe_courses %}
+
+                    <article class="course-card">
+
+                        <div class="course-image">
+
+                            {% if course.image %}
+                                <img src="{{ course.image }}"
+                                     alt="{{ course.title }}">
+                            {% else %}
+                                📘
+                            {% endif %}
+
+                        </div>
+
+                        <div class="course-info">
+
+                            <h3>{{ course.title }}</h3>
+
+                            <span class="course-badge">
+                                PUBLISHED COURSE
+                            </span>
+
+                            <p>
+                                <strong>Subject:</strong>
+                                {{ course.subject or 'Not specified' }}
+                            </p>
+
+                            <p>
+                                <strong>Grade:</strong>
+                                {{ course.grade or current_user.grade or 'Not specified' }}
+                            </p>
+
+                            <p>
+                                <strong>Language:</strong>
+                                {{ (course.language or 'en')|upper }}
+                            </p>
+
+                            <p>
+                                <strong>Lessons:</strong>
+                                {{ course.lessons|length }}
+                            </p>
+
+                            {% if course.description %}
+                                <p>
+                                    {{ course.description|truncate(110) }}
+                                </p>
+                            {% endif %}
+
+                            <a class="course-button"
+                               href="{{ url_for('course_detail', course_id=course.id) }}">
+                                Open Course →
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <div class="empty-icon">📚</div>
+
+                <h3>No Courses Available Yet</h3>
+
+                <p>
+                    No published courses are currently available
+                    for your account or grade.
+                </p>
+
+                <p>
+                    Contact your teacher or administrator for assistance.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- QUICK ACTIONS -->
+    <section class="dashboard-card quick-section">
+
+        <div class="section-heading">
+            <div>
+                <h2>Quick Actions</h2>
+                <p>Access important learning services.</p>
+            </div>
+        </div>
+
+        <div class="quick-links">
+
+            <a href="{{ url_for('courses') }}">
+                📚 Explore Courses
+            </a>
+
+            <a href="{{ url_for('subscribe') }}">
+                💳 Manage Subscription
+            </a>
+
+            
+
+        </div>
+
+    </section>
+
+    <!-- LEARNING RECOMMENDATION -->
+    <section class="dashboard-card recommendation-section">
+
+        <div class="section-heading">
+            <div>
+                <h2>💡 Smart Learning Recommendation</h2>
+                <p>Keep improving your learning performance.</p>
+            </div>
+        </div>
+
+        <p>
+            {{ recommendation|default(
+                "Continue with your available lessons. Complete each lesson and review its content to improve your learning progress."
+            ) }}
+        </p>
+
+        <p style="font-size:12px;color:#94a3b8;">
+            Recommendations will become personalized when the
+            learning-history and recommendation system is connected.
+        </p>
+
+    </section>
+
+</div>
+
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const canvas = document.getElementById("learningChart");
+
+    if (!canvas || typeof Chart === "undefined") {
+        return;
+    }
+
+    const completedLessons = Number({{ completed|int }});
+    const totalLessons = Number({{ total|int }});
+    const remainingLessons = Math.max(
+        totalLessons - completedLessons,
+        0
+    );
+
+    new Chart(canvas, {
+
+        type: "doughnut",
+
+        data: {
+            labels: [
+                "Completed Lessons",
+                "Remaining Lessons"
+            ],
+
+            datasets: [{
+                data: [completedLessons, remainingLessons],
+
+                backgroundColor: [
+                    "#4361ee",
+                    "#e8edf5"
+                ],
+
+                borderWidth: 0,
+                hoverOffset: 7
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            cutout: "75%",
+
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: {
+                        usePointStyle: true,
+                        padding: 18,
+                        font: {
+                            size: 11,
+                            weight: "600"
+                        }
+                    }
+                }
+            }
+        }
+
+    });
+
+});
+</script>
+
+{% endblock %}

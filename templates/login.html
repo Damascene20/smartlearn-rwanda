@@ -1,0 +1,791 @@
+
+{% extends "base.html" %}
+
+{% block title %}Login | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+:root {
+    --p: #4361ee;
+    --purple: #8052e8;
+    --dark: #14213d;
+    --muted: #718096;
+    --border: #e5eaf5;
+}
+
+.login2026 {
+    min-height: calc(100vh - 70px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 45px 18px;
+    position: relative;
+    overflow: hidden;
+    background: #f5f7ff;
+    font-family: "Inter", "DM Sans", sans-serif;
+}
+
+/* Animated background */
+.login2026::before,
+.login2026::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(2px);
+    pointer-events: none;
+}
+
+.login2026::before {
+    width: 480px;
+    height: 480px;
+    background: radial-gradient(circle, rgba(67,97,238,.17), transparent 70%);
+    top: -190px;
+    left: -130px;
+}
+
+.login2026::after {
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(128,82,232,.16), transparent 70%);
+    bottom: -220px;
+    right: -150px;
+}
+
+.login-layout {
+    width: 100%;
+    max-width: 1080px;
+    min-height: 640px;
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    background: #fff;
+    border: 1px solid rgba(255,255,255,.9);
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 30px 90px rgba(36,54,110,.13);
+    position: relative;
+    z-index: 2;
+}
+
+/* LEFT SIDE */
+.login-visual {
+    padding: 55px 48px;
+    background:
+        radial-gradient(circle at 90% 10%, rgba(255,255,255,.18), transparent 30%),
+        linear-gradient(145deg, #2549bd, #6449d8 60%, #8856e9);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+
+.visual-orb {
+    position: absolute;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.visual-orb.one {
+    width: 350px;
+    height: 350px;
+    right: -170px;
+    top: -100px;
+}
+
+.visual-orb.two {
+    width: 260px;
+    height: 260px;
+    right: -90px;
+    bottom: -130px;
+}
+
+.visual-content,
+.visual-footer {
+    position: relative;
+    z-index: 1;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 65px;
+}
+
+.brand-icon {
+    width: 51px;
+    height: 51px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.25);
+    font-size: 24px;
+}
+
+.brand-name {
+    font-size: 17px;
+    font-weight: 850;
+    letter-spacing: -.3px;
+}
+
+.brand-small {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,.75);
+    margin-top: 3px;
+}
+
+.visual-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.12);
+    padding: 8px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 23px;
+}
+
+.login-visual h1 {
+    color: white;
+    font-size: clamp(32px, 4vw, 45px);
+    font-weight: 900;
+    line-height: 1.16;
+    letter-spacing: -1.5px;
+    margin-bottom: 20px;
+}
+
+.visual-description {
+    color: rgba(255,255,255,.84);
+    font-size: 14px;
+    line-height: 1.9;
+    max-width: 380px;
+}
+
+.visual-features {
+    display: grid;
+    gap: 18px;
+    margin-top: 38px;
+}
+
+.visual-feature {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    font-size: 13px;
+    color: rgba(255,255,255,.94);
+}
+
+.visual-feature i {
+    width: 37px;
+    height: 37px;
+    border-radius: 11px;
+    background: rgba(255,255,255,.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.visual-footer {
+    font-size: 11px;
+    color: rgba(255,255,255,.7);
+    margin-top: 45px;
+}
+
+/* RIGHT SIDE */
+.login-form-side {
+    padding: 60px 52px;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.form-top-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--p);
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 1.5px;
+    margin-bottom: 17px;
+}
+
+.form-top-label span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 4px rgba(34,197,94,.12);
+}
+
+.login-heading {
+    color: var(--dark);
+    font-size: 35px;
+    font-weight: 900;
+    letter-spacing: -1.3px;
+    margin-bottom: 9px;
+}
+
+.login-subheading {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 34px;
+}
+
+.login-field {
+    margin-bottom: 23px;
+}
+
+.login-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
+    color: #253451;
+    margin-bottom: 10px;
+}
+
+.input-box {
+    position: relative;
+}
+
+.input-box > .input-icon {
+    position: absolute;
+    left: 17px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 16px;
+    pointer-events: none;
+}
+
+.login-input {
+    width: 100%;
+    height: 57px;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 0 48px;
+    background: #f9faff;
+    color: var(--dark);
+    font-size: 14px;
+    outline: none;
+    transition: .25s ease;
+}
+
+.login-input::placeholder {
+    color: #a0aec0;
+}
+
+.login-input:focus {
+    border-color: var(--p);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(67,97,238,.10);
+}
+
+/* VISIBLE PASSWORD BUTTON */
+.password-toggle {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    background: #edf1ff;
+    color: #3157d5;
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.password-toggle:hover {
+    background: #dfe6ff;
+    color: #6449d8;
+}
+
+.password-toggle:focus-visible {
+    outline: 3px solid rgba(67,97,238,.25);
+    outline-offset: 2px;
+}
+
+.password-toggle i {
+    font-size: 13px;
+}
+
+.login-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 2px 0 26px;
+}
+
+.remember-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.remember-label input {
+    accent-color: var(--p);
+    width: 15px;
+    height: 15px;
+}
+
+.forgot-link {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--p);
+    text-decoration: none;
+}
+
+.forgot-link:hover {
+    text-decoration: underline;
+}
+
+.login-button {
+    width: 100%;
+    height: 57px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(110deg, #3157d5, #8052e8);
+    color: white;
+    font-size: 14px;
+    font-weight: 850;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 10px 25px rgba(67,97,238,.24);
+    transition: .25s ease;
+    cursor: pointer;
+}
+
+.login-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 30px rgba(67,97,238,.30);
+}
+
+.login-button:disabled {
+    opacity: .7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.login-register {
+    text-align: center;
+    margin-top: 30px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.login-register a {
+    color: var(--p);
+    font-weight: 850;
+    text-decoration: none;
+    margin-left: 4px;
+}
+
+.login-register a:hover {
+    text-decoration: underline;
+}
+
+.login-security {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 35px;
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.login-security i {
+    color: #16a34a;
+}
+
+.login-flash {
+    border-radius: 12px;
+    font-size: 13px;
+    margin-bottom: 17px;
+}
+
+/* RESPONSIVE */
+@media(max-width: 850px) {
+    .login-layout {
+        max-width: 530px;
+        grid-template-columns: 1fr;
+    }
+
+    .login-visual {
+        padding: 35px;
+    }
+
+    .brand {
+        margin-bottom: 35px;
+    }
+
+    .login-visual h1 {
+        font-size: 32px;
+    }
+
+    .visual-features {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .login-form-side {
+        padding: 40px 35px;
+    }
+}
+
+@media(max-width: 480px) {
+    .login2026 {
+        padding: 15px 10px;
+    }
+
+    .login-layout {
+        border-radius: 19px;
+    }
+
+    .login-visual {
+        padding: 27px 23px;
+    }
+
+    .login-form-side {
+        padding: 32px 23px;
+    }
+
+    .visual-features {
+        grid-template-columns: 1fr;
+    }
+
+    .login-heading {
+        font-size: 29px;
+    }
+
+    .login-options {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .password-toggle {
+        padding: 8px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+
+<div class="login2026">
+
+    <div class="login-layout">
+
+        <!-- LEFT BRANDING -->
+        <section class="login-visual">
+
+            <div class="visual-orb one"></div>
+            <div class="visual-orb two"></div>
+
+            <div class="visual-content">
+
+                <div class="brand">
+
+                    <div class="brand-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+
+                    <div>
+                        <div class="brand-name">SmartLearn Rwanda</div>
+                        <span class="brand-small">DIGITAL LEARNING PLATFORM</span>
+                    </div>
+
+                </div>
+
+                <div class="visual-tag">
+                    <i class="fas fa-sparkles"></i>
+                    THE FUTURE OF LEARNING
+                </div>
+
+                <h1>
+                    Unlock Your<br>
+                    Learning Potential.
+                </h1>
+
+                <p class="visual-description">
+                    Discover a smarter way to learn, explore educational
+                    resources, improve your skills and monitor your
+                    academic progress with SmartLearn Rwanda.
+                </p>
+
+                <div class="visual-features">
+
+                    <div class="visual-feature">
+                        <i class="fas fa-book-open"></i>
+                        <span>Interactive learning materials</span>
+                    </div>
+
+                    <div class="visual-feature">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Personal learning progress</span>
+                    </div>
+
+                    <div class="visual-feature">
+                        <i class="fas fa-award"></i>
+                        <span>Certificates and achievements</span>
+                    </div>
+
+                    <div class="visual-feature">
+                        <i class="fas fa-brain"></i>
+                        <span>Smart digital learning tools</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="visual-footer">
+                © 2026 SmartLearn Rwanda. All rights reserved.
+            </div>
+
+        </section>
+
+        <!-- LOGIN FORM -->
+        <section class="login-form-side">
+
+            <div class="form-top-label">
+                <span></span>
+                SECURE ACCOUNT ACCESS
+            </div>
+
+            <h2 class="login-heading">Welcome back!</h2>
+
+            <p class="login-subheading">
+                Enter your account details to continue learning.
+            </p>
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show login-flash"
+                         role="alert">
+
+                        {{ message }}
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST"
+                  id="loginForm"
+                  autocomplete="on">
+
+                {% if csrf_token is defined %}
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+                {% endif %}
+
+                <!-- EMAIL -->
+                <div class="login-field">
+
+                    <label for="email">Email Address</label>
+
+                    <div class="input-box">
+
+                        <i class="fas fa-envelope input-icon"></i>
+
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               class="login-input"
+                               placeholder="Enter your email address"
+                               autocomplete="username"
+                               maxlength="254"
+                               value="{{ request.form.get('email', '') }}"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="login-field">
+
+                    <label for="password">Password</label>
+
+                    <div class="input-box">
+
+                        <i class="fas fa-lock input-icon"></i>
+
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               class="login-input"
+                               placeholder="Enter your password"
+                               autocomplete="current-password"
+                               required>
+
+                        <button type="button"
+                                class="password-toggle"
+                                id="togglePassword"
+                                aria-label="Show password"
+                                aria-pressed="false">
+
+                            <i class="fas fa-eye"></i>
+                            <span>Show</span>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- OPTIONS -->
+                <div class="login-options">
+
+                    <label class="remember-label">
+                        <input type="checkbox"
+                               name="remember"
+                               value="yes">
+                        Remember me
+                    </label>
+
+                    {% if 'forgot_password' in current_app.view_functions %}
+                        <a href="{{ url_for('forgot_password') }}"
+                           class="forgot-link">
+                            Forgot password?
+                        </a>
+                    {% endif %}
+
+                </div>
+
+                <!-- LOGIN BUTTON -->
+                <button type="submit"
+                        class="login-button"
+                        id="loginButton">
+
+                    <i class="fas fa-arrow-right-to-bracket"></i>
+
+                    <span>Sign In to SmartLearn</span>
+
+                </button>
+
+            </form>
+
+            <div class="login-register">
+                Don't have an account?
+                <a href="{{ url_for('register') }}">Create Account</a>
+            </div>
+
+            <div class="login-security">
+                <i class="fas fa-shield-halved"></i>
+                Secure access to your learning account
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const password = document.getElementById("password");
+    const toggle = document.getElementById("togglePassword");
+
+    const form = document.getElementById("loginForm");
+    const loginButton = document.getElementById("loginButton");
+
+    let submitted = false;
+
+    /* SHOW / HIDE PASSWORD */
+    if (password && toggle) {
+
+        toggle.addEventListener("click", function () {
+
+            const isHidden = password.type === "password";
+
+            password.type = isHidden ? "text" : "password";
+
+            toggle.innerHTML = isHidden
+                ? '<i class="fas fa-eye-slash"></i><span>Hide</span>'
+                : '<i class="fas fa-eye"></i><span>Show</span>';
+
+            toggle.setAttribute(
+                "aria-label",
+                isHidden ? "Hide password" : "Show password"
+            );
+
+            toggle.setAttribute(
+                "aria-pressed",
+                isHidden ? "true" : "false"
+            );
+
+        });
+    }
+
+    /* PREVENT DOUBLE SUBMISSION */
+    if (form) {
+
+        form.addEventListener("submit", function (event) {
+
+            if (submitted) {
+                event.preventDefault();
+                return;
+            }
+
+            if (!form.checkValidity()) {
+                return;
+            }
+
+            submitted = true;
+
+            loginButton.disabled = true;
+
+            loginButton.innerHTML =
+                '<i class="fas fa-spinner fa-spin"></i>' +
+                '<span>Signing in...</span>';
+
+        });
+    }
+
+    /* FOCUS EMAIL FIELD */
+    const email = document.getElementById("email");
+
+    if (email && !email.value) {
+        email.focus();
+    }
+
+});
+</script>
+
+{% endblock %}

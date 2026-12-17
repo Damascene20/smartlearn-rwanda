@@ -1,0 +1,498 @@
+
+{% extends "base.html" %}
+
+{% block title %}Linked Assessment | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+:root {
+    --ass-primary: #4361ee;
+    --ass-purple: #7655dc;
+    --ass-dark: #172554;
+    --ass-text: #334155;
+    --ass-muted: #64748b;
+    --ass-border: #e8edf5;
+    --ass-bg: #f5f7fc;
+}
+
+.assessment-page {
+    background: var(--ass-bg);
+    min-height: 100vh;
+    padding: 30px 15px;
+}
+
+.assessment-container {
+    max-width: 900px;
+    margin: auto;
+}
+
+.assessment-header {
+    margin-bottom: 25px;
+}
+
+.assessment-header h2 {
+    color: var(--ass-dark);
+    font-weight: 800;
+}
+
+.assessment-header p {
+    color: var(--ass-muted);
+}
+
+.assessment-card {
+    background: white;
+    border: 1px solid var(--ass-border);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 35px rgba(15,23,42,.05);
+}
+
+.assessment-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.question-counter {
+    color: var(--ass-primary);
+    background: #eef2ff;
+    padding: 9px 15px;
+    border-radius: 30px;
+    font-weight: 700;
+}
+
+.question-type {
+    color: var(--ass-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.progress-track {
+    height: 9px;
+    background: #e9edf5;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--ass-primary), var(--ass-purple));
+    transition: width .3s ease;
+}
+
+.question-number {
+    color: var(--ass-purple);
+    font-weight: 800;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.question-text {
+    color: var(--ass-dark);
+    font-size: 22px;
+    font-weight: 750;
+    line-height: 1.5;
+    margin-bottom: 25px;
+}
+
+.answer-option {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    border: 1px solid var(--ass-border);
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.answer-option:hover {
+    border-color: var(--ass-primary);
+    background: #f8faff;
+}
+
+.answer-option:has(input:checked) {
+    border-color: var(--ass-primary);
+    background: #eef2ff;
+}
+
+.answer-option input {
+    accent-color: var(--ass-primary);
+    width: 18px;
+    height: 18px;
+}
+
+.answer-option label {
+    flex: 1;
+    cursor: pointer;
+    color: var(--ass-text);
+}
+
+.short-answer {
+    width: 100%;
+    min-height: 130px;
+    border: 1px solid var(--ass-border);
+    border-radius: 12px;
+    padding: 15px;
+    outline: none;
+    resize: vertical;
+}
+
+.short-answer:focus {
+    border-color: var(--ass-primary);
+    box-shadow: 0 0 0 3px rgba(67,97,238,.1);
+}
+
+.assessment-navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 30px;
+    padding-top: 22px;
+    border-top: 1px solid var(--ass-border);
+}
+
+.assessment-btn {
+    border: none;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-previous {
+    background: #eef2f7;
+    color: var(--ass-dark);
+}
+
+.btn-next, .btn-submit {
+    background: linear-gradient(135deg, var(--ass-primary), var(--ass-purple));
+    color: white;
+}
+
+.assessment-btn:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.question-hint {
+    background: #f5f3ff;
+    border-left: 4px solid var(--ass-purple);
+    border-radius: 8px;
+    padding: 13px;
+    color: #5b4b91;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+@media(max-width: 600px) {
+    .assessment-card {
+        padding: 20px 15px;
+    }
+
+    .question-text {
+        font-size: 19px;
+    }
+
+    .assessment-navigation button {
+        padding: 11px 14px;
+        font-size: 13px;
+    }
+}
+</style>
+
+<div class="assessment-page">
+<div class="assessment-container">
+
+    <div class="assessment-header">
+        <h2>📝 Checkpoint Assessment</h2>
+        <p>SmartLearn Rwanda · Sequentially Linked Questions</p>
+    </div>
+
+    <div class="assessment-card">
+
+        <div class="assessment-top">
+            <span class="question-counter" id="questionCounter">
+                Question 1 of 10
+            </span>
+
+            <span class="question-type" id="questionType">
+                Multiple Choice
+            </span>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <form
+            id="linkedAssessmentForm"
+            method="POST"
+            action="{{ url_for('submit_assessment', assessment_id=assessment.id) }}"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div id="questionArea"></div>
+
+            <div class="assessment-navigation">
+
+                <button
+                    type="button"
+                    class="assessment-btn btn-previous"
+                    id="previousBtn"
+                    onclick="previousQuestion()"
+                >
+                    ← Previous
+                </button>
+
+                <button
+                    type="button"
+                    class="assessment-btn btn-next"
+                    id="nextBtn"
+                    onclick="nextQuestion()"
+                >
+                    Next →
+                </button>
+
+                <button
+                    type="submit"
+                    class="assessment-btn btn-submit"
+                    id="submitBtn"
+                    style="display:none;"
+                >
+                    Submit Assessment ✓
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+</div>
+
+<script>
+/*
+Expected question structure:
+
+questions = [
+    {
+        id: 1,
+        type: "multiple_choice",
+        question: "Question text",
+        options: ["A", "B", "C", "D"]
+    },
+    {
+        id: 2,
+        type: "true_false",
+        question: "Question text",
+        options: ["True", "False"]
+    },
+    {
+        id: 3,
+        type: "short_answer",
+        question: "Question text"
+    }
+]
+*/
+
+const questions = {{ questions|default([])|tojson }};
+
+let currentQuestion = 0;
+
+const answers = {};
+
+const form = document.getElementById("linkedAssessmentForm");
+const questionArea = document.getElementById("questionArea");
+
+function renderQuestion() {
+
+    if (!questions.length) {
+        questionArea.innerHTML =
+            '<p class="text-danger">No assessment questions are available.</p>';
+        document.getElementById("previousBtn").disabled = true;
+        document.getElementById("nextBtn").disabled = true;
+        document.getElementById("submitBtn").disabled = true;
+        return;
+    }
+
+    const question = questions[currentQuestion];
+
+    const questionType = question.type || "multiple_choice";
+
+    document.getElementById("questionCounter").textContent =
+        `Question ${currentQuestion + 1} of ${questions.length}`;
+
+    document.getElementById("questionType").textContent =
+        questionType.replaceAll("_", " ").toUpperCase();
+
+    document.getElementById("progressFill").style.width =
+        `${((currentQuestion + 1) / questions.length) * 100}%`;
+
+    let html = `
+        <div class="question-number">
+            QUESTION ${currentQuestion + 1}
+        </div>
+
+        <div class="question-hint">
+            Answer this question carefully. Each question builds
+            on the concepts introduced in the assessment.
+        </div>
+
+        <div class="question-text">
+            ${escapeHTML(question.question || "")}
+        </div>
+    `;
+
+    if (
+        questionType === "multiple_choice" ||
+        questionType === "true_false"
+    ) {
+
+        const options = question.options || [];
+
+        options.forEach((option, index) => {
+
+            const checked =
+                answers[question.id] === option ? "checked" : "";
+
+            html += `
+                <div class="answer-option">
+                    <input
+                        type="radio"
+                        id="option_${index}"
+                        name="answer_${question.id}"
+                        value="${escapeHTML(option)}"
+                        ${checked}
+                        onchange="saveAnswer('${question.id}', this.value)"
+                    >
+
+                    <label for="option_${index}">
+                        ${escapeHTML(option)}
+                    </label>
+                </div>
+            `;
+        });
+
+    } else if (questionType === "short_answer") {
+
+        html += `
+            <textarea
+                class="short-answer"
+                name="answer_${question.id}"
+                placeholder="Write your answer here..."
+                oninput="saveAnswer('${question.id}', this.value)"
+            >${escapeHTML(answers[question.id] || "")}</textarea>
+        `;
+
+    } else {
+
+        html += `
+            <p class="text-warning">
+                Unsupported question type: ${escapeHTML(questionType)}
+            </p>
+        `;
+    }
+
+    questionArea.innerHTML = html;
+
+    document.getElementById("previousBtn").disabled =
+        currentQuestion === 0;
+
+    document.getElementById("nextBtn").style.display =
+        currentQuestion === questions.length - 1 ? "none" : "inline-block";
+
+    document.getElementById("submitBtn").style.display =
+        currentQuestion === questions.length - 1 ? "inline-block" : "none";
+}
+
+function saveAnswer(questionId, answer) {
+    answers[questionId] = answer;
+}
+
+function nextQuestion() {
+
+    if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        renderQuestion();
+    }
+}
+
+function previousQuestion() {
+
+    if (currentQuestion > 0) {
+        currentQuestion--;
+        renderQuestion();
+    }
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, function(character) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[character];
+    });
+}
+
+form.addEventListener("submit", function(event) {
+
+    if (!questions.length) {
+        event.preventDefault();
+        return;
+    }
+
+    const unanswered = questions.filter(
+        question => !String(answers[question.id] || "").trim()
+    );
+
+    if (unanswered.length > 0) {
+        event.preventDefault();
+
+        const firstUnanswered = questions.findIndex(
+            question => !String(answers[question.id] || "").trim()
+        );
+
+        currentQuestion = firstUnanswered;
+        renderQuestion();
+
+        alert(
+            `Please answer all questions. ${unanswered.length} question(s) remain unanswered.`
+        );
+
+        return;
+    }
+
+    Object.entries(answers).forEach(([questionId, answer]) => {
+
+        const input = document.createElement("input");
+
+        input.type = "hidden";
+        input.name = `answers[${questionId}]`;
+        input.value = answer;
+
+        form.appendChild(input);
+    });
+
+});
+
+renderQuestion();
+</script>
+
+{% endblock %}

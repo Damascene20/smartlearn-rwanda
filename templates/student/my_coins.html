@@ -1,0 +1,131 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Learning Coins | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+.coins-page{max-width:1150px;margin:35px auto;padding:0 18px 45px;color:#1e293b}
+.coins-header{padding:30px;border-radius:20px;background:linear-gradient(120deg,#0f766e,#2563eb,#7c3aed);color:white;margin-bottom:25px}
+.coins-header h2{font-weight:800}
+.coins-header p{color:#e0e7ff;margin:0}
+.wallet-card{padding:28px;border-radius:20px;background:linear-gradient(135deg,#172554,#312e81);color:white;box-shadow:0 12px 30px rgba(30,41,59,.18);margin-bottom:22px}
+.wallet-card small{color:#c7d2fe;font-weight:600}
+.wallet-balance{font-size:43px;font-weight:900;margin:10px 0}
+.wallet-info{color:#c7d2fe;font-size:13px}
+.coin-stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:17px;margin-bottom:25px}
+.coin-stat{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:22px}
+.coin-stat small{color:#64748b;font-weight:650}
+.coin-stat h3{font-weight:850;margin:8px 0 0}
+.coin-history{background:white;border:1px solid #e2e8f0;border-radius:17px;padding:23px}
+.coin-history h5{font-weight:800;margin-bottom:18px}
+.coin-table{width:100%;min-width:550px;border-collapse:collapse}
+.coin-table th{background:#f1f5f9;color:#475569;padding:13px;font-size:12px;text-transform:uppercase;text-align:left}
+.coin-table td{padding:14px;border-bottom:1px solid #edf2f7;font-size:14px}
+.coin-positive{color:#059669;font-weight:800}
+.coin-negative{color:#dc2626;font-weight:800}
+.request-reward-btn{display:inline-block;margin-top:18px;padding:12px 20px;background:#fff;color:#312e81;border-radius:10px;text-decoration:none;font-weight:800}
+.request-reward-btn:hover{background:#e0e7ff;color:#312e81}
+@media(max-width:600px){.coin-stat-grid{grid-template-columns:1fr}.wallet-balance{font-size:34px}}
+</style>
+
+<div class="coins-page">
+
+    <div class="coins-header">
+        <h2><i class="bi bi-coin me-2"></i>My Learning Coins</h2>
+        <p>Track your learning rewards and achievements.</p>
+    </div>
+
+    <div class="wallet-card">
+
+        <small><i class="bi bi-wallet2 me-2"></i>Available Coin Balance</small>
+
+        <div class="wallet-balance">
+            {{ current_user.coins|default(0) }}
+            <span style="font-size:20px;">Coins</span>
+        </div>
+
+        <div class="wallet-info">
+            Keep learning, completing lessons and earning rewards.
+        </div>
+
+        <a href="{{ url_for('reward_requests') }}" class="request-reward-btn">
+            <i class="bi bi-gift me-2"></i>Request Learning Reward
+        </a>
+
+    </div>
+
+    <div class="coin-stat-grid">
+
+        <div class="coin-stat">
+            <small><i class="bi bi-plus-circle text-success me-2"></i>Total Coins Earned</small>
+            <h3 class="text-success">{{ total_earned|default(0) }}</h3>
+        </div>
+
+        <div class="coin-stat">
+            <small><i class="bi bi-dash-circle text-danger me-2"></i>Total Coins Used</small>
+            <h3 class="text-danger">{{ total_spent|default(0) }}</h3>
+        </div>
+
+    </div>
+
+    <div class="coin-history">
+
+        <h5><i class="bi bi-clock-history text-primary me-2"></i>Transaction History</h5>
+
+        <div class="table-responsive">
+
+            <table class="coin-table">
+
+                <thead>
+                    <tr>
+                        <th>Description</th>
+                        <th>Date</th>
+                        <th>Coins</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for transaction in transactions|default([]) %}
+
+                    <tr>
+
+                        <td>{{ transaction.description|default('Coin transaction') }}</td>
+
+                        <td>
+                            {{ transaction.created_at.strftime('%d %b %Y') if transaction.created_at else '-' }}
+                        </td>
+
+                        <td>
+                            {% if transaction.amount > 0 %}
+                                <span class="coin-positive">+{{ transaction.amount }}</span>
+                            {% else %}
+                                <span class="coin-negative">{{ transaction.amount }}</span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-5">
+                            No coin transactions found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

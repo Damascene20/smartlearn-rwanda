@@ -1,0 +1,512 @@
+
+{% extends "base.html" %}
+
+{% block title %}Student Progress | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+.progress-page {
+    max-width: 1500px;
+    margin: auto;
+    padding: 30px 20px 55px;
+    color: #172554;
+}
+
+.progress-header {
+    background: linear-gradient(120deg,#172554,#3730a3,#6366f1);
+    padding: 32px;
+    border-radius: 20px;
+    color: white;
+    margin-bottom: 28px;
+    box-shadow: 0 10px 30px rgba(49,46,129,.16);
+}
+
+.progress-header h1 {
+    font-size: 30px;
+    font-weight: 850;
+    margin-bottom: 10px;
+}
+
+.progress-header p {
+    color: #e0e7ff;
+    margin: 0;
+    line-height: 1.7;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.summary-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 23px;
+    box-shadow: 0 5px 18px rgba(15,23,42,.04);
+    transition: .2s ease;
+}
+
+.summary-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(15,23,42,.08);
+}
+
+.summary-card h2 {
+    font-size: 30px;
+    color: #4338ca;
+    font-weight: 850;
+    margin: 0;
+}
+
+.summary-card p {
+    color: #64748b;
+    margin: 8px 0 0;
+    font-size: 13px;
+}
+
+.coin-summary h2 {
+    color: #d97706;
+}
+
+.coin-icon {
+    color: #eab308;
+}
+
+.class-section {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    margin-bottom: 25px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(15,23,42,.04);
+}
+
+.class-header {
+    background: linear-gradient(110deg,#eef2ff,#f5f3ff);
+    padding: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.class-header h2 {
+    font-size: 22px;
+    color: #312e81;
+    font-weight: 850;
+    margin: 0;
+}
+
+.class-statistics {
+    display: flex;
+    gap: 17px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: #475569;
+}
+
+.class-statistics strong {
+    color: #4338ca;
+}
+
+.class-body {
+    padding: 20px;
+}
+
+.class-average {
+    margin-bottom: 20px;
+}
+
+.class-average-top {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.progress-track {
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg,#4338ca,#06b6d4);
+    border-radius: 20px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.student-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1050px;
+}
+
+.student-table th,
+.student-table td {
+    padding: 14px 12px;
+    text-align: left;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 13px;
+}
+
+.student-table th {
+    background: #f8faff;
+    color: #475569;
+    font-weight: 850;
+}
+
+.student-table td {
+    color: #334155;
+}
+
+.student-table tbody tr:hover {
+    background: #f8faff;
+}
+
+.student-name {
+    font-weight: 800;
+    color: #243b85;
+}
+
+.student-email {
+    display: block;
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 4px;
+}
+
+.student-progress {
+    min-width: 115px;
+}
+
+.student-progress .progress-track {
+    height: 7px;
+    margin-top: 7px;
+}
+
+.progress-number {
+    font-weight: 850;
+    color: #4338ca;
+}
+
+.student-coins {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fef3c7;
+    color: #92400e;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+.status-completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-progress {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status-not-started {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.empty-message {
+    text-align: center;
+    color: #64748b;
+    padding: 40px 15px;
+}
+
+.back-link {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+    background: #eef2ff;
+    color: #4338ca;
+    padding: 11px 17px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 800;
+}
+
+.back-link:hover {
+    background: #4338ca;
+    color: white;
+}
+
+@media(max-width:1000px) {
+    .summary-grid {
+        grid-template-columns: repeat(2,1fr);
+    }
+}
+
+@media(max-width:600px) {
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .progress-header {
+        padding: 24px 19px;
+    }
+
+    .progress-header h1 {
+        font-size: 25px;
+    }
+
+    .class-body {
+        padding: 13px;
+    }
+}
+</style>
+
+<div class="progress-page">
+
+    <div class="progress-header">
+        <h1>
+            <i class="fas fa-chart-line"></i>
+            Student Learning Progress
+        </h1>
+
+        <p>
+            Monitor registered students by class, track lesson completion,
+            and monitor learning coins earned by each student.
+        </p>
+    </div>
+
+    <!-- GENERAL STATISTICS -->
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <h2>{{ total_students }}</h2>
+            <p><i class="fas fa-users"></i> Total Registered Students</p>
+        </div>
+
+        <div class="summary-card">
+            <h2>{{ total_completed_lessons }}</h2>
+            <p><i class="fas fa-check-circle"></i> Lessons Completed</p>
+        </div>
+
+        <div class="summary-card">
+            <h2>{{ total_available_lessons }}</h2>
+            <p><i class="fas fa-book"></i> Student Lesson Opportunities</p>
+        </div>
+
+        <div class="summary-card coin-summary">
+            <h2>
+                <i class="fas fa-coins coin-icon"></i>
+                {{ total_coins|default(0) }}
+            </h2>
+            <p> <i class="fas fa-star coin-icon"></i> Total Student Coins</p>
+        </div>
+
+    </div>
+
+    <!-- CLASS REPORTS -->
+
+    {% if class_reports %}
+
+        {% for class in class_reports %}
+
+        <section class="class-section">
+
+            <div class="class-header">
+
+                <h2>
+                    <i class="fas fa-school"></i>
+                    {{ class.grade }}
+                </h2>
+
+                <div class="class-statistics">
+
+                    <span>
+                        Students:
+                        <strong>{{ class.student_count }}</strong>
+                    </span>
+
+                    <span>
+                        Completed all:
+                        <strong>{{ class.completed_count }}</strong>
+                    </span>
+
+                    <span>
+                        Average:
+                        <strong>{{ class.average_progress }}%</strong>
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="class-body">
+
+                <div class="class-average">
+
+                    <div class="class-average-top">
+                        <span>Class Learning Progress</span>
+                        <span>{{ class.average_progress }}%</span>
+                    </div>
+
+                    <div class="progress-track">
+                        <div class="progress-fill"
+                             style="width: {{ class.average_progress }}%;">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table class="student-table">
+
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Total Lessons</th>
+                                <th>Completed</th>
+                                <th>Remaining</th>
+                                <th>Progress</th>
+                                <th>Coins Earned</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for student in class.students %}
+
+                            <tr>
+
+                                <td>
+                                    <span class="student-name">
+                                        {{ student.name }}
+                                    </span>
+
+                                    <span class="student-email">
+                                        {{ student.email }}
+                                    </span>
+                                </td>
+
+                                <td>{{ student.total_lessons }}</td>
+
+                                <td>
+                                    <strong style="color:#059669;">
+                                        {{ student.completed_lessons }}
+                                    </strong>
+                                </td>
+
+                                <td>{{ student.remaining_lessons }}</td>
+
+                                <td>
+                                    <div class="student-progress">
+
+                                        <span class="progress-number">
+                                            {{ student.progress_percentage }}%
+                                        </span>
+
+                                        <div class="progress-track">
+                                            <div class="progress-fill"
+                                                 style="width: {{ student.progress_percentage }}%;">
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="student-coins">
+                                        <i class="fas fa-coins"></i>
+                                        {{ student.coins|default(0) }}
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    {% if student.status == "Completed" %}
+
+                                        <span class="status status-completed">
+                                            <i class="fas fa-check-circle"></i>
+                                            Completed
+                                        </span>
+
+                                    {% elif student.status == "In Progress" %}
+
+                                        <span class="status status-progress">
+                                            <i class="fas fa-spinner"></i>
+                                            In Progress
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status status-not-started">
+                                            Not Started
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="class-section">
+            <div class="empty-message">
+                <i class="fas fa-users fa-3x"></i>
+                <h3>No Students Found</h3>
+                <p>There are currently no registered student accounts.</p>
+            </div>
+        </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('teacher_dashboard') }}" class="back-link">
+        <i class="fas fa-arrow-left"></i>
+        Back to Teacher Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,535 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Courses | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+/* ==========================================
+   SMARTLEARN RWANDA - AI LEARNING LIBRARY
+========================================== */
+
+.ai-dashboard {
+    max-width: 1400px;
+    margin: auto;
+    padding: 35px 24px 65px;
+    color: #172554;
+    background: #ffffff;
+    font-family: 'DM Sans', 'Segoe UI', sans-serif;
+}
+
+body {
+    background: #ffffff !important;
+}
+
+.ai-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.eyebrow {
+    display: inline-block;
+    color: #3157d5;
+    font-size: 12px;
+    font-weight: 850;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+}
+
+.ai-heading h1 {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 850;
+    color: #172554;
+    margin: 0 0 10px;
+}
+
+.ai-heading p {
+    color: #64748b;
+    margin: 0;
+}
+
+.ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 17px;
+    border-radius: 30px;
+    background: #eef2ff;
+    color: #3157d5;
+    font-weight: 800;
+    font-size: 13px;
+}
+
+/* AI WELCOME PANEL */
+
+.ai-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    padding: 30px;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #edf4ff, #f0f7ff 60%, #effcf6);
+    border: 1px solid #dce8f7;
+    margin-bottom: 28px;
+}
+
+.ai-welcome-content {
+    max-width: 750px;
+}
+
+.ai-welcome h2 {
+    color: #172554;
+    font-size: 23px;
+    font-weight: 850;
+    margin-bottom: 10px;
+}
+
+.ai-welcome p {
+    color: #475569;
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+.ai-welcome-icon {
+    width: 90px;
+    height: 90px;
+    min-width: 90px;
+    display: grid;
+    place-items: center;
+    border-radius: 25px;
+    background: #ffffff;
+    color: #3157d5;
+    font-size: 38px;
+    box-shadow: 0 8px 25px rgba(49,87,213,.09);
+}
+
+/* AI TUTOR BUTTON */
+
+.ai-assistant-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 20px;
+    background: #3157d5;
+    color: #ffffff !important;
+    border-radius: 10px;
+    text-decoration: none !important;
+    font-weight: 800;
+    font-size: 13px;
+    transition: .2s ease;
+}
+
+.ai-assistant-btn:hover {
+    background: #2444b5;
+    color: #ffffff !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(49,87,213,.18);
+}
+
+/* FILTER */
+
+.filter-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.filter-bar input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 16px;
+    border: 1px solid #dce3ed;
+    border-radius: 11px;
+    outline: none;
+    color: #172554;
+    background: #ffffff;
+}
+
+.filter-bar input:focus {
+    border-color: #3157d5;
+    box-shadow: 0 0 0 3px rgba(49,87,213,.09);
+}
+
+.btn-search {
+    padding: 12px 22px;
+    background: #3157d5;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.btn-search:hover {
+    background: #2444b5;
+}
+
+.clear-link {
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    color: #64748b;
+    text-decoration: none;
+}
+
+/* COURSE GRID */
+
+.section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.section-title h2 {
+    font-size: 22px;
+    font-weight: 850;
+    color: #172554;
+    margin: 0;
+}
+
+.section-title span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.course-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.course-card {
+    display: block;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    text-decoration: none !important;
+    transition: .25s ease;
+    box-shadow: 0 5px 20px rgba(30,50,90,.04);
+}
+
+.course-card:hover {
+    transform: translateY(-5px);
+    border-color: #b9c9f5;
+    box-shadow: 0 15px 35px rgba(49,87,213,.09);
+}
+
+.course-art {
+    height: 130px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #eaf0ff, #edf8ff);
+    color: #3157d5;
+    font-size: 55px;
+    font-weight: 900;
+}
+
+.course-info {
+    padding: 23px;
+}
+
+.course-tag {
+    display: inline-block;
+    background: #eef2ff;
+    color: #3157d5;
+    padding: 7px 11px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.course-info h3 {
+    font-size: 18px;
+    font-weight: 850;
+    color: #172554;
+    margin-bottom: 10px;
+}
+
+.course-info p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+    min-height: 45px;
+}
+
+.course-info b {
+    display: inline-block;
+    color: #3157d5;
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+/* AI RECOMMENDATIONS */
+
+.recommendation-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 24px;
+    margin-bottom: 30px;
+}
+
+.recommendation-panel h3 {
+    font-size: 19px;
+    font-weight: 850;
+    color: #172554;
+}
+
+.recommendation-panel p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+/* EMPTY STATE */
+
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 55px 25px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 18px;
+    background: #f8fafc;
+}
+
+.empty-state h3 {
+    color: #172554;
+    font-weight: 850;
+}
+
+.empty-state p {
+    color: #64748b;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 950px) {
+    .course-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    .ai-dashboard {
+        padding: 22px 14px 45px;
+    }
+
+    .ai-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .ai-welcome {
+        padding: 23px;
+    }
+
+    .ai-welcome-icon {
+        display: none;
+    }
+
+    .filter-bar {
+        flex-wrap: wrap;
+    }
+
+    .filter-bar input {
+        flex-basis: 100%;
+    }
+
+    .filter-bar button {
+        flex: 1;
+    }
+
+    .course-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-title {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+
+<section class="ai-dashboard">
+
+    <!-- PAGE HEADING -->
+
+    <div class="ai-heading">
+
+        <div>
+            <span class="eyebrow">
+                SMARTLEARN RWANDA · LEARNING LIBRARY
+            </span>
+
+            <h1>Explore My Courses</h1>
+
+            <p>
+                Welcome to your personalised learning space.
+                Discover lessons and improve your knowledge.
+            </p>
+        </div>
+
+        <span class="ai-badge">
+            <i class="fas fa-brain"></i>
+            AI Learning Platform
+        </span>
+
+    </div>
+
+    <!-- AI WELCOME -->
+
+    <div class="ai-welcome">
+
+        <div class="ai-welcome-content">
+
+            <h2>
+                <i class="fas fa-robot"></i>
+                Your AI Learning Assistant
+            </h2>
+
+            <p>
+                Get help understanding difficult topics,
+                receive learning recommendations and improve
+                your study experience with SmartLearn AI.
+                Ask questions about your available courses
+                and receive step-by-step explanations.
+            </p>
+
+            <!-- OPEN AI TUTOR -->
+
+            <a href="{{ url_for('ai_assistant') }}"
+               class="ai-assistant-btn">
+
+                <i class="fas fa-brain"></i>
+                Open AI Tutor
+
+            </a>
+
+        </div>
+
+        <div class="ai-welcome-icon">
+            <i class="fas fa-brain"></i>
+        </div>
+
+    </div>
+
+    <!-- AI RECOMMENDATIONS -->
+
+    <div class="recommendation-panel">
+
+        <h3>
+            <i class="fas fa-lightbulb text-warning"></i>
+            Smart Learning Recommendations
+        </h3>
+
+        <p>
+            Start with your available courses, complete lessons
+            and review topics you find difficult. Your learning
+            history can help SmartLearn recommend what to study next.
+        </p>
+
+    </div>
+
+    <!-- SEARCH -->
+
+    <form class="filter-bar"
+          method="GET"
+          action="{{ url_for('courses') }}">
+
+        <input
+            type="text"
+            name="subject"
+            placeholder="Search by subject..."
+            value="{{ selected_subject|default('', true) }}"
+        >
+
+        <button type="submit" class="btn-search">
+            <i class="fas fa-search"></i>
+            Search
+        </button>
+
+        <a href="{{ url_for('courses') }}"
+           class="clear-link">
+            Clear
+        </a>
+
+    </form>
+
+    <!-- COURSES -->
+
+    <div class="section-title">
+
+        <h2>
+            <i class="fas fa-book-open"></i>
+            Available Courses
+        </h2>
+
+        <span>
+            {{ courses|length }} courses available
+        </span>
+
+    </div>
+
+    <div class="course-grid">
+
+        {% for course in courses %}
+
+        <a href="{{ url_for('course_detail', course_id=course.id) }}"
+           class="course-card">
+
+            <div class="course-art">
+                {{ (course.subject or 'C')[:1]|upper }}
+            </div>
+
+            <div class="course-info">
+
+                <span class="course-tag">
+                    {{ course.subject }} · {{ course.grade }}
+                </span>
+
+                <h3>{{ course.title }}</h3>
+
+                <p>
+                    {{ course.description|default('Explore this course and develop new skills.', true)|truncate(110) }}
+                </p>
+
+                <b>
+                    Explore lessons
+                    <i class="fas fa-arrow-right"></i>
+                </b>
+
+            </div>
+
+        </a>
+
+        {% else %}
+
+        <div class="empty-state">
+
+            <h3>No courses found</h3>
+
+            <p>
+                There are currently no courses for your grade
+                or matching your search.
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

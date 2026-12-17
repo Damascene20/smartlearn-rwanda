@@ -1,0 +1,1221 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Lesson | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+:root {
+    --edit-primary: #3157d5;
+    --edit-purple: #7655dc;
+    --edit-dark: #172554;
+    --edit-text: #334155;
+    --edit-muted: #64748b;
+    --edit-border: #e2e8f0;
+    --edit-white: #ffffff;
+    --edit-radius: 20px;
+    --edit-shadow: 0 15px 45px rgba(15, 23, 42, .07);
+}
+
+.edit-wrapper {
+    max-width: 1250px;
+    margin: 30px auto;
+    padding: 0 16px 50px;
+}
+
+.edit-card {
+    background: var(--edit-white);
+    border: 1px solid var(--edit-border);
+    border-radius: var(--edit-radius);
+    overflow: hidden;
+    box-shadow: var(--edit-shadow);
+}
+
+.edit-header {
+    position: relative;
+    overflow: hidden;
+    padding: 35px;
+    color: white;
+    background: linear-gradient(120deg, #2448bd, #7655dc);
+}
+
+.edit-header::after {
+    content: "";
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.09);
+    right: -65px;
+    top: -110px;
+}
+
+.header-content {
+    position: relative;
+    z-index: 1;
+}
+
+.header-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.12);
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.edit-header h2 {
+    font-size: clamp(24px, 4vw, 32px);
+    font-weight: 850;
+    margin-bottom: 9px;
+}
+
+.edit-header p {
+    max-width: 650px;
+    margin: 0;
+    color: rgba(255,255,255,.88);
+    line-height: 1.7;
+}
+
+.edit-body {
+    padding: 32px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.section-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    background: #eef2ff;
+    color: var(--edit-primary);
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.section-heading h4 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--edit-dark);
+}
+
+.section-heading p {
+    margin: 4px 0 0;
+    color: var(--edit-muted);
+    font-size: 13px;
+}
+
+.form-label {
+    color: var(--edit-dark);
+    font-weight: 750;
+    font-size: 14px;
+    margin-bottom: 9px;
+}
+
+.form-control {
+    border: 1px solid var(--edit-border);
+    border-radius: 12px;
+    padding: 13px 15px;
+    color: var(--edit-text);
+    background: #fff;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.form-control:focus {
+    border-color: var(--edit-primary);
+    box-shadow: 0 0 0 4px rgba(49,87,213,.10);
+}
+
+.form-hint {
+    color: var(--edit-muted);
+    font-size: 12px;
+    margin-top: 8px;
+    line-height: 1.6;
+}
+
+.lesson-title-input {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.editor-section {
+    background: #fff;
+    border: 1px solid var(--edit-border);
+    border-radius: 17px;
+    overflow: hidden;
+}
+
+.editor-topbar {
+    padding: 16px 18px;
+    background: #f8faff;
+    border-bottom: 1px solid var(--edit-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.editor-topbar strong {
+    color: var(--edit-dark);
+    font-size: 14px;
+}
+
+.editor-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #15803d;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.editor-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+}
+
+.editor-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px;
+    border-bottom: 1px solid var(--edit-border);
+    background: #fff;
+}
+
+.editor-tool {
+    width: 36px;
+    height: 35px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.editor-tool:hover {
+    background: #eef2ff;
+    color: var(--edit-primary);
+    border-color: #c7d2fe;
+}
+
+.editor-tool:focus-visible {
+    outline: 3px solid rgba(49,87,213,.25);
+}
+
+.editor-divider {
+    width: 1px;
+    height: 25px;
+    background: var(--edit-border);
+    margin: 0 4px;
+}
+
+.editor-select {
+    min-height: 35px;
+    border: 1px solid var(--edit-border);
+    border-radius: 8px;
+    padding: 5px 9px;
+    color: var(--edit-text);
+    background: #fff;
+    font-size: 12px;
+    max-width: 145px;
+}
+
+.lesson-editor {
+    min-height: 430px;
+    padding: 25px;
+    outline: none;
+    color: #334155;
+    font-size: 15px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.lesson-editor:focus {
+    background: #fff;
+}
+
+.lesson-editor:empty::before {
+    content: attr(data-placeholder);
+    color: #94a3b8;
+    pointer-events: none;
+    white-space: pre-line;
+}
+
+.lesson-editor h2 {
+    color: #172554;
+    font-size: 25px;
+    font-weight: 800;
+    margin: 22px 0 12px;
+}
+
+.lesson-editor h3 {
+    color: #263b75;
+    font-size: 20px;
+    font-weight: 750;
+    margin: 20px 0 10px;
+}
+
+.lesson-editor p {
+    margin-bottom: 14px;
+}
+
+.lesson-editor blockquote {
+    border-left: 4px solid var(--edit-primary);
+    background: #f1f5ff;
+    padding: 13px 17px;
+    border-radius: 0 10px 10px 0;
+    margin: 18px 0;
+}
+
+.lesson-editor ul,
+.lesson-editor ol {
+    padding-left: 28px;
+    margin-bottom: 18px;
+}
+
+.editor-bottom {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 17px;
+    border-top: 1px solid var(--edit-border);
+    background: #f8faff;
+    color: var(--edit-muted);
+    font-size: 12px;
+}
+
+.editor-tip {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    padding: 13px 15px;
+    border-radius: 11px;
+    background: #eff6ff;
+    color: #1e40af;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 13px;
+}
+
+.media-section {
+    border: 1px solid var(--edit-border);
+    border-radius: 17px;
+    padding: 23px;
+    background: #fbfcff;
+}
+
+.image-section {
+    background: #f8faff;
+    border: 1px solid var(--edit-border);
+    border-radius: 15px;
+    padding: 19px;
+}
+
+.preview-image {
+    display: block;
+    width: 100%;
+    max-height: 350px;
+    object-fit: contain;
+    background: white;
+    border: 1px solid var(--edit-border);
+    border-radius: 13px;
+    padding: 8px;
+}
+
+.image-placeholder {
+    background: white;
+    border: 2px dashed #cbd5e1;
+    border-radius: 13px;
+    padding: 32px 15px;
+    text-align: center;
+    color: var(--edit-muted);
+}
+
+.image-placeholder i {
+    font-size: 35px;
+    margin-bottom: 12px;
+    color: var(--edit-primary);
+}
+
+.remove-image-option {
+    background: #fff;
+    border: 1px solid var(--edit-border);
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.edit-footer {
+    border-top: 1px solid var(--edit-border);
+    padding-top: 25px;
+    margin-top: 30px;
+}
+
+.btn-save {
+    background: linear-gradient(120deg, #3157d5, #7655dc);
+    color: white;
+    border: none;
+    border-radius: 11px;
+    padding: 13px 23px;
+    font-weight: 750;
+    transition: .2s;
+}
+
+.btn-save:hover {
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(49,87,213,.22);
+}
+
+.btn-save:disabled {
+    opacity: .7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-cancel {
+    border-radius: 11px;
+    padding: 13px 22px;
+    font-weight: 650;
+}
+
+@media(max-width: 650px) {
+    .edit-wrapper {
+        margin-top: 15px;
+        padding: 0 10px 30px;
+    }
+
+    .edit-header,
+    .edit-body {
+        padding: 21px;
+    }
+
+    .lesson-editor {
+        min-height: 350px;
+        padding: 17px;
+    }
+
+    .editor-tool {
+        width: 33px;
+        height: 33px;
+    }
+
+    .edit-footer .btn {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="edit-wrapper">
+    <div class="edit-card">
+
+        <!-- HEADER -->
+        <div class="edit-header">
+            <div class="header-content">
+
+                <div class="header-label">
+                    <i class="fas fa-graduation-cap"></i>
+                    SMARTLEARN RWANDA · LESSON MANAGEMENT
+                </div>
+
+                <h2>
+                    <i class="fas fa-edit me-2"></i>
+                    Edit Lesson
+                </h2>
+
+                <p>
+                    Improve your learning material, organize educational
+                    content and provide students with a clear,
+                    interactive learning experience.
+                </p>
+
+            </div>
+        </div>
+
+        <div class="edit-body">
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show"
+                         role="alert">
+
+                        {{ message }}
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            <form id="editLessonForm"
+                  method="POST"
+                  enctype="multipart/form-data"
+                  action="{{ url_for('edit_lesson', lesson_id=lesson.id) }}">
+
+                {% if csrf_token is defined %}
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+                {% endif %}
+
+                <!-- LESSON INFORMATION -->
+                <div class="section-heading">
+                    <div class="section-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+
+                    <div>
+                        <h4>Lesson Information</h4>
+                        <p>Update the basic information about this lesson.</p>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label" for="lessonTitle">
+                        Lesson Title
+                    </label>
+
+                    <input type="text"
+                           id="lessonTitle"
+                           name="title"
+                           class="form-control lesson-title-input"
+                           value="{{ lesson.title }}"
+                           maxlength="150"
+                           placeholder="Enter a meaningful lesson title"
+                           required>
+                </div>
+
+                <!-- LESSON CONTENT EDITOR -->
+                <div class="mb-4">
+
+                    <div class="section-heading">
+                        <div class="section-icon">
+                            <i class="fas fa-pen-nib"></i>
+                        </div>
+
+                        <div>
+                            <h4>Lesson Content Studio</h4>
+                            <p>Create organized and engaging educational content.</p>
+                        </div>
+                    </div>
+
+                    <div class="editor-section">
+
+                        <div class="editor-topbar">
+                            <strong>
+                                <i class="fas fa-file-alt me-2"></i>
+                                Content Editor
+                            </strong>
+
+                            <span class="editor-status">
+                                <span class="editor-status-dot"></span>
+                                Ready to edit
+                            </span>
+                        </div>
+
+                        <!-- TOOLBAR -->
+                        <div class="editor-toolbar"
+                             role="toolbar"
+                             aria-label="Lesson formatting toolbar">
+
+                            <select class="editor-select"
+                                    id="formatBlock"
+                                    aria-label="Text format">
+
+                                <option value="P">Paragraph</option>
+                                <option value="H2">Heading 1</option>
+                                <option value="H3">Heading 2</option>
+                                <option value="BLOCKQUOTE">Quote</option>
+                            </select>
+
+                            <span class="editor-divider"></span>
+
+                            <button type="button"
+                                    class="editor-tool"
+                                    data-command="bold"
+                                    title="Bold"
+                                    aria-label="Bold">
+                                <i class="fas fa-bold"></i>
+                            </button>
+
+                            <button type="button"
+                                    class="editor-tool"
+                                    data-command="italic"
+                                    title="Italic"
+                                    aria-label="Italic">
+                                <i class="fas fa-italic"></i>
+                            </button>
+
+                            <button type="button"
+                                    class="editor-tool"
+                                    data-command="underline"
+                                    title="Underline"
+                                    aria-label="Underline">
+                                <i class="fas fa-underline"></i>
+                            </button>
+
+                            <span class="editor-divider"></span>
+
+                            <button type="button"
+                                    class="editor-tool"
+                                    data-command="insertUnorderedList"
+                                    title="Bullet list"
+                                    aria-label="Bullet list">
+                                <i class="fas fa-list-ul"></i>
+                            </button>
+
+                            <button type="button"
+                                    class="editor-tool"
+                                    data-command="insertOrderedList"
+                                    title="Numbered list"
+                                    aria-label="Numbered list">
+                                <i class="fas fa-list-ol"></i>
+                            </button>
+
+                            <span class="editor-divider"></span>
+
+                            <button type="button"
+                                    class="editor-tool"
+                                    data-command="justifyLeft"
+                                    title="Align left"
+                                    aria-label="Align left">
+                                <i class="fas fa-align-left"></i>
+                            </button>
+
+                            <button type="button"
+                                    class="editor-tool"
+                                    data-command="justifyCenter"
+                                    title="Align center"
+                                    aria-label="Align center">
+                                <i class="fas fa-align-center"></i>
+                            </button>
+
+                            <button type="button"
+                                    class="editor-tool"
+                                    data-command="justifyRight"
+                                    title="Align right"
+                                    aria-label="Align right">
+                                <i class="fas fa-align-right"></i>
+                            </button>
+
+                            <span class="editor-divider"></span>
+
+                            <button type="button"
+                                    class="editor-tool"
+                                    id="insertLink"
+                                    title="Insert link"
+                                    aria-label="Insert link">
+                                <i class="fas fa-link"></i>
+                            </button>
+
+                            <button type="button"
+                                    class="editor-tool"
+                                    data-command="undo"
+                                    title="Undo"
+                                    aria-label="Undo">
+                                <i class="fas fa-undo"></i>
+                            </button>
+
+                            <button type="button"
+                                    class="editor-tool"
+                                    data-command="redo"
+                                    title="Redo"
+                                    aria-label="Redo">
+                                <i class="fas fa-redo"></i>
+                            </button>
+                        </div>
+
+                        <!-- EDITABLE CONTENT -->
+                        <div id="lessonEditor"
+                             class="lesson-editor"
+                             contenteditable="true"
+                             role="textbox"
+                             aria-multiline="true"
+                             aria-label="Lesson educational content"
+                             data-placeholder="Start writing your lesson here...
+
+Add an introduction, learning objectives, explanations, examples, activities and a conclusion.">{{ lesson.content|e }}</div>
+
+                        <!-- FLASK FORM FIELD -->
+                        <textarea name="content"
+                                  id="lessonContent"
+                                  hidden
+                                  required>{{ lesson.content }}</textarea>
+
+                        <div class="editor-bottom">
+                            <span>
+                                <i class="fas fa-font me-1"></i>
+                                <span id="wordCount">0</span> words
+                            </span>
+
+                            <span>
+                                <span id="characterCount">0</span> characters
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <div class="editor-tip">
+                        <i class="fas fa-lightbulb mt-1"></i>
+
+                        <div>
+                            <strong>Teaching tip:</strong>
+                            Organize the lesson using headings, short paragraphs,
+                            examples and lists. This makes learning material easier
+                            for students to follow.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIDEO -->
+                <div class="media-section mb-4">
+
+                    <div class="section-heading">
+                        <div class="section-icon">
+                            <i class="fas fa-video"></i>
+                        </div>
+
+                        <div>
+                            <h4>Lesson Video</h4>
+                            <p>Add an optional video resource for students.</p>
+                        </div>
+                    </div>
+
+                    <label class="form-label" for="videoUrl">
+                        Lesson Video URL
+                    </label>
+
+                    <input type="url"
+                           id="videoUrl"
+                           name="video_url"
+                           class="form-control"
+                           value="{{ lesson.video_url or '' }}"
+                           placeholder="https://example.com/video">
+
+                    <div class="form-hint">
+                        Optional. Enter a valid video URL supported by
+                        your lesson page.
+                    </div>
+                </div>
+
+                <!-- IMAGE MANAGEMENT -->
+                <div class="media-section mb-4">
+
+                    <div class="section-heading">
+                        <div class="section-icon">
+                            <i class="fas fa-images"></i>
+                        </div>
+
+                        <div>
+                            <h4>Lesson Image Management</h4>
+                            <p>Manage the visual resources used in this lesson.</p>
+                        </div>
+                    </div>
+
+                    <div class="image-section">
+
+                        {% if lesson.image %}
+
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    Current Lesson Image
+                                </label>
+
+                                <img
+                                    id="currentImagePreview"
+                                    src="{{ url_for('static', filename='uploads/lessons/' ~ lesson.image) }}"
+                                    alt="{{ lesson.title }}"
+                                    class="preview-image">
+                            </div>
+
+                            <div class="remove-image-option mb-4">
+                                <div class="form-check">
+
+                                    <input type="checkbox"
+                                           class="form-check-input"
+                                           name="remove_image"
+                                           value="yes"
+                                           id="removeImage">
+
+                                    <label class="form-check-label fw-semibold"
+                                           for="removeImage">
+                                        Remove current lesson image
+                                    </label>
+                                </div>
+
+                                <small class="text-muted d-block mt-2">
+                                    Select this only when you want to remove
+                                    the existing image.
+                                </small>
+                            </div>
+
+                        {% else %}
+
+                            <div class="image-placeholder mb-4">
+                                <i class="fas fa-cloud-upload-alt"></i>
+
+                                <p class="fw-semibold mb-1">
+                                    No lesson image uploaded
+                                </p>
+
+                                <small>
+                                    Upload an educational image to illustrate
+                                    the lesson.
+                                </small>
+                            </div>
+
+                        {% endif %}
+
+                        <label class="form-label" for="lessonImage">
+                            Upload Replacement Image
+                        </label>
+
+                        <input type="file"
+                               name="image"
+                               id="lessonImage"
+                               class="form-control"
+                               accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+
+                        <div class="form-hint">
+                            Supported formats: PNG, JPG, JPEG and WEBP.
+                            Maximum size: 5 MB.
+                        </div>
+
+                        <div id="newImageContainer"
+                             class="mt-4"
+                             style="display:none;">
+
+                            <label class="form-label">
+                                New Image Preview
+                            </label>
+
+                            <img id="newImagePreview"
+                                 src=""
+                                 alt="New lesson image preview"
+                                 class="preview-image">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SAVE BUTTONS -->
+                <div class="edit-footer">
+
+                    <div class="d-flex flex-wrap gap-3">
+
+                        <button type="submit"
+                                id="saveLessonButton"
+                                class="btn btn-save">
+
+                            <i class="fas fa-save me-2"></i>
+                            Save Lesson Changes
+                        </button>
+
+                        <a href="{{ url_for('course_detail', course_id=lesson.course_id) }}"
+                           class="btn btn-outline-secondary btn-cancel">
+
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Back to Course
+                        </a>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const editor = document.getElementById("lessonEditor");
+    const contentField = document.getElementById("lessonContent");
+    const form = document.getElementById("editLessonForm");
+
+    const wordCount = document.getElementById("wordCount");
+    const characterCount = document.getElementById("characterCount");
+
+    const formatBlock = document.getElementById("formatBlock");
+
+    const saveButton = document.getElementById("saveLessonButton");
+
+    const imageInput = document.getElementById("lessonImage");
+    const previewContainer = document.getElementById("newImageContainer");
+    const previewImage = document.getElementById("newImagePreview");
+    const removeImage = document.getElementById("removeImage");
+
+    let savedRange = null;
+    let previewObjectUrl = null;
+    let formSubmitted = false;
+
+    if (!editor || !contentField || !form) {
+        console.error("Lesson editor form elements are missing.");
+        return;
+    }
+
+    /* Synchronize editor content with the Flask textarea. */
+    function syncContent() {
+        contentField.value = editor.innerHTML;
+        updateCounts();
+    }
+
+    /* Update word and character counters. */
+    function updateCounts() {
+        const text = editor.innerText || "";
+
+        const trimmedText = text.trim();
+
+        const words = trimmedText
+            ? trimmedText.split(/\s+/).length
+            : 0;
+
+        wordCount.textContent = words;
+        characterCount.textContent = text.length;
+    }
+
+    /* Save the current editor selection. */
+    function saveSelection() {
+        const selection = window.getSelection();
+
+        if (
+            selection &&
+            selection.rangeCount > 0 &&
+            selection.anchorNode &&
+            editor.contains(selection.anchorNode)
+        ) {
+            savedRange = selection.getRangeAt(0).cloneRange();
+        }
+    }
+
+    /* Restore the saved editor selection. */
+    function restoreSelection() {
+        editor.focus();
+
+        if (!savedRange) {
+            return;
+        }
+
+        const selection = window.getSelection();
+
+        if (!selection) {
+            return;
+        }
+
+        try {
+            selection.removeAllRanges();
+            selection.addRange(savedRange);
+        } catch (error) {
+            savedRange = null;
+        }
+    }
+
+    editor.addEventListener("keyup", saveSelection);
+    editor.addEventListener("mouseup", saveSelection);
+    editor.addEventListener("focus", saveSelection);
+    editor.addEventListener("input", function () {
+        syncContent();
+        saveSelection();
+    });
+
+    /* Formatting toolbar. */
+    document.querySelectorAll("#editLessonForm [data-command]")
+        .forEach(function (button) {
+
+            button.addEventListener("mousedown", function (event) {
+                event.preventDefault();
+                saveSelection();
+            });
+
+            button.addEventListener("click", function () {
+                restoreSelection();
+
+                const command = this.dataset.command;
+
+                document.execCommand(command, false, null);
+
+                syncContent();
+                saveSelection();
+            });
+        });
+
+    /* Heading and paragraph formatting. */
+    if (formatBlock) {
+
+        formatBlock.addEventListener("mousedown", saveSelection);
+
+        formatBlock.addEventListener("change", function () {
+            restoreSelection();
+
+            document.execCommand(
+                "formatBlock",
+                false,
+                this.value
+            );
+
+            syncContent();
+            saveSelection();
+        });
+    }
+
+    /* Insert safe HTTP/HTTPS hyperlinks. */
+    const insertLinkButton = document.getElementById("insertLink");
+
+    if (insertLinkButton) {
+
+        insertLinkButton.addEventListener("mousedown", function (event) {
+            event.preventDefault();
+            saveSelection();
+        });
+
+        insertLinkButton.addEventListener("click", function () {
+
+            restoreSelection();
+
+            const enteredUrl = prompt(
+                "Enter the link URL (https://...):"
+            );
+
+            if (!enteredUrl) {
+                return;
+            }
+
+            let parsedUrl;
+
+            try {
+                parsedUrl = new URL(enteredUrl.trim());
+            } catch (error) {
+                alert("Please enter a valid URL.");
+                return;
+            }
+
+            if (
+                parsedUrl.protocol !== "https:" &&
+                parsedUrl.protocol !== "http:"
+            ) {
+                alert("Only HTTP and HTTPS links are allowed.");
+                return;
+            }
+
+            document.execCommand(
+                "createLink",
+                false,
+                parsedUrl.href
+            );
+
+            editor.querySelectorAll("a").forEach(function (link) {
+                link.setAttribute("target", "_blank");
+                link.setAttribute("rel", "noopener noreferrer");
+            });
+
+            syncContent();
+            saveSelection();
+        });
+    }
+
+    /* Paste plain text instead of importing arbitrary formatted HTML. */
+    editor.addEventListener("paste", function (event) {
+
+        event.preventDefault();
+
+        const clipboard = event.clipboardData || window.clipboardData;
+
+        if (!clipboard) {
+            return;
+        }
+
+        const text = clipboard.getData("text/plain");
+
+        document.execCommand(
+            "insertText",
+            false,
+            text
+        );
+
+        syncContent();
+        saveSelection();
+    });
+
+    /* Prevent dropped HTML content from bypassing paste handling. */
+    editor.addEventListener("drop", function (event) {
+        event.preventDefault();
+
+        const text = event.dataTransfer
+            ? event.dataTransfer.getData("text/plain")
+            : "";
+
+        if (text) {
+            editor.focus();
+
+            document.execCommand(
+                "insertText",
+                false,
+                text
+            );
+
+            syncContent();
+        }
+    });
+
+    /* Release an old preview URL when necessary. */
+    function clearImagePreview() {
+
+        if (previewObjectUrl) {
+            URL.revokeObjectURL(previewObjectUrl);
+            previewObjectUrl = null;
+        }
+
+        if (previewImage) {
+            previewImage.removeAttribute("src");
+        }
+
+        if (previewContainer) {
+            previewContainer.style.display = "none";
+        }
+    }
+
+    /* Validate and preview the selected image. */
+    if (imageInput) {
+
+        imageInput.addEventListener("change", function () {
+
+            const file = this.files && this.files[0];
+
+            clearImagePreview();
+
+            if (!file) {
+                return;
+            }
+
+            const allowedExtensions = ["png", "jpg", "jpeg", "webp"];
+
+            const extension = file.name
+                .split(".")
+                .pop()
+                .toLowerCase();
+
+            const allowedTypes = [
+                "image/png",
+                "image/jpeg",
+                "image/webp"
+            ];
+
+            if (
+                !allowedExtensions.includes(extension) ||
+                (file.type && !allowedTypes.includes(file.type))
+            ) {
+                alert("Please select a PNG, JPG, JPEG or WEBP image.");
+                this.value = "";
+                return;
+            }
+
+            if (file.size <= 0 || file.size > 5 * 1024 * 1024) {
+                alert("Image size must be greater than zero and must not exceed 5 MB.");
+                this.value = "";
+                return;
+            }
+
+            previewObjectUrl = URL.createObjectURL(file);
+
+            previewImage.src = previewObjectUrl;
+            previewContainer.style.display = "block";
+
+            /* A replacement image cancels the remove-image selection. */
+            if (removeImage) {
+                removeImage.checked = false;
+            }
+        });
+    }
+
+    /* Remove-image checkbox and replacement upload work together. */
+    if (removeImage) {
+
+        removeImage.addEventListener("change", function () {
+
+            if (this.checked && imageInput) {
+                imageInput.value = "";
+                clearImagePreview();
+            }
+        });
+    }
+
+    /* Synchronize content and validate before form submission. */
+    form.addEventListener("submit", function (event) {
+
+        if (formSubmitted) {
+            event.preventDefault();
+            return;
+        }
+
+        syncContent();
+
+        const plainText = (editor.innerText || "").trim();
+
+        if (!plainText) {
+            event.preventDefault();
+
+            alert("Please enter the lesson educational content.");
+
+            editor.focus();
+            return;
+        }
+
+        const titleInput = document.getElementById("lessonTitle");
+
+        if (!titleInput.value.trim()) {
+            event.preventDefault();
+
+            alert("Please enter the lesson title.");
+
+            titleInput.focus();
+            return;
+        }
+
+        formSubmitted = true;
+
+        saveButton.disabled = true;
+
+        saveButton.innerHTML =
+            '<i class="fas fa-spinner fa-spin me-2"></i>Saving Lesson...';
+    });
+
+    /* Initial content synchronization and counters. */
+    syncContent();
+
+    /* Ensure the saved content is current when leaving the editor. */
+    window.addEventListener("beforeunload", function () {
+        if (!formSubmitted) {
+            syncContent();
+        }
+    });
+
+});
+</script>
+
+{% endblock %}

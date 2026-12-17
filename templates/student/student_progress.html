@@ -1,0 +1,134 @@
+
+{% extends "base.html" %}
+
+{% block title %}Student Progress | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+.progress-page{max-width:1450px;margin:35px auto;padding:0 18px 45px;color:#1e293b}
+.progress-header{padding:30px;border-radius:20px;color:white;background:linear-gradient(120deg,#0f766e,#2563eb,#7c3aed);margin-bottom:25px}
+.progress-header h2{font-weight:800;margin-bottom:7px}
+.progress-header p{margin:0;color:#e0e7ff}
+.progress-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-bottom:25px}
+.progress-stat,.progress-table-card{background:white;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 7px 24px rgba(15,23,42,.05)}
+.progress-stat{padding:21px}
+.progress-stat small{color:#64748b;font-weight:600}
+.progress-stat h3{font-size:27px;font-weight:800;margin:8px 0 0}
+.progress-table-card{padding:22px}
+.progress-table-card h5{font-weight:800;margin-bottom:18px}
+.progress-table{width:100%;border-collapse:collapse;min-width:750px}
+.progress-table th{background:#f1f5f9;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:14px;text-align:left}
+.progress-table td{padding:14px;border-bottom:1px solid #edf2f7;font-size:14px}
+.progress-table tr:hover td{background:#f8fafc}
+.progress-bar-track{height:9px;background:#e2e8f0;border-radius:20px;overflow:hidden;min-width:90px}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,#0d9488,#2563eb);border-radius:20px}
+.progress-pill{padding:5px 10px;border-radius:20px;background:#dcfce7;color:#166534;font-size:12px;font-weight:700}
+.coins-text{color:#059669;font-weight:800}
+@media(max-width:900px){.progress-stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){.progress-stats{grid-template-columns:1fr}.progress-header{padding:22px}}
+</style>
+
+<div class="progress-page">
+
+    <div class="progress-header">
+        <h2><i class="bi bi-graph-up-arrow me-2"></i>Student Learning Progress</h2>
+        <p>Monitor lesson completion, student performance and learning rewards.</p>
+    </div>
+
+    <div class="progress-stats">
+
+        <div class="progress-stat">
+            <small>Total Students</small>
+            <h3>{{ total_students|default(0) }}</h3>
+        </div>
+
+        <div class="progress-stat">
+            <small>Completed Lessons</small>
+            <h3>{{ completed_lessons|default(0) }}</h3>
+        </div>
+
+        <div class="progress-stat">
+            <small>Total Coins Earned</small>
+            <h3 class="coins-text">{{ total_coins|default(0) }}</h3>
+        </div>
+
+        <div class="progress-stat">
+            <small>Progress Records</small>
+            <h3>{{ progress_records|length if progress_records is defined else 0 }}</h3>
+        </div>
+
+    </div>
+
+    <div class="progress-table-card">
+
+        <h5><i class="bi bi-people text-primary me-2"></i>Student Progress Records</h5>
+
+        <div class="table-responsive">
+            <table class="progress-table">
+
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Class</th>
+                        <th>Course</th>
+                        <th>Lesson</th>
+                        <th>Status</th>
+                        <th>Completion Date</th>
+                        <th>Coins</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in progress_records|default([]) %}
+
+                    <tr>
+                        <td>
+                            <strong>{{ record.student_name|default('Student') }}</strong>
+                        </td>
+
+                        <td>{{ record.grade|default('-') }}</td>
+
+                        <td>{{ record.course_title|default('-') }}</td>
+
+                        <td>{{ record.lesson_title|default('-') }}</td>
+
+                        <td>
+                            {% if record.completed %}
+                                <span class="progress-pill">Completed</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">In progress</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ record.completed_at.strftime('%d %b %Y') if record.completed_at else '-' }}
+                        </td>
+
+                        <td class="coins-text">
+                            +{{ record.coins_earned|default(0) }}
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <i class="bi bi-journal-x fs-2 d-block mb-2"></i>
+                            No student progress records found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

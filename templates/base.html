@@ -1,0 +1,523 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}SmartLearn Rwanda{% endblock %}</title>
+
+    <meta name="description"
+          content="SmartLearn Rwanda - A modern digital learning platform.">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --secondary: #7c3aed;
+            --navy: #172554;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --surface: #ffffff;
+            --background: #f8fafc;
+            --success: #059669;
+            --danger: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            width: 100%;
+            min-height: 75px;
+            padding: 12px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.045);
+        }
+
+        /* BRAND */
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--navy);
+            font-size: 21px;
+            font-weight: 900;
+            letter-spacing: -0.8px;
+            white-space: nowrap;
+        }
+
+        .brand span:last-child {
+            color: var(--primary);
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            color: white;
+            font-size: 22px;
+            font-weight: 900;
+            background: linear-gradient(
+                135deg,
+                var(--primary),
+                var(--secondary)
+            );
+            box-shadow: 0 5px 13px rgba(79, 70, 229, 0.25);
+        }
+
+        /* NAVIGATION */
+
+        .navbar nav {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .navbar nav > a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 13px;
+            border-radius: 9px;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.2s ease;
+        }
+
+        .navbar nav > a:hover {
+            background: #eef2ff;
+            color: var(--primary);
+        }
+
+        .navbar nav > a.nav-cta {
+            color: white;
+            background: linear-gradient(
+                135deg,
+                var(--primary),
+                var(--secondary)
+            );
+            padding: 11px 18px;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.18);
+        }
+
+        .navbar nav > a.nav-cta:hover {
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* LOGOUT */
+
+        .inline-form {
+            display: inline-flex;
+            margin: 0;
+        }
+
+        .nav-button {
+            border: none;
+            cursor: pointer;
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 10px 15px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 800;
+            font-family: inherit;
+            transition: 0.2s ease;
+        }
+
+        .nav-button:hover {
+            background: #fecaca;
+            transform: translateY(-2px);
+        }
+
+        /* MOBILE MENU BUTTON */
+
+        .menu-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: white;
+            color: var(--navy);
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        /* MAIN CONTENT */
+
+        main.container {
+            width: 100%;
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 28px 22px;
+            flex: 1;
+        }
+
+        /* FLASH MESSAGES */
+
+        .flash-container {
+            max-width: 1100px;
+            margin: 0 auto 20px;
+        }
+
+        .alert {
+            padding: 14px 17px;
+            margin-bottom: 12px;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 650;
+            border: 1px solid transparent;
+            animation: alertIn 0.3s ease;
+        }
+
+        .alert.success {
+            background: #ecfdf5;
+            color: #047857;
+            border-color: #a7f3d0;
+        }
+
+        .alert.danger,
+        .alert.error {
+            background: #fef2f2;
+            color: #b91c1c;
+            border-color: #fecaca;
+        }
+
+        .alert.warning {
+            background: #fff7ed;
+            color: #c2410c;
+            border-color: #fed7aa;
+        }
+
+        .alert.info,
+        .alert.message {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border-color: #bfdbfe;
+        }
+
+        @keyframes alertIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* FOOTER */
+
+        footer {
+            margin-top: auto;
+            padding: 23px 15px;
+            text-align: center;
+            background: #172554;
+            color: #cbd5e1;
+        }
+
+        footer p {
+            margin: 0;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        footer strong {
+            color: white;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 850px) {
+
+            .navbar {
+                padding: 12px 18px;
+            }
+
+            .menu-toggle {
+                display: grid;
+                place-items: center;
+            }
+
+            .navbar {
+                flex-wrap: wrap;
+            }
+
+            .navbar nav {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 5px;
+                padding: 12px 0 5px;
+                border-top: 1px solid var(--border);
+            }
+
+            .navbar nav.show {
+                display: flex;
+            }
+
+            .navbar nav > a {
+                justify-content: flex-start;
+                padding: 13px;
+            }
+
+            .navbar nav > a.nav-cta {
+                justify-content: center;
+            }
+
+            .inline-form {
+                width: 100%;
+            }
+
+            .nav-button {
+                width: 100%;
+                text-align: left;
+            }
+
+            main.container {
+                padding: 20px 13px;
+            }
+        }
+
+        @media (max-width: 450px) {
+
+            .brand {
+                font-size: 18px;
+            }
+
+            .brand-icon {
+                width: 39px;
+                height: 39px;
+                font-size: 19px;
+            }
+
+            main.container {
+                padding: 16px 10px;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+
+        <a class="brand" href="{{ url_for('index') }}">
+
+            <span class="brand-icon">S</span>
+
+            SmartLearn <span>Rwanda</span>
+
+        </a>
+
+        <button class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Toggle navigation"
+                aria-expanded="false"
+                aria-controls="mainNavigation">
+
+            ☰
+
+        </button>
+
+        <nav id="mainNavigation">
+
+            <a href="{{ url_for('index') }}">
+                🏠 Home
+            </a>
+
+            {% if current_user.is_authenticated %}
+
+                <a href="{{ url_for('dashboard') }}">
+                    📊 Dashboard
+                </a>
+
+                {% set user_role = (current_user.role or '')|lower|trim %}
+
+                {% if user_role == 'student' %}
+
+                    <a href="{{ url_for('courses') }}">
+                        📚 Courses
+                    </a>
+
+                    <a href="{{ url_for('subscribe') }}">
+                        💳 Subscription
+                    </a>
+
+                {% elif user_role == 'teacher' %}
+
+                    <a href="{{ url_for('teacher_my_teaching') }}">
+                        👩‍🏫 My Teaching
+                    </a>
+
+                {% elif user_role in ['admin', 'administrator'] %}
+
+                    <a href="{{ url_for('admin_dashboard') }}">
+                        ⚙️ Administration
+                    </a>
+
+                {% endif %}
+
+                <form method="POST"
+                      action="{{ url_for('logout') }}"
+                      class="inline-form">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button class="nav-button" type="submit">
+                        ↪ Logout
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <a href="{{ url_for('login') }}">
+                    Login
+                </a>
+
+                <a class="nav-cta"
+                   href="{{ url_for('register') }}">
+
+                    Get Started →
+
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+
+        <!-- FLASH MESSAGES -->
+        <div class="flash-container">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% for category, message in messages %}
+
+                    <div class="alert {{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endwith %}
+
+        </div>
+
+        <!-- PAGE CONTENT -->
+        {% block content %}{% endblock %}
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+
+        <p>
+            © 2026 <strong>SmartLearn Rwanda</strong>.
+            All rights reserved.
+        </p>
+
+        <p>
+            Learn today, lead tomorrow. 🚀
+        </p>
+
+    </footer>
+
+    <!-- MAIN JAVASCRIPT -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    <!-- MOBILE NAVIGATION -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const menuToggle = document.getElementById("menuToggle");
+            const navigation = document.getElementById("mainNavigation");
+
+            if (menuToggle && navigation) {
+
+                menuToggle.addEventListener("click", function () {
+
+                    const isOpen = navigation.classList.toggle("show");
+
+                    menuToggle.setAttribute(
+                        "aria-expanded",
+                        isOpen ? "true" : "false"
+                    );
+
+                    menuToggle.innerHTML = isOpen ? "✕" : "☰";
+
+                });
+
+            }
+
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

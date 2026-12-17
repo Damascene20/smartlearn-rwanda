@@ -1,0 +1,830 @@
+ 
+{% extends "base.html" %}
+
+{% block title %}My Wallet | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+{% set balance = current_user.wallet_balance|default(0, true)|float %}
+{% set deposits = wallet_deposits|default([], true) %}
+{% set transactions = wallet_transactions|default([], true) %}
+
+{% set ns = namespace(approved=0, pending=0, rejected=0, approved_amount=0) %}
+
+{% for deposit in deposits %}
+    {% set status = (deposit.status or 'pending')|lower|trim %}
+    {% if status == 'approved' %}
+        {% set ns.approved = ns.approved + 1 %}
+        {% set ns.approved_amount = ns.approved_amount + (deposit.amount|float) %}
+    {% elif status == 'pending' %}
+        {% set ns.pending = ns.pending + 1 %}
+    {% elif status == 'rejected' %}
+        {% set ns.rejected = ns.rejected + 1 %}
+    {% endif %}
+{% endfor %}
+
+<style>
+:root {
+    --w-primary: #4361ee;
+    --w-purple: #7655dc;
+    --w-dark: #172554;
+    --w-text: #334155;
+    --w-muted: #64748b;
+    --w-border: #e8edf5;
+    --w-bg: #f7f9fd;
+    --w-success: #15803d;
+    --w-warning: #b45309;
+    --w-danger: #dc2626;
+}
+
+.wallet-page {
+    max-width: 1350px;
+    margin: auto;
+    padding: 30px 18px 55px;
+    color: var(--w-text);
+}
+
+.wallet-page * { box-sizing: border-box; }
+
+/* HEADER */
+
+.wallet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.wallet-header h1 {
+    font-size: clamp(25px, 4vw, 32px);
+    font-weight: 900;
+    color: var(--w-dark);
+    margin: 0;
+}
+
+.wallet-header p {
+    color: var(--w-muted);
+    font-size: 13px;
+    margin: 8px 0 0;
+}
+
+.wallet-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.wallet-nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 15px;
+    background: #eef2ff;
+    color: var(--w-primary);
+    text-decoration: none;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    transition: .2s;
+}
+
+.wallet-nav-link:hover {
+    background: #dbeafe;
+    color: var(--w-dark);
+    transform: translateY(-2px);
+}
+
+/* FLASH MESSAGES */
+
+.wallet-flash {
+    padding: 14px 17px;
+    border-radius: 11px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.wallet-flash.success { background: #dcfce7; color: #166534; }
+.wallet-flash.danger, .wallet-flash.error { background: #fee2e2; color: #991b1b; }
+.wallet-flash.warning { background: #fef3c7; color: #92400e; }
+.wallet-flash.info, .wallet-flash.message { background: #eff6ff; color: #1d4ed8; }
+
+/* MAIN GRID */
+
+.wallet-main-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 22px;
+    margin-bottom: 23px;
+}
+
+/* BALANCE */
+
+.wallet-balance-card {
+    padding: 30px;
+    min-height: 255px;
+    border-radius: 22px;
+    color: white;
+    background: linear-gradient(120deg, #3157d5, #7655dc);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(49,87,213,.18);
+}
+
+.wallet-balance-card::after {
+    content: "";
+    width: 250px;
+    height: 250px;
+    position: absolute;
+    right: -85px;
+    bottom: -135px;
+    border-radius: 50%;
+    border: 35px solid rgba(255,255,255,.08);
+}
+
+.wallet-balance-content { position: relative; z-index: 2; }
+
+.wallet-balance-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.wallet-balance-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    opacity: .85;
+}
+
+.wallet-balance-top h2 {
+    font-size: 21px;
+    margin: 8px 0;
+    font-weight: 800;
+}
+
+.wallet-card-icon {
+    width: 53px;
+    height: 53px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    background: rgba(255,255,255,.17);
+    font-size: 25px;
+}
+
+.wallet-amount {
+    font-size: clamp(30px, 4vw, 43px);
+    font-weight: 900;
+    margin: 26px 0 8px;
+    overflow-wrap: anywhere;
+}
+
+.wallet-amount span { font-size: 15px; }
+.wallet-balance-card p { font-size: 12px; opacity: .85; margin: 0; }
+
+/* SUMMARY */
+
+.wallet-summary-card {
+    background: white;
+    border: 1px solid var(--w-border);
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 5px 18px rgba(15,23,42,.04);
+}
+
+.wallet-summary-card h2 {
+    color: var(--w-dark);
+    font-size: 19px;
+    font-weight: 850;
+    margin: 0 0 17px;
+}
+
+.wallet-summary-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 0;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.wallet-summary-item:last-child { border-bottom: none; }
+.wallet-summary-item span { font-size: 12px; color: var(--w-muted); }
+.wallet-summary-item strong { color: var(--w-dark); font-size: 13px; }
+
+/* STATISTICS */
+
+.wallet-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.wallet-stat-card {
+    background: white;
+    border: 1px solid var(--w-border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 5px 18px rgba(15,23,42,.035);
+}
+
+.wallet-stat-card span {
+    display: block;
+    color: var(--w-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.wallet-stat-card strong {
+    display: block;
+    color: var(--w-dark);
+    font-size: 25px;
+    font-weight: 850;
+    margin-top: 10px;
+}
+
+.wallet-stat-card small {
+    display: block;
+    color: var(--w-muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+/* SECTIONS */
+
+.wallet-section {
+    background: white;
+    border: 1px solid var(--w-border);
+    border-radius: 18px;
+    padding: 25px;
+    margin-bottom: 24px;
+    box-shadow: 0 5px 18px rgba(15,23,42,.035);
+}
+
+.wallet-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 21px;
+}
+
+.wallet-section-heading h2 {
+    color: var(--w-dark);
+    font-size: 19px;
+    font-weight: 850;
+    margin: 0;
+}
+
+.wallet-section-heading p {
+    color: var(--w-muted);
+    font-size: 12px;
+    margin: 6px 0 0;
+}
+
+/* NOTICE */
+
+.wallet-notice {
+    display: flex;
+    gap: 12px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 11px;
+    padding: 15px;
+    margin-bottom: 21px;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.wallet-notice i { font-size: 19px; }
+.wallet-notice strong { display: block; margin-bottom: 4px; }
+
+/* FORM */
+
+.deposit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 17px;
+}
+
+.wallet-field { margin-bottom: 17px; }
+
+.wallet-field label {
+    display: block;
+    color: var(--w-dark);
+    font-size: 12px;
+    font-weight: 750;
+    margin-bottom: 8px;
+}
+
+.wallet-field input,
+.wallet-field select,
+.wallet-field textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #dce3ef;
+    border-radius: 10px;
+    background: #fbfcff;
+    color: var(--w-text);
+    font-size: 13px;
+    outline: none;
+    font-family: inherit;
+}
+
+.wallet-field input:focus,
+.wallet-field select:focus,
+.wallet-field textarea:focus {
+    border-color: var(--w-primary);
+    box-shadow: 0 0 0 3px rgba(67,97,238,.1);
+    background: white;
+}
+
+.wallet-field textarea { min-height: 90px; resize: vertical; }
+
+.wallet-submit {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 23px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(120deg, #3157d5, #7655dc);
+    color: white;
+    font-size: 13px;
+    font-weight: 850;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.wallet-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(49,87,213,.2);
+}
+
+/* TABLES */
+
+.wallet-table-wrapper { overflow-x: auto; width: 100%; }
+
+.wallet-table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+}
+
+.wallet-table th {
+    background: #f7f8fc;
+    color: #64748b;
+    padding: 14px;
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    white-space: nowrap;
+}
+
+.wallet-table td {
+    padding: 15px 14px;
+    border-bottom: 1px solid #edf0f5;
+    color: #334155;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.wallet-table tbody tr:hover { background: #fafbff; }
+.wallet-table tbody tr:last-child td { border-bottom: none; }
+.wallet-table .amount { color: var(--w-dark); font-weight: 850; white-space: nowrap; }
+
+/* STATUS */
+
+.wallet-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 11px;
+    border-radius: 25px;
+    font-size: 10px;
+    font-weight: 850;
+    white-space: nowrap;
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.wallet-status.pending { background: #fef3c7; color: #92400e; }
+.wallet-status.approved,
+.wallet-status.completed,
+.wallet-status.success { background: #dcfce7; color: #15803d; }
+.wallet-status.rejected,
+.wallet-status.failed { background: #fee2e2; color: #b91c1c; }
+.wallet-status.cancelled { background: #f1f5f9; color: #475569; }
+
+.transaction-credit { color: #15803d; font-weight: 850; }
+.transaction-debit { color: #dc2626; font-weight: 850; }
+
+/* EMPTY STATE */
+
+.wallet-empty {
+    text-align: center;
+    padding: 38px 15px;
+    color: var(--w-muted);
+}
+
+.wallet-empty-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 12px;
+    display: grid;
+    place-items: center;
+    border-radius: 18px;
+    background: #eef2ff;
+    color: var(--w-primary);
+    font-size: 25px;
+}
+
+.wallet-empty h3 {
+    color: var(--w-dark);
+    font-size: 16px;
+    font-weight: 850;
+}
+
+/* FOOTER */
+
+.wallet-security {
+    background: #f8faff;
+    border: 1px solid var(--w-border);
+    border-radius: 12px;
+    padding: 16px;
+    color: var(--w-muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+@media(max-width: 850px) {
+    .wallet-main-grid { grid-template-columns: 1fr; }
+}
+
+@media(max-width: 650px) {
+    .wallet-page { padding: 18px 12px 35px; }
+    .wallet-header { align-items: flex-start; }
+    .wallet-header h1 { font-size: 25px; }
+    .wallet-navigation { width: 100%; }
+    .wallet-nav-link { flex: 1 1 140px; }
+    .wallet-section,
+    .wallet-summary-card,
+    .wallet-balance-card { padding: 19px; }
+    .deposit-grid { grid-template-columns: 1fr; gap: 0; }
+    .wallet-stat-grid { grid-template-columns: 1fr; }
+    .wallet-submit { width: 100%; }
+}
+</style>
+
+<div class="wallet-page">
+
+    <!-- HEADER AND NAVIGATION -->
+
+    <header class="wallet-header">
+        <div>
+            <h1>
+                <i class="fas fa-wallet me-2" style="color:#4361ee;"></i>
+                My Digital Wallet
+            </h1>
+            <p>
+                Manage your SmartLearn Rwanda wallet and review your transactions.
+            </p>
+        </div>
+
+        <nav class="wallet-navigation">
+            <a href="{{ url_for('dashboard') }}" class="wallet-nav-link">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+
+            <a href="{{ url_for('reward_requests') }}" class="wallet-nav-link">
+                <i class="fas fa-gift"></i> Reward Requests
+            </a>
+
+            <a href="{{ url_for('my_coins') }}" class="wallet-nav-link">
+                <i class="fas fa-coins"></i> My Coins
+            </a>
+        </nav>
+    </header>
+
+    <!-- FLASH MESSAGES -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="wallet-flash {{ category }}">
+                    <i class="fas fa-info-circle me-2"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- BALANCE AND SUMMARY -->
+
+    <section class="wallet-main-grid">
+
+        <div class="wallet-balance-card">
+            <div class="wallet-balance-content">
+
+                <div class="wallet-balance-top">
+                    <div>
+                        <span class="wallet-balance-label">SMARTLEARN RWANDA</span>
+                        <h2>Available Balance</h2>
+                    </div>
+
+                    <div class="wallet-card-icon">
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                </div>
+
+                <div class="wallet-amount">
+                    {{ "{:,.0f}".format(balance) }} <span>RWF</span>
+                </div>
+
+                <p>Your current available wallet balance.</p>
+            </div>
+        </div>
+
+        <div class="wallet-summary-card">
+            <h2>Wallet Summary</h2>
+
+            <div class="wallet-summary-item">
+                <span>Current Balance</span>
+                <strong>{{ "{:,.0f}".format(balance) }} RWF</strong>
+            </div>
+
+            <div class="wallet-summary-item">
+                <span>Approved Deposits</span>
+                <strong>{{ ns.approved }}</strong>
+            </div>
+
+            <div class="wallet-summary-item">
+                <span>Pending Deposits</span>
+                <strong>{{ ns.pending }}</strong>
+            </div>
+
+            <div class="wallet-summary-item">
+                <span>Total Transactions</span>
+                <strong>{{ transactions|length }}</strong>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- STATISTICS -->
+
+    <section class="wallet-stat-grid">
+
+        <div class="wallet-stat-card">
+            <span><i class="fas fa-check-circle me-1" style="color:#15803d;"></i> Approved Deposits</span>
+            <strong>{{ "{:,.0f}".format(ns.approved_amount) }} RWF</strong>
+            <small>Total amount of approved deposit requests</small>
+        </div>
+
+        <div class="wallet-stat-card">
+            <span><i class="fas fa-clock me-1" style="color:#b45309;"></i> Pending Requests</span>
+            <strong>{{ ns.pending }}</strong>
+            <small>Waiting for administrator review</small>
+        </div>
+
+        <div class="wallet-stat-card">
+            <span><i class="fas fa-times-circle me-1" style="color:#dc2626;"></i> Rejected Requests</span>
+            <strong>{{ ns.rejected }}</strong>
+            <small>Deposit requests not approved</small>
+        </div>
+
+    </section>
+
+    <!-- DEPOSIT FORM -->
+
+    <section class="wallet-section">
+
+        <div class="wallet-section-heading">
+            <div>
+                <h2><i class="fas fa-plus-circle me-2" style="color:#4361ee;"></i>Request Wallet Deposit</h2>
+                <p>Submit a deposit request for administrator verification.</p>
+            </div>
+        </div>
+
+        <div class="wallet-notice">
+            <i class="fas fa-info-circle"></i>
+            <div>
+                <strong>Important deposit information</strong>
+                Your deposit request must be reviewed and approved by an administrator
+                before the amount is added to your wallet. Submitting this form does
+                not automatically transfer money.
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('request_wallet_deposit') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="deposit-grid">
+
+                <div class="wallet-field">
+                    <label for="amount">Deposit Amount (RWF)</label>
+                    <input type="number" id="amount" name="amount"
+                           min="1" step="1"
+                           placeholder="Enter deposit amount" required>
+                </div>
+
+                <div class="wallet-field">
+                    <label for="payment_method">Payment Method</label>
+                    <select id="payment_method" name="payment_method" required>
+                        <option value="">Select payment method</option>
+                        <option value="MTN MoMo">MTN Mobile Money</option>
+                        <option value="Airtel Money">Airtel Money</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="wallet-field">
+                <label for="payment_reference">Payment Reference</label>
+                <input type="text" id="payment_reference"
+                       name="payment_reference" maxlength="120"
+                       placeholder="Enter your payment reference" required>
+            </div>
+
+            <div class="wallet-field">
+                <label for="description">Additional Information</label>
+                <textarea id="description" name="description"
+                          maxlength="255"
+                          placeholder="Enter additional deposit information..."></textarea>
+            </div>
+
+            <button type="submit" class="wallet-submit">
+                <i class="fas fa-paper-plane"></i>
+                Submit Deposit Request
+            </button>
+        </form>
+
+    </section>
+
+    <!-- DEPOSIT HISTORY -->
+
+    <section class="wallet-section">
+
+        <div class="wallet-section-heading">
+            <div>
+                <h2><i class="fas fa-history me-2" style="color:#4361ee;"></i>Deposit Request History</h2>
+                <p>Check the status of your submitted deposit requests.</p>
+            </div>
+        </div>
+
+        <div class="wallet-table-wrapper">
+            <table class="wallet-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Payment Method</th>
+                        <th>Reference</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for deposit in deposits %}
+                        {% set deposit_status = (deposit.status or 'pending')|lower|trim %}
+
+                        <tr>
+                            <td>
+                                {{ deposit.created_at.strftime('%d %b %Y') if deposit.created_at else '—' }}
+                            </td>
+                            <td>{{ deposit.payment_method or 'Not specified' }}</td>
+                            <td>{{ deposit.payment_reference or 'Not provided' }}</td>
+                            <td class="amount">{{ "{:,.0f}".format(deposit.amount|float) }} RWF</td>
+                            <td>
+                                <span class="wallet-status {{ deposit_status }}">
+                                    {% if deposit_status == 'approved' %}
+                                        <i class="fas fa-check-circle"></i>
+                                    {% elif deposit_status == 'rejected' %}
+                                        <i class="fas fa-times-circle"></i>
+                                    {% else %}
+                                        <i class="fas fa-clock"></i>
+                                    {% endif %}
+                                    {{ deposit_status|title }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5">
+                                <div class="wallet-empty">
+                                    <div class="wallet-empty-icon"><i class="fas fa-inbox"></i></div>
+                                    <h3>No Deposit Requests</h3>
+                                    <p>Your submitted deposit requests will appear here.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- TRANSACTION HISTORY -->
+
+    <section class="wallet-section">
+
+        <div class="wallet-section-heading">
+            <div>
+                <h2><i class="fas fa-exchange-alt me-2" style="color:#4361ee;"></i>Wallet Transaction History</h2>
+                <p>Review credits and debits recorded in your wallet.</p>
+            </div>
+        </div>
+
+        <div class="wallet-table-wrapper">
+            <table class="wallet-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Transaction Type</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for transaction in transactions %}
+                        {% set transaction_type = (transaction.transaction_type or 'transaction')|lower|trim %}
+                        {% set transaction_status = (transaction.status or 'completed')|lower|trim %}
+                        {% set debit_types = ['debit', 'withdrawal', 'payment', 'subscription', 'subscription_payment', 'purchase'] %}
+
+                        <tr>
+                            <td>
+                                {{ transaction.created_at.strftime('%d %b %Y') if transaction.created_at else '—' }}
+                            </td>
+
+                            <td>{{ transaction_type|replace('_', ' ')|title }}</td>
+
+                            <td>{{ transaction.description or 'Wallet transaction' }}</td>
+
+                            <td>
+                                <span class="wallet-status {{ transaction_status }}">
+                                    {{ transaction_status|title }}
+                                </span>
+                            </td>
+
+                            <td class="amount">
+                                {% if transaction_type in debit_types %}
+                                    <span class="transaction-debit">
+                                        -{{ "{:,.0f}".format(transaction.amount|float) }} RWF
+                                    </span>
+                                {% else %}
+                                    <span class="transaction-credit">
+                                        +{{ "{:,.0f}".format(transaction.amount|float) }} RWF
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5">
+                                <div class="wallet-empty">
+                                    <div class="wallet-empty-icon"><i class="fas fa-chart-line"></i></div>
+                                    <h3>No Transactions Yet</h3>
+                                    <p>Your wallet transactions will appear here.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- SECURITY INFORMATION -->
+
+    <div class="wallet-security">
+        <strong>
+            <i class="fas fa-shield-alt me-2" style="color:#4361ee;"></i>
+            Wallet Security
+        </strong>
+
+        <p class="mb-0 mt-2">
+            Your wallet balance is updated by the SmartLearn Rwanda system
+            after an administrator approves a valid deposit. Keep your payment
+            references for verification. Your displayed transaction history
+            reflects records stored in your wallet transaction database.
+        </p>
+    </div>
+
+</div>
+
+{% endblock %}

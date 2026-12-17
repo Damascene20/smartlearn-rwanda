@@ -1,0 +1,434 @@
+
+{% extends "base.html" %}
+
+{% block title %}Reset Learning Data | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+    :root {
+        --reset-primary: #3157d5;
+        --reset-danger: #dc2626;
+        --reset-dark: #172554;
+        --reset-text: #334155;
+        --reset-muted: #64748b;
+        --reset-border: #e2e8f0;
+        --reset-bg: #f8fafc;
+    }
+
+    .reset-page {
+        max-width: 950px;
+        margin: 45px auto;
+        padding: 0 18px;
+    }
+
+    .reset-card {
+        background: #ffffff;
+        border: 1px solid var(--reset-border);
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 15px 40px rgba(15, 23, 42, 0.07);
+    }
+
+    .reset-header {
+        padding: 32px;
+        background: linear-gradient(135deg, #fff1f2, #fff7ed);
+        border-bottom: 1px solid #fee2e2;
+    }
+
+    .reset-header-icon {
+        width: 58px;
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fee2e2;
+        color: #dc2626;
+        border-radius: 16px;
+        font-size: 25px;
+        margin-bottom: 17px;
+    }
+
+    .reset-header h2 {
+        color: #991b1b;
+        font-weight: 800;
+        font-size: 27px;
+        margin-bottom: 9px;
+    }
+
+    .reset-header p {
+        color: #64748b;
+        margin-bottom: 0;
+        line-height: 1.7;
+    }
+
+    .reset-body {
+        padding: 32px;
+    }
+
+    .reset-warning {
+        padding: 20px;
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        border-left: 5px solid #f97316;
+        border-radius: 13px;
+        color: #9a3412;
+        margin-bottom: 25px;
+    }
+
+    .reset-warning strong {
+        font-size: 16px;
+    }
+
+    .reset-warning p {
+        margin: 8px 0 0;
+        line-height: 1.7;
+    }
+
+    .reset-section {
+        padding: 23px;
+        border: 1px solid var(--reset-border);
+        border-radius: 15px;
+        margin-bottom: 20px;
+        background: #ffffff;
+    }
+
+    .reset-section h5 {
+        font-size: 17px;
+        font-weight: 750;
+        color: var(--reset-dark);
+        margin-bottom: 16px;
+    }
+
+    .reset-section ul {
+        padding-left: 23px;
+        margin-bottom: 0;
+        color: var(--reset-text);
+        line-height: 2.1;
+    }
+
+    .reset-section li {
+        padding-left: 4px;
+    }
+
+    .reset-delete li::marker {
+        color: #dc2626;
+    }
+
+    .reset-preserve li::marker {
+        color: #16a34a;
+    }
+
+    .reset-info {
+        padding: 19px 21px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-left: 5px solid #3b82f6;
+        border-radius: 13px;
+        color: #1e40af;
+        margin-bottom: 25px;
+    }
+
+    .reset-info p {
+        margin: 8px 0 0;
+        line-height: 1.7;
+    }
+
+    .reset-confirm {
+        padding: 22px;
+        background: var(--reset-bg);
+        border: 1px solid var(--reset-border);
+        border-radius: 14px;
+        margin-bottom: 25px;
+    }
+
+    .reset-confirm .form-check-input {
+        width: 19px;
+        height: 19px;
+        margin-top: 3px;
+        cursor: pointer;
+    }
+
+    .reset-confirm .form-check-label {
+        padding-left: 8px;
+        color: var(--reset-text);
+        font-weight: 600;
+        line-height: 1.7;
+        cursor: pointer;
+    }
+
+    .reset-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .reset-actions .btn {
+        padding: 13px 22px;
+        border-radius: 11px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+    }
+
+    .btn-reset {
+        background: var(--reset-danger);
+        color: #ffffff;
+        border: 1px solid var(--reset-danger);
+    }
+
+    .btn-reset:hover {
+        background: #b91c1c;
+        border-color: #b91c1c;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .btn-cancel {
+        background: #64748b;
+        color: #ffffff;
+        border: 1px solid #64748b;
+    }
+
+    .btn-cancel:hover {
+        background: #475569;
+        color: #ffffff;
+    }
+
+    .reset-footer {
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px solid var(--reset-border);
+        color: var(--reset-muted);
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    @media (max-width: 600px) {
+        .reset-page {
+            margin: 20px auto;
+            padding: 0 12px;
+        }
+
+        .reset-header,
+        .reset-body {
+            padding: 22px;
+        }
+
+        .reset-header h2 {
+            font-size: 23px;
+        }
+
+        .reset-actions {
+            flex-direction: column;
+        }
+
+        .reset-actions .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="reset-page">
+
+    <div class="reset-card">
+
+        <!-- PAGE HEADER -->
+        <div class="reset-header">
+
+            <div class="reset-header-icon">
+                <i class="fas fa-database"></i>
+            </div>
+
+            <h2>Reset Learning Data</h2>
+
+            <p>
+                Prepare SmartLearn Rwanda for a new learning period
+                without deleting user accounts, courses or lessons.
+            </p>
+
+        </div>
+
+        <div class="reset-body">
+
+            <!-- WARNING -->
+            <div class="reset-warning">
+
+                <strong>
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Important Warning
+                </strong>
+
+                <p>
+                    This operation permanently deletes selected learning
+                    and reward records. Deleted information cannot be
+                    recovered through this page. Please back up your
+                    database before continuing.
+                </p>
+
+            </div>
+
+            <!-- RECORDS TO DELETE -->
+            <div class="reset-section reset-delete">
+
+                <h5>
+                    <i class="fas fa-trash-alt text-danger me-2"></i>
+                    Records that will be deleted
+                </h5>
+
+                <ul>
+                    <li>Student lesson progress records</li>
+                    <li>Course completion records</li>
+                    <li>Student certificates</li>
+                    <li>Coin transaction history</li>
+                    <li>Quiz reward history</li>
+                    <li>Student reward requests</li>
+                    <li>AI tutor conversation history</li>
+                </ul>
+
+            </div>
+
+            <!-- RECORDS TO PRESERVE -->
+            <div class="reset-section reset-preserve">
+
+                <h5>
+                    <i class="fas fa-shield-alt text-success me-2"></i>
+                    Records that will be preserved
+                </h5>
+
+                <ul>
+                    <li>Administrator accounts</li>
+                    <li>Teacher accounts</li>
+                    <li>Student accounts</li>
+                    <li>Usernames, email addresses and passwords</li>
+                    <li>Courses and lessons</li>
+                    <li>Course assignments and enrollments</li>
+                    <li>Subscriptions and payment references</li>
+                    <li>Platform withdrawals and student withdrawals</li>
+                </ul>
+
+            </div>
+
+            <!-- COINS INFORMATION -->
+            <div class="reset-info">
+
+                <strong>
+                    <i class="fas fa-coins me-2"></i>
+                    Student Coin Balances
+                </strong>
+
+                <p>
+                    All student coin balances will be reset to zero.
+                    Administrator and teacher coin balances will remain
+                    unchanged.
+                </p>
+
+            </div>
+
+            <!-- CONFIRMATION FORM -->
+            <form
+                method="POST"
+                action="{{ url_for('reset_learning_data') }}"
+                onsubmit="return confirmReset();"
+            >
+
+                <!-- CSRF SECURITY -->
+                {% if csrf_token is defined %}
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+                {% endif %}
+
+                <!-- CONFIRMATION CHECKBOX -->
+                <div class="reset-confirm">
+
+                    <div class="form-check">
+
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            name="confirm_reset"
+                            value="YES"
+                            id="confirmReset"
+                            required
+                        >
+
+                        <label
+                            class="form-check-label"
+                            for="confirmReset"
+                        >
+                            I understand that the selected learning
+                            and reward records will be permanently
+                            deleted and student coin balances will
+                            be reset to zero.
+                        </label>
+
+                    </div>
+
+                </div>
+
+                <!-- ACTION BUTTONS -->
+                <div class="reset-actions">
+
+                    <button
+                        type="submit"
+                        class="btn btn-reset"
+                    >
+                        <i class="fas fa-trash-alt me-2"></i>
+                        Confirm Learning Data Reset
+                    </button>
+
+                    <a
+                        href="{{ url_for('dashboard') }}"
+                        class="btn btn-cancel"
+                    >
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+            <!-- FOOTER -->
+            <div class="reset-footer">
+
+                <i class="fas fa-lock me-1"></i>
+
+                This operation is restricted to administrators.
+                Your user accounts, courses, lessons and subscriptions
+                are not deleted by this reset operation.
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function confirmReset() {
+
+        const checkbox = document.getElementById("confirmReset");
+
+        if (!checkbox || !checkbox.checked) {
+            alert(
+                "Please confirm that you understand the consequences."
+            );
+
+            return false;
+        }
+
+        return confirm(
+            "FINAL CONFIRMATION\n\n" +
+            "You are about to permanently delete the selected " +
+            "learning and reward records.\n\n" +
+            "All student coin balances will also be reset to zero.\n\n" +
+            "Do you want to continue?"
+        );
+    }
+</script>
+
+{% endblock %}

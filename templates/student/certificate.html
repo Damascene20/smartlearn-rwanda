@@ -1,0 +1,754 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Certificate | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+{% set student = certificate.student if certificate and certificate.student else current_user %}
+{% set student_name = student.full_name if student and student.full_name else 'Student Name' %}
+
+<style>
+:root {
+    --cert-primary: #3730a3;
+    --cert-secondary: #4f46e5;
+    --cert-gold: #c59b36;
+    --cert-dark: #172554;
+    --cert-muted: #64748b;
+}
+
+.certificate-page {
+    padding: 30px 15px 50px;
+    background: #f1f5f9;
+    min-height: 85vh;
+}
+
+.certificate-heading {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.certificate-heading h2 {
+    color: var(--cert-dark);
+    font-weight: 800;
+    font-size: 27px;
+}
+
+.certificate-heading p {
+    color: var(--cert-muted);
+}
+
+.certificate-wrapper {
+    max-width: 1200px;
+    margin: auto;
+    background: white;
+    padding: 12px;
+    border-radius: 15px;
+    box-shadow: 0 12px 35px rgba(15, 23, 42, .12);
+}
+
+.certificate {
+    position: relative;
+    background: #fff;
+    min-height: 650px;
+    padding: 30px 45px;
+    border: 9px double var(--cert-gold);
+    outline: 2px solid var(--cert-primary);
+    outline-offset: -18px;
+    text-align: center;
+    overflow: hidden;
+}
+
+.certificate::before,
+.certificate::after {
+    content: "✦";
+    position: absolute;
+    color: rgba(197, 155, 54, .15);
+    font-size: 180px;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.certificate::before {
+    top: -45px;
+    left: -25px;
+}
+
+.certificate::after {
+    bottom: -65px;
+    right: -25px;
+}
+
+.certificate-content {
+    position: relative;
+    z-index: 1;
+}
+
+.certificate-logo {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: var(--cert-primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 29px;
+    font-weight: 900;
+    margin: 0 auto 8px;
+    border: 4px solid var(--cert-gold);
+}
+
+.school-name {
+    font-size: 14px;
+    color: var(--cert-secondary);
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.certificate-title {
+    font-family: Georgia, serif;
+    font-size: 39px;
+    color: var(--cert-primary);
+    font-weight: bold;
+    margin: 12px 0 3px;
+    letter-spacing: 3px;
+}
+
+.certificate-subtitle {
+    font-size: 14px;
+    color: var(--cert-muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.presented {
+    margin-top: 20px;
+    color: var(--cert-muted);
+    font-size: 16px;
+}
+
+.student-name {
+    font-family: Georgia, serif;
+    font-size: 34px;
+    color: var(--cert-dark);
+    font-weight: bold;
+    margin: 8px auto;
+    padding: 5px 15px 8px;
+    border-bottom: 2px solid var(--cert-gold);
+    display: inline-block;
+    min-width: 300px;
+    overflow-wrap: anywhere;
+}
+
+.achievement-text {
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 850px;
+    margin: 12px auto;
+}
+
+/* Redesigned Learning Achievement */
+.achievement-banner {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    max-width: 650px;
+    margin: 15px auto;
+    padding: 13px 20px;
+    background: linear-gradient(135deg, #172554, #3730a3, #7655dc);
+    border: 3px solid var(--cert-gold);
+    border-radius: 8px;
+    color: white;
+    box-shadow: 0 6px 15px rgba(55, 48, 163, .2);
+}
+
+.achievement-banner .achievement-star {
+    color: #f8d77b;
+    font-size: 25px;
+}
+
+.achievement-banner .achievement-heading {
+    font-family: Georgia, serif;
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.grade-panel {
+    max-width: 700px;
+    margin: 15px auto;
+    padding: 12px 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    border: 2px solid var(--cert-gold);
+    border-radius: 12px;
+    background: #fffcf3;
+}
+
+.grade-item {
+    padding: 5px;
+    border-right: 1px solid #e8d9b3;
+}
+
+.grade-item:last-child {
+    border-right: none;
+}
+
+.grade-label {
+    display: block;
+    font-size: 11px;
+    color: var(--cert-muted);
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+}
+
+.grade-value {
+    display: block;
+    color: var(--cert-primary);
+    font-size: 22px;
+    font-weight: 900;
+}
+
+.grade-excellent {
+    color: #15803d;
+    font-size: 19px;
+}
+
+.congratulations {
+    margin: 13px auto;
+    max-width: 800px;
+    color: var(--cert-primary);
+    font-family: Georgia, serif;
+    font-size: 17px;
+    font-weight: bold;
+    line-height: 1.5;
+}
+
+.completed-lessons {
+    font-size: 13px;
+    color: var(--cert-muted);
+    margin: 8px 0;
+}
+
+.certificate-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    margin: 25px auto 0;
+    max-width: 900px;
+}
+
+.signature {
+    text-align: center;
+    min-width: 190px;
+    flex: 1;
+}
+
+.signature-writing {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 19px;
+    color: var(--cert-secondary);
+    margin-bottom: 5px;
+    min-height: 25px;
+}
+
+.signature-line {
+    border-top: 2px solid var(--cert-dark);
+    padding-top: 7px;
+    font-weight: 800;
+    color: var(--cert-dark);
+    font-size: 13px;
+}
+
+.signature-role {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--cert-muted);
+    margin-top: 5px;
+    line-height: 1.6;
+}
+
+.certificate-seal {
+    width: 90px;
+    height: 90px;
+    flex-shrink: 0;
+    border: 4px double var(--cert-gold);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: var(--cert-primary);
+    font-weight: 900;
+    transform: rotate(-10deg);
+    background: rgba(255, 255, 255, .9);
+}
+
+.certificate-seal span:first-child {
+    font-size: 23px;
+}
+
+.certificate-seal span:nth-child(2) {
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.certificate-seal span:last-child {
+    font-size: 9px;
+}
+
+.certificate-number {
+    margin-top: 15px;
+    color: var(--cert-muted);
+    font-size: 11px;
+}
+
+.certificate-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 25px 0 10px;
+}
+
+.certificate-actions a,
+.certificate-actions button {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-download {
+    background: var(--cert-primary);
+    color: white;
+}
+
+.btn-verify {
+    background: #e0e7ff;
+    color: var(--cert-primary);
+}
+
+.btn-dashboard {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.no-certificate {
+    max-width: 650px;
+    margin: 50px auto;
+    padding: 40px 25px;
+    background: white;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(15, 23, 42, .08);
+}
+
+.no-certificate .icon {
+    font-size: 55px;
+    color: var(--cert-gold);
+    margin-bottom: 15px;
+}
+
+.no-certificate h3 {
+    color: var(--cert-dark);
+    font-weight: 800;
+}
+
+.no-certificate p {
+    color: var(--cert-muted);
+    line-height: 1.7;
+}
+
+@media (max-width: 700px) {
+    .certificate {
+        padding: 30px 18px;
+        min-height: auto;
+    }
+
+    .certificate-title {
+        font-size: 29px;
+    }
+
+    .student-name {
+        font-size: 25px;
+        min-width: auto;
+    }
+
+    .achievement-banner .achievement-heading {
+        font-size: 16px;
+    }
+
+    .grade-panel {
+        grid-template-columns: 1fr;
+        gap: 5px;
+    }
+
+    .grade-item {
+        border-right: none;
+        border-bottom: 1px solid #e8d9b3;
+    }
+
+    .grade-item:last-child {
+        border-bottom: none;
+    }
+
+    .certificate-details {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .certificate-seal {
+        order: -1;
+    }
+}
+
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 5mm;
+    }
+
+    html, body {
+        width: 287mm;
+        height: 200mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+    }
+
+    body * {
+        visibility: hidden;
+    }
+
+    #certificate-print,
+    #certificate-print * {
+        visibility: visible;
+    }
+
+    .certificate-page {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 287mm;
+        height: 200mm;
+        padding: 0;
+        margin: 0;
+        background: white !important;
+    }
+
+    #certificate-print {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 287mm;
+        height: 200mm;
+        padding: 0;
+        margin: 0;
+        box-shadow: none;
+        border-radius: 0;
+    }
+
+    .certificate {
+        box-sizing: border-box;
+        width: 287mm;
+        height: 200mm;
+        min-height: 200mm;
+        max-height: 200mm;
+        padding: 10mm 20mm 6mm;
+        border: 7px double var(--cert-gold);
+        outline: 2px solid var(--cert-primary);
+        outline-offset: -14px;
+        overflow: hidden;
+        box-shadow: none;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .certificate-logo {
+        width: 48px;
+        height: 48px;
+        font-size: 23px;
+        margin-bottom: 5px;
+    }
+
+    .certificate-title {
+        font-size: 32px;
+        margin: 7px 0 2px;
+    }
+
+    .presented {
+        margin-top: 8px;
+    }
+
+    .student-name {
+        font-size: 29px;
+        margin: 5px auto;
+        padding-bottom: 5px;
+    }
+
+    .achievement-text {
+        margin: 5px auto;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .achievement-banner {
+        margin: 7px auto;
+        padding: 7px 15px;
+    }
+
+    .achievement-banner .achievement-heading {
+        font-size: 16px;
+    }
+
+    .grade-panel {
+        margin: 7px auto;
+        padding: 6px 15px;
+        max-width: 650px;
+    }
+
+    .grade-value {
+        font-size: 17px;
+    }
+
+    .grade-excellent {
+        font-size: 15px;
+    }
+
+    .congratulations {
+        margin: 6px auto;
+        font-size: 13px;
+    }
+
+    .completed-lessons {
+        margin: 4px 0;
+    }
+
+    .certificate-details {
+        margin-top: 8px;
+    }
+
+    .signature-writing {
+        font-size: 15px;
+        margin-bottom: 3px;
+    }
+
+    .certificate-seal {
+        width: 65px;
+        height: 65px;
+    }
+
+    .certificate-number {
+        margin-top: 6px;
+    }
+
+    .certificate-actions,
+    .certificate-heading {
+        display: none !important;
+    }
+}
+</style>
+
+<div class="certificate-page">
+
+    <div class="certificate-heading">
+        <h2>My Certificate</h2>
+        <p>Your SmartLearn Rwanda learning achievement</p>
+    </div>
+
+    {% if certificate %}
+
+    <div class="certificate-wrapper" id="certificate-print">
+
+        <div class="certificate">
+
+            <div class="certificate-content">
+
+                <div class="certificate-logo">SL</div>
+
+                <div class="school-name">
+                    SmartLearn Rwanda
+                </div>
+
+                <h1 class="certificate-title">
+                    CERTIFICATE
+                </h1>
+
+                <div class="certificate-subtitle">
+                    OF ACHIEVEMENT
+                </div>
+
+                <div class="presented">
+                    This certificate is proudly presented to
+                </div>
+
+                <div class="student-name">
+                    {{ student_name }}
+                </div>
+
+                <div class="achievement-text">
+                    In recognition of successfully completing the required
+                    learning activities and demonstrating commitment,
+                    dedication and academic achievement through
+                    SmartLearn Rwanda.
+                </div>
+
+                <div class="achievement-banner">
+                    <span class="achievement-star">★</span>
+                    <span class="achievement-heading">
+                        Learning Achievement
+                    </span>
+                    <span class="achievement-star">★</span>
+                </div>
+
+                <div class="grade-panel">
+
+                    <div class="grade-item">
+                        <span class="grade-label">Your Grade</span>
+                        <span class="grade-value">A</span>
+                    </div>
+
+                    <div class="grade-item">
+                        <span class="grade-label">Class Division</span>
+                        <span class="grade-value">
+                            First Class Upper Division
+                        </span>
+                    </div>
+
+                    <div class="grade-item">
+                        <span class="grade-label">Achievement</span>
+                        <span class="grade-value grade-excellent">
+                            EXCELLENT
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="congratulations">
+                    Congratulations! You have achieved Grade A and earned
+                    First Class Upper Division — EXCELLENT!
+                </div>
+
+                <div class="completed-lessons">
+                    Completed Lessons Of ICT:
+                    <strong>{{ certificate.completed_lessons or 0 }}</strong>
+                </div>
+
+                <div class="certificate-details">
+
+                    <div class="signature">
+                        <div class="signature-writing">
+                            Digital Signature
+                        </div>
+
+                        <div class="signature-line">
+                            NSHIMIRYAYO Jean Damascene
+                        </div>
+
+                        <div class="signature-role">
+                            PLATFORM ADMINISTRATOR
+                            <br>
+                            SmartLearn Rwanda
+                        </div>
+                    </div>
+
+                    <div class="certificate-seal">
+                        <span>★</span>
+                        <span>SMARTLEARN</span>
+                        <span>RWANDA</span>
+                    </div>
+
+                    <div class="signature">
+                        <div class="signature-writing">
+                            Official Issue Date
+                        </div>
+
+                        <div class="signature-line">
+                            {{ certificate.issued_at.strftime('%d %B %Y') if certificate.issued_at else 'N/A' }}
+                        </div>
+
+                        <div class="signature-role">
+                            DATE OF ISSUE
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="certificate-number">
+                    Certificate Number:
+                    <strong>{{ certificate.certificate_number }}</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="certificate-actions">
+
+        <button type="button"
+                class="btn-download"
+                onclick="window.print()">
+            <i class="fas fa-print"></i>
+            Print Certificate
+        </button>
+
+       
+
+        <a href="{{ url_for('verify_certificate', certificate_number=certificate.certificate_number) }}"
+           class="btn-verify">
+            <i class="fas fa-check-circle"></i>
+            Verify Certificate
+        </a>
+
+        <a href="{{ url_for('dashboard') }}"
+           class="btn-dashboard">
+            <i class="fas fa-arrow-left"></i>
+            Dashboard
+        </a>
+
+    </div>
+
+    {% else %}
+
+    <div class="no-certificate">
+
+        <div class="icon">
+            <i class="fas fa-award"></i>
+        </div>
+
+        <h3>Certificate Not Yet Available</h3>
+
+        <p>
+            You have not yet met the certificate requirements.
+            Continue completing your lessons to qualify for your
+            SmartLearn Rwanda certificate.
+        </p>
+
+        <a href="{{ url_for('dashboard') }}"
+           class="btn-dashboard">
+            Return to Dashboard
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

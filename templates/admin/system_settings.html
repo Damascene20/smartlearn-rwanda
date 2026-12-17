@@ -1,0 +1,1066 @@
+
+{% extends "base.html" %}
+
+{% block title %}System Settings | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+:root {
+    --s-bg: #f4f6fc;
+    --s-card: #ffffff;
+    --s-text: #18233d;
+    --s-muted: #718096;
+    --s-border: #e8ecf4;
+    --s-primary: #4361ee;
+    --s-purple: #8055e8;
+    --s-input: #f8faff;
+    --s-shadow: 0 8px 30px rgba(29, 45, 90, .055);
+}
+
+html[data-settings-theme="dark"] {
+    --s-bg: #101827;
+    --s-card: #182438;
+    --s-text: #edf2ff;
+    --s-muted: #a1aec4;
+    --s-border: #2b3a51;
+    --s-primary: #8195ff;
+    --s-purple: #a78bfa;
+    --s-input: #202e43;
+    --s-shadow: 0 8px 30px rgba(0,0,0,.15);
+}
+
+.settings-app {
+    background: var(--s-bg);
+    color: var(--s-text);
+    min-height: 100vh;
+    padding: 26px;
+    font-family: Inter, "Segoe UI", sans-serif;
+    transition: background .2s, color .2s;
+}
+
+.settings-wrapper {
+    max-width: 1500px;
+    margin: auto;
+}
+
+.settings-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.settings-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.brand-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #4361ee, #8055e8);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+}
+
+.settings-topbar h1 {
+    font-size: 25px;
+    font-weight: 800;
+    margin: 0;
+    color: var(--s-text);
+}
+
+.settings-topbar p {
+    font-size: 13px;
+    color: var(--s-muted);
+    margin: 5px 0 0;
+}
+
+.top-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.theme-button,
+.menu-button {
+    border: 1px solid var(--s-border);
+    background: var(--s-card);
+    color: var(--s-text);
+    border-radius: 11px;
+    padding: 11px 15px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.menu-button {
+    display: none;
+}
+
+.settings-hero {
+    background: linear-gradient(115deg, #263f9e, #6244cb 65%, #8659e9);
+    border-radius: 20px;
+    padding: 30px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 23px;
+}
+
+.settings-hero::after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border: 35px solid rgba(255,255,255,.09);
+    border-radius: 50%;
+    right: -45px;
+    top: -130px;
+}
+
+.settings-hero h2 {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0 0 9px;
+}
+
+.settings-hero p {
+    max-width: 650px;
+    line-height: 1.7;
+    font-size: 13px;
+    margin: 0;
+    opacity: .9;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0,1fr));
+    gap: 14px;
+    margin-bottom: 25px;
+}
+
+.feature-card {
+    background: var(--s-card);
+    border: 1px solid var(--s-border);
+    padding: 18px;
+    border-radius: 15px;
+    box-shadow: var(--s-shadow);
+    min-width: 0;
+    transition: transform .2s;
+}
+
+.feature-card:hover {
+    transform: translateY(-3px);
+}
+
+.feature-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(67,97,238,.11);
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    margin-bottom: 13px;
+}
+
+.feature-card h3 {
+    font-size: 13px;
+    font-weight: 800;
+    margin: 0 0 6px;
+    color: var(--s-text);
+}
+
+.feature-card p {
+    font-size: 11px;
+    color: var(--s-muted);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.password-shortcut {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 20px;
+    margin-bottom: 25px;
+    background: var(--s-card);
+    border: 1px solid var(--s-border);
+    border-radius: 16px;
+    box-shadow: var(--s-shadow);
+    text-decoration: none;
+    color: var(--s-text);
+    transition: transform .2s, border-color .2s;
+}
+
+.password-shortcut:hover {
+    transform: translateY(-3px);
+    border-color: var(--s-primary);
+    color: var(--s-text);
+}
+
+.password-shortcut-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.password-shortcut h3 {
+    font-size: 14px;
+    font-weight: 800;
+    margin: 0 0 6px;
+}
+
+.password-shortcut p {
+    font-size: 12px;
+    color: var(--s-muted);
+    margin: 0;
+    line-height: 1.6;
+}
+
+.password-shortcut-action {
+    color: var(--s-primary);
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.workspace {
+    display: grid;
+    grid-template-columns: 235px minmax(0,1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.settings-sidebar {
+    background: var(--s-card);
+    border: 1px solid var(--s-border);
+    border-radius: 16px;
+    padding: 18px;
+    position: sticky;
+    top: 15px;
+}
+
+.sidebar-label {
+    font-size: 10px;
+    letter-spacing: 1.3px;
+    font-weight: 800;
+    color: var(--s-muted);
+    margin: 4px 0 13px;
+}
+
+.category-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px;
+    margin-bottom: 5px;
+    border-radius: 10px;
+    color: var(--s-muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 650;
+    transition: .2s;
+}
+
+.category-link:hover,
+.category-link.active {
+    background: rgba(67,97,238,.12);
+    color: var(--s-primary);
+}
+
+.category-link span {
+    font-size: 17px;
+}
+
+.settings-main {
+    min-width: 0;
+}
+
+.content-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.content-toolbar h2 {
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0;
+    color: var(--s-text);
+}
+
+.content-toolbar p {
+    font-size: 12px;
+    color: var(--s-muted);
+    margin: 5px 0 0;
+}
+
+.search-input {
+    width: 260px;
+    max-width: 100%;
+    border: 1px solid var(--s-border);
+    background: var(--s-card);
+    color: var(--s-text);
+    border-radius: 10px;
+    padding: 12px 14px;
+    outline: none;
+}
+
+.search-input:focus,
+.setting-control:focus {
+    border-color: var(--s-primary);
+    box-shadow: 0 0 0 3px rgba(67,97,238,.1);
+}
+
+.settings-section {
+    background: var(--s-card);
+    border: 1px solid var(--s-border);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 17px;
+    box-shadow: var(--s-shadow);
+    scroll-margin-top: 15px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding-bottom: 17px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--s-border);
+}
+
+.section-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    background: rgba(67,97,238,.12);
+    border-radius: 12px;
+    font-size: 20px;
+}
+
+.section-heading h3 {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 5px;
+}
+
+.section-heading p {
+    font-size: 11px;
+    color: var(--s-muted);
+    margin: 0;
+}
+
+.setting-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 13px;
+}
+
+.setting-item {
+    padding: 16px;
+    border: 1px solid var(--s-border);
+    border-radius: 12px;
+    min-width: 0;
+}
+
+.setting-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 750;
+    color: var(--s-text);
+    margin-bottom: 7px;
+    text-transform: capitalize;
+}
+
+.setting-description {
+    color: var(--s-muted);
+    font-size: 11px;
+    line-height: 1.6;
+    margin: 7px 0 0;
+}
+
+.setting-control {
+    width: 100%;
+    height: 42px;
+    border: 1px solid var(--s-border);
+    background: var(--s-input);
+    color: var(--s-text);
+    border-radius: 9px;
+    padding: 0 12px;
+    outline: none;
+    font-size: 12px;
+}
+
+.toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-height: 30px;
+}
+
+.toggle {
+    position: relative;
+    display: inline-block;
+    width: 45px;
+    height: 25px;
+    flex-shrink: 0;
+}
+
+.toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-track {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #cbd5e1;
+    border-radius: 30px;
+    transition: .25s;
+}
+
+.toggle-track::before {
+    content: "";
+    position: absolute;
+    width: 19px;
+    height: 19px;
+    left: 3px;
+    top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: .25s;
+}
+
+.toggle input:checked + .toggle-track {
+    background: #4361ee;
+}
+
+.toggle input:checked + .toggle-track::before {
+    transform: translateX(20px);
+}
+
+.toggle input:focus-visible + .toggle-track {
+    outline: 3px solid rgba(67,97,238,.3);
+}
+
+.save-container {
+    position: sticky;
+    bottom: 10px;
+    z-index: 20;
+    background: var(--s-card);
+    border: 1px solid var(--s-border);
+    box-shadow: 0 -5px 25px rgba(20,40,80,.08);
+    padding: 14px 18px;
+    border-radius: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.save-container p {
+    margin: 0;
+    font-size: 11px;
+    color: var(--s-muted);
+}
+
+.save-button {
+    border: none;
+    background: linear-gradient(120deg,#4361ee,#8055e8);
+    color: white;
+    border-radius: 10px;
+    padding: 13px 22px;
+    font-weight: 750;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.save-button:hover {
+    filter: brightness(1.08);
+}
+
+.flash-message {
+    padding: 13px 16px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+.flash-message.success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.flash-message.danger,
+.flash-message.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.flash-message.warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.no-results {
+    display: none;
+    padding: 25px;
+    background: var(--s-card);
+    border: 1px solid var(--s-border);
+    border-radius: 13px;
+    color: var(--s-muted);
+    text-align: center;
+}
+
+@media(max-width:1100px) {
+    .feature-grid {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+    }
+}
+
+@media(max-width:850px) {
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-sidebar {
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .sidebar-label {
+        width: 100%;
+    }
+
+    .category-link {
+        margin: 0;
+    }
+
+    .menu-button {
+        display: inline-block;
+    }
+}
+
+@media(max-width:600px) {
+    .settings-app {
+        padding: 13px;
+    }
+
+    .feature-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .setting-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-section {
+        padding: 15px;
+    }
+
+    .settings-hero {
+        padding: 23px;
+    }
+
+    .save-container {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .save-button {
+        width: 100%;
+    }
+
+    .search-input {
+        width: 100%;
+    }
+
+    .password-shortcut {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+
+<div class="settings-app">
+<div class="settings-wrapper">
+
+    <!-- HEADER -->
+    <header class="settings-topbar">
+        <div class="settings-brand">
+            <div class="brand-icon">⚙</div>
+            <div>
+                <h1>System Settings</h1>
+                <p>SmartLearn Rwanda · Administration</p>
+            </div>
+        </div>
+
+        <div class="top-actions">
+            <button type="button" class="theme-button" id="themeButton">
+                🌙 Dark Mode
+            </button>
+            <button type="button" class="menu-button" id="menuButton">
+                ☰ Categories
+            </button>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="settings-hero">
+        <h2>Platform Control Center</h2>
+        <p>
+            Manage the configuration of your digital learning environment.
+            Control learning activities, assessments, rewards, certificates,
+            subscriptions and platform security.
+        </p>
+    </section>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- FIVE FEATURE CARDS -->
+    <section class="feature-grid">
+
+        <div class="feature-card">
+            <div class="feature-icon">📚</div>
+            <h3>Learning</h3>
+            <p>Lesson duration and completion rules.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">📝</div>
+            <h3>Assessments</h3>
+            <p>Quiz questions and passing criteria.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🏆</div>
+            <h3>Certificates</h3>
+            <p>Certificate eligibility and requirements.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🪙</div>
+            <h3>Rewards</h3>
+            <p>Coins and student reward settings.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🔐</div>
+            <h3>Security</h3>
+            <p>Registration, session protection and account security.</p>
+        </div>
+
+    </section>
+
+    <!-- PASSWORD MANAGEMENT SHORTCUT -->
+    <a href="{{ url_for('admin_password_management') }}"
+       class="password-shortcut">
+
+        <div class="password-shortcut-content">
+            <div class="section-icon">🔑</div>
+
+            <div>
+                <h3>User Password Management</h3>
+                <p>
+                    Administrators can securely reset passwords for students,
+                    teachers and other registered users.
+                </p>
+            </div>
+        </div>
+
+        <span class="password-shortcut-action">
+            Manage Passwords →
+        </span>
+
+    </a>
+
+    <!-- TOOLBAR -->
+    <div class="content-toolbar">
+        <div>
+            <h2>Configuration Management</h2>
+            <p>Customize your SmartLearn platform settings.</p>
+        </div>
+
+        <input type="search"
+               class="search-input"
+               id="settingsSearch"
+               placeholder="⌕ Search settings...">
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('admin_system_settings') }}"
+          id="settingsForm">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="workspace">
+
+            <!-- SIDEBAR -->
+            <aside class="settings-sidebar" id="settingsSidebar">
+
+                <div class="sidebar-label">CONFIGURATION MENU</div>
+
+                {% set category_icons = {
+                    'General': '⚙',
+                    'Learning': '📚',
+                    'Assessment': '📝',
+                    'Rewards': '🪙',
+                    'Certificates': '🏆',
+                    'Subscriptions': '💳',
+                    'Security': '🔐'
+                } %}
+
+                {% for category, items in settings_by_category.items() %}
+                    <a href="#category-{{ category|lower|replace(' ', '-') }}"
+                       class="category-link {% if loop.first %}active{% endif %}">
+                        <span>{{ category_icons.get(category, '⚙') }}</span>
+                        {{ category }}
+                    </a>
+                {% endfor %}
+
+                <!-- PASSWORD MANAGEMENT SIDEBAR LINK -->
+                <div class="sidebar-label" style="margin-top:22px;">
+                    ACCOUNT MANAGEMENT
+                </div>
+
+                <a href="{{ url_for('admin_password_management') }}"
+                   class="category-link">
+                    <span>🔑</span>
+                    Password Management
+                </a>
+
+            </aside>
+
+            <!-- MAIN CONTENT -->
+            <main class="settings-main">
+
+                {% set boolean_settings = [
+                    'maintenance_mode',
+                    'automatic_lesson_completion',
+                    'require_previous_lesson',
+                    'quiz_randomize_questions',
+                    'quiz_randomize_options',
+                    'quiz_unlimited_attempts',
+                    'certificate_require_passed_quizzes',
+                    'certificate_enabled',
+                    'subscriptions_enabled',
+                    'student_registration_enabled'
+                ] %}
+
+                {% set numeric_settings = [
+                    'required_study_minutes',
+                    'quiz_question_count',
+                    'quiz_pass_percentage',
+                    'lesson_completion_coins',
+                    'minimum_reward_coins',
+                    'certificate_required_lessons',
+                    'monthly_subscription_price',
+                    'term_subscription_price',
+                    'session_timeout_minutes'
+                ] %}
+
+                {% for category, items in settings_by_category.items() %}
+
+                    <section class="settings-section settings-category"
+                             id="category-{{ category|lower|replace(' ', '-') }}">
+
+                        <div class="section-heading">
+
+                            <div class="section-icon">
+                                {{ category_icons.get(category, '⚙') }}
+                            </div>
+
+                            <div>
+                                <h3>{{ category }} Settings</h3>
+                                <p>Manage your {{ category|lower }} configuration.</p>
+                            </div>
+
+                        </div>
+
+                        <div class="setting-grid">
+
+                            {% for setting in items %}
+
+                                <div class="setting-item"
+                                     data-setting="{{ setting.setting_key|lower|replace('_', ' ') }}">
+
+                                    <label class="setting-label"
+                                           for="{{ setting.setting_key }}">
+                                        {{ setting.setting_key|replace('_', ' ')|title }}
+                                    </label>
+
+                                    {% if setting.setting_key == 'default_language' %}
+
+                                        <select class="setting-control"
+                                                name="{{ setting.setting_key }}"
+                                                id="{{ setting.setting_key }}">
+
+                                            <option value="en"
+                                                {% if setting.setting_value == 'en' %}selected{% endif %}>
+                                                English
+                                            </option>
+
+                                            <option value="rw"
+                                                {% if setting.setting_value == 'rw' %}selected{% endif %}>
+                                                Kinyarwanda
+                                            </option>
+
+                                        </select>
+
+                                    {% elif setting.setting_key in boolean_settings %}
+
+                                        <div class="toggle-row">
+
+                                            <span style="font-size:12px;color:var(--s-muted);">
+                                                Enable this feature
+                                            </span>
+
+                                            <label class="toggle">
+                                                <input type="checkbox"
+                                                       class="setting-toggle"
+                                                       name="{{ setting.setting_key }}"
+                                                       id="{{ setting.setting_key }}"
+                                                       value="true"
+                                                       {% if setting.setting_value|string|lower == 'true' %}checked{% endif %}>
+
+                                                <span class="toggle-track"></span>
+                                            </label>
+
+                                        </div>
+
+                                    {% elif setting.setting_key in numeric_settings %}
+
+                                        <input class="setting-control"
+                                               type="number"
+                                               name="{{ setting.setting_key }}"
+                                               id="{{ setting.setting_key }}"
+                                               value="{{ setting.setting_value }}"
+                                               min="1"
+                                               {% if setting.setting_key == 'quiz_pass_percentage' %}
+                                                   max="100"
+                                               {% endif %}
+                                               required>
+
+                                    {% else %}
+
+                                        <input class="setting-control"
+                                               type="text"
+                                               name="{{ setting.setting_key }}"
+                                               id="{{ setting.setting_key }}"
+                                               value="{{ setting.setting_value }}"
+                                               maxlength="100"
+                                               required>
+
+                                    {% endif %}
+
+                                    {% if setting.description %}
+                                        <p class="setting-description">
+                                            {{ setting.description }}
+                                        </p>
+                                    {% endif %}
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </section>
+
+                {% endfor %}
+
+                <div class="no-results" id="noResults">
+                    No matching settings found.
+                </div>
+
+            </main>
+
+        </div>
+
+        <!-- SAVE BAR -->
+        <div class="save-container">
+            <p>✓ Your changes will be saved to the SmartLearn database.</p>
+
+            <button type="submit" class="save-button">
+                ✓ Save All Changes
+            </button>
+        </div>
+
+    </form>
+
+</div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // DARK MODE
+    const themeButton = document.getElementById("themeButton");
+    const root = document.documentElement;
+
+    function applyTheme(theme) {
+        root.setAttribute("data-settings-theme", theme);
+
+        themeButton.textContent =
+            theme === "dark" ? "☀ Light Mode" : "🌙 Dark Mode";
+    }
+
+    let savedTheme = "light";
+
+    try {
+        savedTheme = localStorage.getItem("smartlearn_settings_theme") || "light";
+    } catch (error) {
+        savedTheme = "light";
+    }
+
+    applyTheme(savedTheme);
+
+    themeButton.addEventListener("click", function () {
+        const currentTheme =
+            root.getAttribute("data-settings-theme") || "light";
+
+        const newTheme = currentTheme === "dark" ? "light" : "dark";
+
+        applyTheme(newTheme);
+
+        try {
+            localStorage.setItem("smartlearn_settings_theme", newTheme);
+        } catch (error) {
+            // Theme remains active for this page session.
+        }
+    });
+
+    // SEARCH SETTINGS
+    const search = document.getElementById("settingsSearch");
+    const sections = document.querySelectorAll(".settings-category");
+    const noResults = document.getElementById("noResults");
+
+    search.addEventListener("input", function () {
+        const query = this.value.toLowerCase().trim();
+        let totalVisible = 0;
+
+        sections.forEach(function (section) {
+            let visibleInSection = 0;
+
+            section.querySelectorAll(".setting-item[data-setting]")
+                .forEach(function (item) {
+
+                    const text = item.innerText.toLowerCase() + " " +
+                                 item.dataset.setting;
+
+                    const visible = text.includes(query);
+
+                    item.style.display = visible ? "" : "none";
+
+                    if (visible) {
+                        visibleInSection++;
+                        totalVisible++;
+                    }
+                });
+
+            section.style.display =
+                visibleInSection > 0 ? "" : "none";
+        });
+
+        noResults.style.display =
+            totalVisible === 0 ? "block" : "none";
+    });
+
+    // CATEGORY NAVIGATION
+    const links = document.querySelectorAll(
+        ".settings-sidebar .category-link"
+    );
+
+    links.forEach(function (link) {
+        link.addEventListener("click", function () {
+
+            if (this.getAttribute("href").startsWith("#")) {
+                links.forEach(function (item) {
+                    item.classList.remove("active");
+                });
+
+                this.classList.add("active");
+            }
+
+            if (window.innerWidth <= 850) {
+                document.getElementById("settingsSidebar")
+                    .classList.remove("sidebar-open");
+            }
+        });
+    });
+
+    // MOBILE SIDEBAR
+    const menuButton = document.getElementById("menuButton");
+    const sidebar = document.getElementById("settingsSidebar");
+
+    menuButton.addEventListener("click", function () {
+        sidebar.classList.toggle("sidebar-open");
+    });
+
+    const mobileStyle = document.createElement("style");
+
+    mobileStyle.textContent = `
+        @media(max-width:850px) {
+            .settings-sidebar:not(.sidebar-open) .category-link {
+                display: none;
+            }
+
+            .settings-sidebar.sidebar-open .category-link {
+                display: flex;
+            }
+        }
+    `;
+
+    document.head.appendChild(mobileStyle);
+
+    // ACCESSIBLE TOGGLE LABELS
+    document.querySelectorAll(".setting-toggle").forEach(function (toggle) {
+
+        function updateLabel() {
+            toggle.setAttribute(
+                "aria-label",
+                toggle.id.replace(/_/g, " ") +
+                (toggle.checked ? " enabled" : " disabled")
+            );
+        }
+
+        toggle.addEventListener("change", updateLabel);
+        updateLabel();
+    });
+
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,680 @@
+
+{% extends "base.html" %}
+
+{% block title %}Add New Lesson | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+:root {
+    --lesson-primary: #3157d5;
+    --lesson-primary-dark: #2444b5;
+    --lesson-navy: #172554;
+    --lesson-text: #1e293b;
+    --lesson-muted: #64748b;
+    --lesson-border: #e2e8f0;
+    --lesson-background: #f8fafc;
+    --lesson-success: #059669;
+}
+
+.lesson-page {
+    max-width: 1050px;
+    margin: 35px auto;
+    padding: 0 18px 45px;
+    color: var(--lesson-text);
+}
+
+.lesson-header {
+    margin-bottom: 25px;
+}
+
+.lesson-header-top {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.lesson-header-icon {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eaf0ff;
+    color: var(--lesson-primary);
+    border-radius: 15px;
+    font-size: 23px;
+    flex-shrink: 0;
+}
+
+.lesson-header h2 {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--lesson-navy);
+    margin: 0 0 5px;
+}
+
+.lesson-header p {
+    color: var(--lesson-muted);
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.course-information {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    background: linear-gradient(120deg, #eff6ff, #f5f3ff);
+    border: 1px solid #dbeafe;
+    border-radius: 14px;
+    padding: 18px 20px;
+}
+
+.course-info-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.course-info-icon {
+    width: 42px;
+    height: 42px;
+    background: white;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--lesson-primary);
+}
+
+.course-info-label {
+    display: block;
+    color: var(--lesson-muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.course-info-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--lesson-navy);
+}
+
+.course-grade {
+    background: white;
+    color: var(--lesson-primary);
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.lesson-card {
+    background: white;
+    border: 1px solid var(--lesson-border);
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 12px 35px rgba(15, 23, 42, 0.055);
+}
+
+.form-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #edf0f5;
+    padding-bottom: 20px;
+    margin-bottom: 25px;
+}
+
+.form-heading-icon {
+    width: 40px;
+    height: 40px;
+    background: #eff6ff;
+    color: var(--lesson-primary);
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.form-heading h3 {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--lesson-navy);
+    margin: 0 0 4px;
+}
+
+.form-heading p {
+    font-size: 12px;
+    color: var(--lesson-muted);
+    margin: 0;
+}
+
+.lesson-form-group {
+    margin-bottom: 23px;
+    min-width: 0;
+}
+
+.lesson-form-group label {
+    display: block;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 750;
+    margin-bottom: 9px;
+}
+
+.lesson-form-group label span {
+    color: #ef4444;
+}
+
+.lesson-input,
+.lesson-textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #dbe2ea;
+    border-radius: 11px;
+    background: #f8fafc;
+    padding: 13px 15px;
+    color: var(--lesson-text);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: all .2s ease;
+}
+
+.lesson-input {
+    min-height: 49px;
+}
+
+.lesson-textarea {
+    min-height: 280px;
+    resize: vertical;
+    line-height: 1.8;
+}
+
+.lesson-input:focus,
+.lesson-textarea:focus {
+    background: white;
+    border-color: var(--lesson-primary);
+    box-shadow: 0 0 0 4px rgba(49, 87, 213, .09);
+}
+
+.lesson-input[readonly] {
+    background: #f1f5f9;
+    color: var(--lesson-primary);
+    font-weight: 800;
+    cursor: default;
+}
+
+.form-help {
+    display: block;
+    color: #94a3b8;
+    font-size: 11px;
+    margin-top: 8px;
+    line-height: 1.6;
+}
+
+.lesson-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.code-field {
+    position: relative;
+}
+
+.code-field .lesson-input {
+    padding-left: 45px;
+    letter-spacing: .7px;
+}
+
+.code-field-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--lesson-primary);
+}
+
+.lesson-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px 17px;
+    border-radius: 12px;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    margin-top: 5px;
+}
+
+.lesson-notice-icon {
+    color: var(--lesson-primary);
+    font-size: 17px;
+    padding-top: 2px;
+}
+
+.lesson-notice strong {
+    display: block;
+    color: #1e40af;
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.lesson-notice p {
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.lesson-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 1px solid #edf0f5;
+}
+
+.lesson-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    min-height: 47px;
+    padding: 0 23px;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.lesson-btn-primary {
+    background: var(--lesson-primary);
+    color: white;
+}
+
+.lesson-btn-primary:hover {
+    background: var(--lesson-primary-dark);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.lesson-btn-secondary {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.lesson-btn-secondary:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.lesson-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.lesson-footer {
+    margin-top: 20px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+@media (max-width: 700px) {
+    .lesson-page {
+        margin: 25px auto;
+        padding: 0 12px 30px;
+    }
+
+    .lesson-header h2 {
+        font-size: 23px;
+    }
+
+    .lesson-card {
+        padding: 22px 17px;
+    }
+
+    .lesson-form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .lesson-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .lesson-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .course-information {
+        align-items: flex-start;
+    }
+}
+</style>
+
+<div class="lesson-page">
+
+    <!-- PAGE HEADER -->
+    <div class="lesson-header">
+
+        <div class="lesson-header-top">
+
+            <div class="lesson-header-icon">
+                <i class="fas fa-book-open"></i>
+            </div>
+
+            <div>
+                <h2>Add New Lesson</h2>
+                <p>
+                    Create educational content and organize lessons
+                    in your SmartLearn Rwanda course.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- COURSE INFORMATION -->
+        <div class="course-information">
+
+            <div class="course-info-main">
+
+                <div class="course-info-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+
+                <div>
+                    <span class="course-info-label">
+                        Selected Course
+                    </span>
+
+                    <div class="course-info-title">
+                        {{ course.title }}
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="course-grade">
+                <i class="fas fa-layer-group"></i>
+                {{ course.grade }}
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- LESSON FORM -->
+    <div class="lesson-card">
+
+        <div class="form-heading">
+
+            <div class="form-heading-icon">
+                <i class="fas fa-edit"></i>
+            </div>
+
+            <div>
+                <h3>Lesson Information</h3>
+                <p>
+                    Complete the information below to create your lesson.
+                </p>
+            </div>
+
+        </div>
+
+        <form method="POST" id="lessonForm">
+
+            <!-- CSRF TOKEN -->
+            {% if csrf_token is defined %}
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+            {% endif %}
+
+            <!-- LESSON TITLE -->
+            <div class="lesson-form-group">
+
+                <label for="title">
+                    Lesson Title <span>*</span>
+                </label>
+
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    class="lesson-input"
+                    placeholder="Enter lesson title"
+                    maxlength="150"
+                    required
+                    autocomplete="off"
+                >
+
+                <small class="form-help">
+                    Enter a clear and meaningful lesson title.
+                </small>
+
+            </div>
+
+            <!-- AUTOMATIC CODE AND ORDER -->
+            <div class="lesson-form-row">
+
+                <div class="lesson-form-group">
+
+                    <label for="lesson_code">
+                        Lesson Code
+                    </label>
+
+                    <div class="code-field">
+
+                        <i class="fas fa-barcode code-field-icon"></i>
+
+                        <input
+                            type="text"
+                            id="lesson_code"
+                            class="lesson-input"
+                            value=""
+                            placeholder="Enter lesson title first"
+                            readonly
+                        >
+
+                    </div>
+
+                    <small class="form-help" id="code_status">
+                        Lesson code will appear after entering the title.
+                    </small>
+
+                </div>
+
+                <div class="lesson-form-group">
+
+                    <label for="order_number">
+                        Lesson Order
+                    </label>
+
+                    <input
+                        type="number"
+                        id="order_number"
+                        class="lesson-input"
+                        value="{{ next_order }}"
+                        min="1"
+                        readonly
+                    >
+
+                    <small class="form-help">
+                        Automatically follows the previous lesson.
+                    </small>
+
+                </div>
+
+            </div>
+
+            <!-- LESSON CONTENT -->
+            <div class="lesson-form-group">
+
+                <label for="content">
+                    Lesson Content <span>*</span>
+                </label>
+
+                <textarea
+                    id="content"
+                    name="content"
+                    class="lesson-textarea"
+                    placeholder="Write your lesson content here..."
+                    required
+                ></textarea>
+
+                <small class="form-help">
+                    Include explanations, examples, activities,
+                    exercises and important learning points.
+                </small>
+
+            </div>
+
+            <!-- VIDEO URL -->
+            <div class="lesson-form-group">
+
+                <label for="video_url">
+                    Video URL (Optional)
+                </label>
+
+                <input
+                    type="url"
+                    id="video_url"
+                    name="video_url"
+                    class="lesson-input"
+                    placeholder="https://example.com/video"
+                >
+
+                <small class="form-help">
+                    Add a valid video link related to this lesson.
+                </small>
+
+            </div>
+
+            <!-- INFORMATION NOTICE -->
+            <div class="lesson-notice">
+
+                <div class="lesson-notice-icon">
+                    <i class="fas fa-info-circle"></i>
+                </div>
+
+                <div>
+                    <strong>Automatic Lesson Organization</strong>
+
+                    <p>
+                        SmartLearn Rwanda generates a unique lesson
+                        code and automatically assigns the next
+                        lesson number within this course.
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="lesson-actions">
+
+                <button
+                    type="submit"
+                    class="lesson-btn lesson-btn-primary"
+                    id="saveLessonBtn"
+                >
+                    <i class="fas fa-save"></i>
+                    Save Lesson
+                </button>
+
+                <a
+                    href="{{ url_for('course_detail', course_id=course.id) }}"
+                    class="lesson-btn lesson-btn-secondary"
+                >
+                    <i class="fas fa-arrow-left"></i>
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="lesson-footer">
+        SmartLearn Rwanda · Quality Education Through Technology
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const titleInput = document.getElementById("title");
+    const codeInput = document.getElementById("lesson_code");
+    const codeStatus = document.getElementById("code_status");
+    const lessonForm = document.getElementById("lessonForm");
+    const saveButton = document.getElementById("saveLessonBtn");
+
+    // Code generated by the Flask backend for this course.
+    const generatedCode = {{ next_lesson_code | tojson }};
+
+    function updateLessonCode() {
+
+        const title = titleInput.value.trim();
+
+        if (title.length > 0) {
+
+            codeInput.value = generatedCode;
+
+            codeStatus.textContent =
+                "Unique lesson code generated successfully.";
+
+            codeStatus.style.color = "#059669";
+
+        } else {
+
+            codeInput.value = "";
+
+            codeStatus.textContent =
+                "Lesson code will appear after entering the title.";
+
+            codeStatus.style.color = "#94a3b8";
+        }
+    }
+
+    titleInput.addEventListener("input", updateLessonCode);
+
+    lessonForm.addEventListener("submit", function () {
+
+        if (lessonForm.checkValidity()) {
+
+            saveButton.disabled = true;
+
+            saveButton.innerHTML =
+                '<i class="fas fa-spinner fa-spin"></i> Saving Lesson...';
+
+        }
+    });
+
+    updateLessonCode();
+
+});
+</script>
+
+{% endblock %}

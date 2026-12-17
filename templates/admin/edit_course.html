@@ -1,0 +1,352 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Course | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+.edit-course-page {
+    max-width: 950px;
+    margin: 40px auto;
+    padding: 0 18px 40px;
+    color: #1e293b;
+}
+
+.edit-course-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 15px 45px rgba(15,23,42,.09);
+}
+
+.edit-course-header {
+    padding: 32px;
+    color: white;
+    background: linear-gradient(120deg,#0f766e,#2563eb 55%,#7c3aed);
+}
+
+.edit-course-header h2 {
+    font-size: 27px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.edit-course-header p {
+    margin: 0;
+    color: rgba(255,255,255,.85);
+}
+
+.edit-course-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: rgba(255,255,255,.18);
+    font-size: 25px;
+    margin-bottom: 15px;
+}
+
+.edit-course-body {
+    padding: 35px;
+}
+
+.edit-section-title {
+    font-size: 17px;
+    font-weight: 800;
+    padding-bottom: 13px;
+    margin-bottom: 23px;
+    border-bottom: 1px solid #e8edf5;
+}
+
+.edit-course-body label {
+    display: block;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.edit-course-body .form-control,
+.edit-course-body .form-select {
+    min-height: 49px;
+    padding: 11px 14px;
+    border: 1px solid #d5deeb;
+    border-radius: 11px;
+    font-size: 15px;
+}
+
+.edit-course-body textarea.form-control {
+    min-height: 140px;
+    resize: vertical;
+}
+
+.edit-course-body .form-control:focus,
+.edit-course-body .form-select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 4px rgba(99,102,241,.12);
+}
+
+.edit-publish-box {
+    min-height: 75px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px;
+    border-radius: 12px;
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+}
+
+.edit-publish-box input {
+    width: 21px;
+    height: 21px;
+}
+
+.edit-publish-box label {
+    margin: 0;
+    cursor: pointer;
+}
+
+.edit-publish-box small {
+    display: block;
+    color: #6366f1;
+    margin-top: 4px;
+    font-weight: 500;
+}
+
+.edit-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-top: 1px solid #e8edf5;
+    padding-top: 25px;
+    margin-top: 25px;
+}
+
+.btn-save-course {
+    border: none;
+    border-radius: 11px;
+    padding: 13px 25px;
+    color: white;
+    font-weight: 750;
+    background: linear-gradient(120deg,#2563eb,#6d28d9);
+    transition: .25s;
+}
+
+.btn-save-course:hover {
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(79,70,229,.25);
+}
+
+.btn-cancel-course {
+    padding: 12px 23px;
+    border: 1px solid #cbd5e1;
+    border-radius: 11px;
+    text-decoration: none;
+    color: #475569;
+    font-weight: 700;
+}
+
+.btn-cancel-course:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+@media(max-width:768px) {
+    .edit-course-body {
+        padding: 23px 18px;
+    }
+
+    .edit-course-header {
+        padding: 25px 22px;
+    }
+
+    .edit-actions {
+        flex-direction: column;
+    }
+
+    .btn-save-course,
+    .btn-cancel-course {
+        width: 100%;
+        text-align: center;
+    }
+}
+</style>
+
+<div class="edit-course-page">
+
+    <div class="edit-course-card">
+
+        <div class="edit-course-header">
+
+            <div class="edit-course-icon">
+                <i class="bi bi-pencil-square"></i>
+            </div>
+
+            <h2>Edit Course</h2>
+
+            <p>
+                Update the information and settings of this course.
+            </p>
+
+        </div>
+
+        <form method="POST" class="edit-course-body">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <h5 class="edit-section-title">
+                <i class="bi bi-info-circle text-primary me-2"></i>
+                Course Information
+            </h5>
+
+            <div class="mb-4">
+                <label for="title">Course Title</label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="title"
+                    name="title"
+                    value="{{ course.title or '' }}"
+                    maxlength="200"
+                    required
+                >
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-4">
+                    <label for="subject">Subject</label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="subject"
+                        name="subject"
+                        value="{{ course.subject or '' }}"
+                        required
+                    >
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <label for="grade">Class</label>
+
+                    <select
+                        class="form-select"
+                        id="grade"
+                        name="grade"
+                        required
+                    >
+                        <option value="">Select class</option>
+
+                        {% for grade in ['S1','S2','S3','S4','S5','S6'] %}
+                            <option
+                                value="{{ grade }}"
+                                {% if course.grade == grade %}selected{% endif %}
+                            >
+                                {{ grade }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-4">
+                    <label for="language">Language</label>
+
+                    <select
+                        class="form-select"
+                        id="language"
+                        name="language"
+                    >
+                        <option
+                            value="en"
+                            {% if course.language == 'en' %}selected{% endif %}
+                        >
+                            English
+                        </option>
+
+                        <option
+                            value="rw"
+                            {% if course.language == 'rw' %}selected{% endif %}
+                        >
+                            Kinyarwanda
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <label>Publishing Status</label>
+
+                    <div class="edit-publish-box">
+
+                        <input
+                            type="checkbox"
+                            id="is_published"
+                            name="is_published"
+                            {% if course.is_published %}checked{% endif %}
+                        >
+
+                        <label for="is_published">
+                            Publish this course
+
+                            <small>
+                                Make this course available to students.
+                            </small>
+                        </label>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="mb-4">
+                <label for="description">Course Description</label>
+
+                <textarea
+                    class="form-control"
+                    id="description"
+                    name="description"
+                    rows="5"
+                    placeholder="Describe what students will learn..."
+                >{{ course.description or '' }}</textarea>
+            </div>
+
+            <div class="edit-actions">
+
+                <button type="submit" class="btn-save-course">
+                    <i class="bi bi-check-circle me-2"></i>
+                    Save Changes
+                </button>
+
+                <a
+                    href="{{ url_for('manage_courses') }}"
+                    class="btn-cancel-course"
+                >
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

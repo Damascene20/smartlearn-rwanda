@@ -1,0 +1,115 @@
+
+{% extends "base.html" %}
+
+{% block title %}Learning Reports | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+.reports-page{max-width:1450px;margin:35px auto;padding:0 18px 45px;color:#1e293b}
+.reports-header{padding:32px;border-radius:20px;color:white;background:linear-gradient(120deg,#1e3a8a,#4f46e5,#7c3aed);margin-bottom:25px}
+.reports-header h2{font-weight:800;margin-bottom:8px}
+.reports-header p{margin:0;color:#e0e7ff}
+.report-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-bottom:25px}
+.report-card{padding:22px;background:white;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 7px 24px rgba(15,23,42,.05)}
+.report-card small{color:#64748b;font-weight:650}
+.report-card h3{font-size:29px;font-weight:850;margin:10px 0 0}
+.report-table-card{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:23px}
+.report-table-card h5{font-weight:800;margin-bottom:18px}
+.report-table{width:100%;min-width:700px;border-collapse:collapse}
+.report-table th{padding:14px;background:#f1f5f9;color:#475569;font-size:12px;text-transform:uppercase;text-align:left}
+.report-table td{padding:14px;border-bottom:1px solid #edf2f7;font-size:14px}
+.report-table tr:hover td{background:#f8fafc}
+@media(max-width:900px){.report-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){.report-grid{grid-template-columns:1fr}.reports-header{padding:23px}}
+</style>
+
+<div class="reports-page">
+
+    <div class="reports-header">
+        <h2><i class="bi bi-bar-chart-line me-2"></i>Learning Reports</h2>
+        <p>Monitor learning activities, student achievements and system-wide rewards.</p>
+    </div>
+
+    <div class="report-grid">
+
+        <div class="report-card">
+            <small><i class="bi bi-people text-primary me-2"></i>Total Students</small>
+            <h3>{{ total_students|default(0) }}</h3>
+        </div>
+
+        <div class="report-card">
+            <small><i class="bi bi-book text-success me-2"></i>Total Courses</small>
+            <h3>{{ total_courses|default(0) }}</h3>
+        </div>
+
+        <div class="report-card">
+            <small><i class="bi bi-journal-check text-info me-2"></i>Completed Lessons</small>
+            <h3>{{ completed_lessons|default(0) }}</h3>
+        </div>
+
+        <div class="report-card">
+            <small><i class="bi bi-coin text-warning me-2"></i>Total Coins Earned</small>
+            <h3>{{ total_coins|default(0) }}</h3>
+        </div>
+
+    </div>
+
+    <div class="report-table-card">
+
+        <h5>
+            <i class="bi bi-clock-history text-primary me-2"></i>
+            Recent Learning Activities
+        </h5>
+
+        <div class="table-responsive">
+
+            <table class="report-table">
+
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Course</th>
+                        <th>Lesson</th>
+                        <th>Completed Date</th>
+                        <th>Coins Earned</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in recent_progress|default([]) %}
+
+                    <tr>
+                        <td>{{ record.student_name|default('Student') }}</td>
+                        <td>{{ record.course_title|default('-') }}</td>
+                        <td>{{ record.lesson_title|default('-') }}</td>
+                        <td>
+                            {{ record.completed_at.strftime('%d %b %Y %H:%M') if record.completed_at else '-' }}
+                        </td>
+                        <td class="text-success fw-bold">
+                            +{{ record.coins_earned|default(0) }}
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-5">
+                            No learning activities available.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

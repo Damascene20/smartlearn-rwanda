@@ -1,0 +1,569 @@
+ 
+{% extends "base.html" %}
+
+{% block title %}Choose Subscription | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+{% set balance = wallet_balance|default(current_user.wallet_balance, true)|default(0, true)|float %}
+{% set monthly_price = 3000 %}
+{% set term_price = 8000 %}
+{% set monthly_remaining = [monthly_price - balance, 0]|max %}
+{% set term_remaining = [term_price - balance, 0]|max %}
+
+<style>
+:root {
+    --sub-primary: #3157d5;
+    --sub-purple: #7655dc;
+    --sub-dark: #172554;
+    --sub-text: #334155;
+    --sub-muted: #64748b;
+    --sub-border: #e2e8f0;
+    --sub-bg: #f8faff;
+}
+
+.subscription-page {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 20px;
+    color: var(--sub-text);
+}
+
+.subscription-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.subscription-heading .eyebrow {
+    display: inline-block;
+    background: #eef2ff;
+    color: var(--sub-primary);
+    padding: 7px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .7px;
+    margin-bottom: 14px;
+}
+
+.subscription-heading h2 {
+    color: var(--sub-dark);
+    font-size: clamp(25px, 4vw, 36px);
+    font-weight: 850;
+    margin-bottom: 10px;
+}
+
+.subscription-heading p {
+    color: var(--sub-muted);
+    font-size: 15px;
+}
+
+.wallet-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #3157d5, #7655dc);
+    color: white;
+    border-radius: 22px;
+    padding: 28px 32px;
+    margin-bottom: 25px;
+    box-shadow: 0 15px 35px rgba(49, 87, 213, .18);
+}
+
+.wallet-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.wallet-label {
+    font-size: 14px;
+    opacity: .9;
+    margin-bottom: 8px;
+}
+
+.wallet-amount {
+    font-size: clamp(27px, 5vw, 38px);
+    font-weight: 850;
+    margin: 0;
+}
+
+.wallet-description {
+    font-size: 12px;
+    opacity: .9;
+    margin-top: 7px;
+}
+
+.wallet-button {
+    background: white;
+    color: var(--sub-primary);
+    border: none;
+    border-radius: 11px;
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.wallet-button:hover {
+    background: #eef2ff;
+    color: var(--sub-dark);
+    transform: translateY(-2px);
+}
+
+.balance-status {
+    background: white;
+    border: 1px solid var(--sub-border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 35px;
+}
+
+.balance-status h4 {
+    color: var(--sub-dark);
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 14px;
+}
+
+.balance-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    padding: 9px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.balance-row:last-child {
+    border-bottom: none;
+}
+
+.balance-row strong {
+    color: var(--sub-dark);
+}
+
+.section-title {
+    text-align: center;
+    color: var(--sub-dark);
+    font-size: 21px;
+    font-weight: 800;
+    margin-bottom: 22px;
+}
+
+.plan-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border: 1px solid var(--sub-border);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 8px 25px rgba(15, 23, 42, .045);
+    transition: .25s ease;
+}
+
+.plan-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 35px rgba(15, 23, 42, .09);
+}
+
+.plan-card.featured {
+    border: 2px solid var(--sub-primary);
+}
+
+.plan-badge {
+    display: inline-block;
+    width: fit-content;
+    background: #eef2ff;
+    color: var(--sub-primary);
+    border-radius: 30px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 15px;
+}
+
+.plan-card h3 {
+    color: var(--sub-dark);
+    font-size: 23px;
+    font-weight: 850;
+    margin-bottom: 8px;
+}
+
+.plan-description {
+    color: var(--sub-muted);
+    font-size: 14px;
+}
+
+.plan-price {
+    color: var(--sub-primary);
+    font-size: 34px;
+    font-weight: 900;
+    margin: 17px 0 5px;
+}
+
+.plan-duration {
+    color: var(--sub-muted);
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+.plan-divider {
+    height: 1px;
+    background: var(--sub-border);
+    margin-bottom: 20px;
+}
+
+.plan-features {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 25px;
+    flex-grow: 1;
+}
+
+.plan-features li {
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+    margin-bottom: 13px;
+}
+
+.plan-features li span {
+    color: #16a34a;
+    font-weight: 900;
+}
+
+.remaining-amount {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #9a3412;
+    border-radius: 10px;
+    padding: 11px;
+    font-size: 12px;
+    margin-bottom: 15px;
+}
+
+.remaining-amount.sufficient {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #166534;
+}
+
+.subscribe-button {
+    width: 100%;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(110deg, var(--sub-primary), var(--sub-purple));
+    color: white;
+    padding: 14px 18px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.subscribe-button:hover:not(:disabled) {
+    filter: brightness(.93);
+    transform: translateY(-2px);
+}
+
+.subscribe-button:disabled {
+    background: #cbd5e1;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+.subscription-note {
+    background: var(--sub-bg);
+    border: 1px solid var(--sub-border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 28px;
+    font-size: 13px;
+    color: var(--sub-muted);
+}
+
+.subscription-note strong {
+    color: var(--sub-dark);
+}
+
+@media(max-width: 767px) {
+    .subscription-page {
+        padding: 12px;
+        margin: 20px auto;
+    }
+
+    .wallet-card {
+        padding: 23px;
+    }
+
+    .wallet-content {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .wallet-button {
+        width: 100%;
+        text-align: center;
+    }
+
+    .plan-card {
+        padding: 23px;
+    }
+}
+</style>
+
+<div class="subscription-page">
+
+    <div class="subscription-heading">
+        <span class="eyebrow">SMARTLEARN RWANDA MEMBERSHIP</span>
+        <h2>Choose Your Learning Plan</h2>
+        <p>
+            Select a subscription that gives you access to quality
+            digital learning and helps you achieve your academic goals.
+        </p>
+    </div>
+
+    <!-- WALLET BALANCE -->
+    <div class="wallet-card">
+        <div class="wallet-content">
+            <div>
+                <div class="wallet-label">
+                    <i class="fas fa-wallet me-2"></i>
+                    Your Available Wallet Balance
+                </div>
+
+                <h3 class="wallet-amount">
+                    {{ "{:,.0f}".format(balance) }} RWF
+                </h3>
+
+                <div class="wallet-description">
+                    This is your current available wallet balance.
+                </div>
+            </div>
+
+            <a href="{{ url_for('student_wallet') }}"
+               class="wallet-button">
+                <i class="fas fa-plus-circle me-2"></i>
+                Add Money to Wallet
+            </a>
+        </div>
+    </div>
+
+    <!-- BALANCE SUMMARY -->
+    <div class="balance-status">
+        <h4>
+            <i class="fas fa-chart-line me-2"></i>
+            Wallet and Subscription Summary
+        </h4>
+
+        <div class="balance-row">
+            <span>Available wallet balance</span>
+            <strong>{{ "{:,.0f}".format(balance) }} RWF</strong>
+        </div>
+
+        <div class="balance-row">
+            <span>Monthly subscription price</span>
+            <strong>3,000 RWF</strong>
+        </div>
+
+        <div class="balance-row">
+            <span>Term subscription price</span>
+            <strong>8,000 RWF</strong>
+        </div>
+    </div>
+
+    <h3 class="section-title">Available Subscription Plans</h3>
+
+    <div class="row g-4">
+
+        <!-- MONTHLY PLAN -->
+        <div class="col-lg-6 col-md-6">
+            <div class="plan-card">
+
+                <span class="plan-badge">MONTHLY ACCESS</span>
+
+                <h3>Monthly Plan</h3>
+
+                <p class="plan-description">
+                    Flexible learning access for one month.
+                </p>
+
+                <div class="plan-price">3,000 RWF</div>
+
+                <div class="plan-duration">
+                    <i class="far fa-calendar-alt me-1"></i>
+                    Valid for 30 days
+                </div>
+
+                <div class="remaining-amount {% if balance >= monthly_price %}sufficient{% endif %}">
+                    {% if balance >= monthly_price %}
+                        <i class="fas fa-check-circle me-1"></i>
+                        Your wallet has enough money for this plan.
+                    {% else %}
+                        You need another
+                        <strong>{{ "{:,.0f}".format(monthly_remaining) }} RWF</strong>
+                        to subscribe.
+                    {% endif %}
+                </div>
+
+                <div class="plan-divider"></div>
+
+                <ul class="plan-features">
+                    <li><span>✓</span> Access published learning courses</li>
+                    <li><span>✓</span> Study available lessons</li>
+                    <li><span>✓</span> Track your learning progress</li>
+                    <li><span>✓</span> Earn learning coins</li>
+                    <li><span>✓</span> Access your learning dashboard</li>
+                </ul>
+
+                <form method="POST"
+                      action="{{ url_for('subscribe') }}"
+                      onsubmit="return confirmSubscription('monthly', 3000);">
+
+                    <input type="hidden" name="plan" value="monthly">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <button type="submit"
+                            class="subscribe-button"
+                            {% if balance < monthly_price %}disabled{% endif %}>
+                        {% if balance < monthly_price %}
+                            Insufficient Balance
+                        {% else %}
+                            <i class="fas fa-check-circle me-2"></i>
+                            Subscribe Monthly
+                        {% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- TERM PLAN -->
+        <div class="col-lg-6 col-md-6">
+            <div class="plan-card featured">
+
+                <span class="plan-badge">TERM ACCESS</span>
+
+                <h3>Term Plan</h3>
+
+                <p class="plan-description">
+                    Extended learning access for three months.
+                </p>
+
+                <div class="plan-price">8,000 RWF</div>
+
+                <div class="plan-duration">
+                    <i class="far fa-calendar-alt me-1"></i>
+                    Valid for 90 days
+                </div>
+
+                <div class="remaining-amount {% if balance >= term_price %}sufficient{% endif %}">
+                    {% if balance >= term_price %}
+                        <i class="fas fa-check-circle me-1"></i>
+                        Your wallet has enough money for this plan.
+                    {% else %}
+                        You need another
+                        <strong>{{ "{:,.0f}".format(term_remaining) }} RWF</strong>
+                        to subscribe.
+                    {% endif %}
+                </div>
+
+                <div class="plan-divider"></div>
+
+                <ul class="plan-features">
+                    <li><span>✓</span> Access published learning courses</li>
+                    <li><span>✓</span> Study available lessons</li>
+                    <li><span>✓</span> Track your learning progress</li>
+                    <li><span>✓</span> Earn learning coins</li>
+                    <li><span>✓</span> Access your learning dashboard</li>
+                </ul>
+
+                <form method="POST"
+                      action="{{ url_for('subscribe') }}"
+                      onsubmit="return confirmSubscription('term', 8000);">
+
+                    <input type="hidden" name="plan" value="term">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <button type="submit"
+                            class="subscribe-button"
+                            {% if balance < term_price %}disabled{% endif %}>
+                        {% if balance < term_price %}
+                            Insufficient Balance
+                        {% else %}
+                            <i class="fas fa-check-circle me-2"></i>
+                            Subscribe for a Term
+                        {% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- INSUFFICIENT BALANCE MESSAGE -->
+    {% if balance < monthly_price %}
+        <div class="alert alert-warning mt-4">
+            <strong>
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                Insufficient Wallet Balance
+            </strong>
+
+            <p class="mb-2 mt-2">
+                Your wallet does not currently have enough money for either plan.
+            </p>
+
+            <a href="{{ url_for('student_wallet') }}"
+               class="btn btn-warning btn-sm fw-bold">
+                <i class="fas fa-plus-circle me-1"></i>
+                Add Money to Wallet
+            </a>
+        </div>
+
+    {% elif balance < term_price %}
+        <div class="alert alert-info mt-4">
+            <i class="fas fa-info-circle me-2"></i>
+            You can purchase the Monthly Plan. Add
+            {{ "{:,.0f}".format(term_remaining) }} RWF
+            more to purchase the Term Plan.
+        </div>
+    {% endif %}
+
+    <!-- PAYMENT INFORMATION -->
+    <div class="subscription-note">
+        <strong>
+            <i class="fas fa-shield-alt me-2"></i>
+            Secure Wallet Payment
+        </strong>
+
+        <p class="mb-0 mt-2">
+            When you confirm a subscription, the selected amount is
+            deducted from your SmartLearn Rwanda wallet. Your subscription
+            period begins according to the payment confirmation.
+            Ensure that your wallet has sufficient funds before subscribing.
+        </p>
+    </div>
+
+</div>
+
+<script>
+function confirmSubscription(plan, amount) {
+    const planName = plan === "monthly"
+        ? "Monthly Plan (30 days)"
+        : "Term Plan (90 days)";
+
+    return confirm(
+        "Confirm your SmartLearn Rwanda subscription?\n\n" +
+        "Plan: " + planName + "\n" +
+        "Amount: " + amount.toLocaleString() + " RWF\n\n" +
+        "The amount will be deducted from your wallet."
+    );
+}
+</script>
+
+{% endblock %}

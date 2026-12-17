@@ -1,0 +1,1025 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }} | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* ==========================================
+   SMARTLEARN RWANDA - COURSE PAGE
+========================================== */
+
+.course-page {
+    --primary: #3157d5;
+    --primary-dark: #2444b5;
+    --secondary: #7047d7;
+    --success: #0b9b70;
+    --text: #172554;
+    --muted: #64748b;
+    --border: #e2e8f0;
+
+    max-width: 1400px;
+    margin: auto;
+    padding: 35px 25px 70px;
+    color: var(--text);
+    background: #ffffff;
+    font-family: 'DM Sans', 'Segoe UI', sans-serif;
+}
+
+body,
+html {
+    background: #ffffff !important;
+}
+
+/* ==========================================
+   COURSE HERO
+========================================== */
+
+.course-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 48px;
+    border-radius: 25px;
+    background: linear-gradient(
+        120deg,
+        #eaf2ff,
+        #e8f8ff 55%,
+        #eaf8f1
+    );
+    border: 1px solid #dce8f7;
+    box-shadow: 0 12px 35px rgba(30,60,100,.07);
+    margin-bottom: 30px;
+}
+
+.course-hero::before {
+    content: "";
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border: 1px solid rgba(49,87,213,.12);
+    border-radius: 50%;
+    right: -90px;
+    top: -130px;
+    box-shadow:
+        0 0 0 35px rgba(49,87,213,.035),
+        0 0 0 75px rgba(49,87,213,.025);
+}
+
+.course-hero::after {
+    content: "";
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: rgba(49,87,213,.06);
+    right: 180px;
+    bottom: -110px;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 850px;
+}
+
+.course-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 1px solid #dbe5f5;
+    color: #2451b8;
+    padding: 8px 15px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+}
+
+.course-hero h1 {
+    font-size: clamp(30px, 4vw, 46px);
+    line-height: 1.2;
+    font-weight: 850;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+    color: #172554;
+}
+
+.course-description {
+    color: #475569;
+    font-size: 16px;
+    line-height: 1.8;
+    max-width: 750px;
+    margin-bottom: 25px;
+}
+
+.course-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.85);
+    border: 1px solid #dce6f2;
+    font-size: 13px;
+    color: #263b5c;
+}
+
+/* ==========================================
+   STATISTICS
+========================================== */
+
+.course-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 5px 20px rgba(30,50,90,.045);
+    transition: .25s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(30,50,90,.08);
+}
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    font-size: 21px;
+    flex-shrink: 0;
+}
+
+.icon-blue {
+    color: #3157d5;
+    background: #edf1ff;
+}
+
+.icon-green {
+    color: #0b9b70;
+    background: #e5faf2;
+}
+
+.icon-purple {
+    color: #8150dc;
+    background: #f1eaff;
+}
+
+.icon-orange {
+    color: #d97706;
+    background: #fff5df;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.stat-value {
+    font-size: 32px;
+    font-weight: 850;
+    color: var(--text);
+    margin: 0;
+}
+
+.stat-note {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+/* ==========================================
+   LEARNING PROGRESS
+========================================== */
+
+.progress-panel {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 38px;
+    box-shadow: 0 5px 20px rgba(30,50,90,.045);
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.section-heading h3 {
+    font-size: 20px;
+    font-weight: 850;
+    margin: 0;
+    color: var(--text);
+}
+
+.section-heading p {
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+.progress-percentage {
+    color: var(--primary);
+    font-size: 23px;
+    font-weight: 850;
+}
+
+.progress-track {
+    height: 14px;
+    background: #e8edf5;
+    border-radius: 50px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    display: block;
+    height: 100%;
+    width: {{ progress_percent|default(0)|int }}%;
+    max-width: 100%;
+    background: linear-gradient(
+        90deg,
+        #3157d5,
+        #7047d7,
+        #0baf7d
+    );
+    border-radius: 50px;
+    transition: width 1s ease;
+}
+
+.progress-footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 13px;
+}
+
+/* ==========================================
+   LESSONS SECTION
+========================================== */
+
+.lessons-section {
+    margin-top: 35px;
+}
+
+.lessons-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.lessons-title h2 {
+    font-size: 25px;
+    font-weight: 850;
+    margin: 0;
+    color: var(--text);
+}
+
+.lesson-count {
+    background: #edf1ff;
+    color: var(--primary);
+    border-radius: 50px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.lesson-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.lesson-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 21px 24px;
+    border-radius: 17px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    transition: all .25s ease;
+}
+
+.lesson-item:hover {
+    background: #f0f6ff;
+    border-color: #b8c6ff;
+    transform: translateX(4px);
+    box-shadow: 0 10px 25px rgba(49,87,213,.07);
+}
+
+.lesson-left {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    min-width: 0;
+    flex: 1;
+}
+
+.lesson-number {
+    min-width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: #e8efff;
+    color: var(--primary);
+    font-size: 16px;
+    font-weight: 850;
+}
+
+.lesson-info {
+    min-width: 0;
+}
+
+.lesson-info h4 {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0 0 6px;
+    color: #172554;
+    overflow-wrap: anywhere;
+}
+
+.lesson-info p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* ==========================================
+   READ LESSON BUTTON
+========================================== */
+
+.lesson-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #3157d5, #6545d9);
+    color: white !important;
+    text-decoration: none !important;
+    padding: 12px 19px;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 800;
+    transition: all .25s ease;
+}
+
+.lesson-link:hover {
+    background: #2444b5;
+    transform: translateY(-2px);
+    color: white !important;
+}
+
+/* ==========================================
+   ADMIN AND TEACHER BUTTONS
+========================================== */
+
+.lesson-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 9px;
+    flex-shrink: 0;
+}
+
+.lesson-edit-btn,
+.lesson-delete-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px 15px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none !important;
+    transition: all .2s ease;
+    cursor: pointer;
+}
+
+.lesson-edit-btn {
+    color: #3157d5 !important;
+    background: #edf1ff;
+    border: 1px solid #dbe4ff;
+}
+
+.lesson-edit-btn:hover {
+    background: #3157d5;
+    color: white !important;
+    transform: translateY(-2px);
+}
+
+.lesson-delete-btn {
+    color: #dc2626;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+}
+
+.lesson-delete-btn:hover {
+    background: #dc2626;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.lesson-actions form {
+    margin: 0;
+}
+
+/* ==========================================
+   EMPTY STATE
+========================================== */
+
+.empty-state {
+    text-align: center;
+    background: #f8fafc;
+    padding: 55px 25px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 22px;
+}
+
+.empty-icon {
+    width: 75px;
+    height: 75px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 20px;
+    background: #edf1ff;
+    color: var(--primary);
+    font-size: 30px;
+    border-radius: 22px;
+}
+
+.empty-state h4 {
+    font-weight: 850;
+    margin-bottom: 10px;
+    color: #172554;
+}
+
+.empty-state p {
+    color: var(--muted);
+}
+
+/* ==========================================
+   NAVIGATION
+========================================== */
+
+.course-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 35px;
+}
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 20px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    color: #344054 !important;
+    background: white;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none !important;
+}
+
+.back-btn:hover {
+    background: #f5f7ff;
+    border-color: #b8c6ff;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media(max-width: 1000px) {
+    .course-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 700px) {
+
+    .lesson-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .lesson-actions {
+        width: 100%;
+        justify-content: stretch;
+    }
+
+    .lesson-actions > a,
+    .lesson-actions > form {
+        flex: 1;
+    }
+
+    .lesson-actions > a,
+    .lesson-actions > form button {
+        width: 100%;
+    }
+
+    .lesson-actions > a {
+        text-align: center;
+    }
+
+    .lesson-actions form button {
+        justify-content: center;
+    }
+}
+
+@media(max-width: 600px) {
+
+    .course-page {
+        padding: 22px 14px 45px;
+    }
+
+    .course-hero {
+        padding: 28px 22px;
+        border-radius: 20px;
+    }
+
+    .course-hero h1 {
+        font-size: 29px;
+    }
+
+    .course-description {
+        font-size: 15px;
+    }
+
+    .course-stats {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .progress-panel {
+        padding: 20px;
+    }
+
+    .lessons-title h2 {
+        font-size: 21px;
+    }
+
+    .course-navigation {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .back-btn {
+        justify-content: center;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .course-page *,
+    .course-page *::before,
+    .course-page *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+</style>
+
+
+<div class="course-page">
+
+    <!-- ======================================
+         COURSE HERO
+    ======================================= -->
+
+    <section class="course-hero">
+
+        <div class="hero-content">
+
+            <div class="course-label">
+                <i class="fas fa-graduation-cap"></i>
+                SMARTLEARN LEARNING SPACE
+            </div>
+
+            <h1>{{ course.title }}</h1>
+
+            <p class="course-description">
+                {{ course.description or "Explore this course, develop new skills and advance your learning journey with SmartLearn Rwanda." }}
+            </p>
+
+            <div class="course-meta">
+
+                <span class="meta-item">
+                    <i class="fas fa-book-open"></i>
+                    {{ course.subject }}
+                </span>
+
+                <span class="meta-item">
+                    <i class="fas fa-layer-group"></i>
+                    {{ course.grade }}
+                </span>
+
+                <span class="meta-item">
+                    <i class="fas fa-play-circle"></i>
+                    {{ total_lessons }} Lessons
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================
+         COURSE STATISTICS
+    ======================================= -->
+
+    <section class="course-stats">
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div>
+                    <p class="stat-label">TOTAL LESSONS</p>
+                    <h3 class="stat-value">{{ total_lessons }}</h3>
+                    <p class="stat-note">Lessons in this course</p>
+                </div>
+
+                <div class="stat-icon icon-blue">
+                    <i class="fas fa-book"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div>
+                    <p class="stat-label">COMPLETED LESSONS</p>
+                    <h3 class="stat-value">{{ completed_lessons }}</h3>
+                    <p class="stat-note">Your learning achievement</p>
+                </div>
+
+                <div class="stat-icon icon-green">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div>
+                    <p class="stat-label">COURSE PROGRESS</p>
+                    <h3 class="stat-value">{{ progress_percent }}%</h3>
+                    <p class="stat-note">Your completion rate</p>
+                </div>
+
+                <div class="stat-icon icon-purple">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div>
+                    <p class="stat-label">LEARNING COINS</p>
+
+                    <h3 class="stat-value">
+                        {{ current_user.coins or 0 }}
+                    </h3>
+
+                    <p class="stat-note">
+                        Coins earned from lessons
+                    </p>
+                </div>
+
+                <div class="stat-icon icon-orange">
+                    <i class="fas fa-coins"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================
+         LEARNING PROGRESS
+    ======================================= -->
+
+    <section class="progress-panel">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h3>
+                    <i class="fas fa-chart-pie"></i>
+                    Learning Progress
+                </h3>
+
+                <p class="stat-note">
+                    Track your journey through this course.
+                </p>
+
+            </div>
+
+            <span class="progress-percentage">
+                {{ progress_percent }}%
+            </span>
+
+        </div>
+
+        <div class="progress-track">
+
+            <div
+                class="progress-fill"
+                role="progressbar"
+                aria-valuenow="{{ progress_percent }}"
+                aria-valuemin="0"
+                aria-valuemax="100">
+            </div>
+
+        </div>
+
+        <div class="progress-footer">
+
+            <span>
+                {{ completed_lessons }} lessons completed
+            </span>
+
+            <span>
+                {{ remaining_lessons|default(total_lessons - completed_lessons) }}
+                remaining
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================
+         COURSE LESSONS
+    ======================================= -->
+
+    <section class="lessons-section">
+
+        <div class="lessons-title">
+
+            <h2>
+                <i class="fas fa-graduation-cap"></i>
+                Course Lessons
+            </h2>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+
+                <span class="lesson-count">
+                    {{ total_lessons }} LESSONS
+                </span>
+
+                <!-- ADD LESSON: ADMIN AND TEACHER ONLY -->
+
+                {% if current_user.is_authenticated and current_user.role in ['admin', 'administrator', 'teacher'] %}
+
+                    <a
+                        href="{{ url_for('new_lesson', course_id=course.id) }}"
+                        class="btn btn-primary btn-sm rounded-3 px-3">
+
+                        <i class="fas fa-plus me-1"></i>
+                        Add Lesson
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        {% if lessons %}
+
+            <div class="lesson-list">
+
+                {% for lesson in lessons %}
+
+                    <article class="lesson-item">
+
+                        <div class="lesson-left">
+
+                            <div class="lesson-number">
+                                {{ "%02d"|format(loop.index) }}
+                            </div>
+
+                            <div class="lesson-info">
+
+                                <h4>{{ lesson.title }}</h4>
+
+                                <p>
+
+                                    <i class="fas fa-bookmark"></i>
+
+                                    Lesson {{ lesson.order_number }}
+
+                                    {% if lesson.image %}
+
+                                        <span class="ms-2 text-success">
+                                            <i class="fas fa-image"></i>
+                                            Image available
+                                        </span>
+
+                                    {% endif %}
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- LESSON ACTIONS -->
+
+                        <div class="lesson-actions">
+
+                            <!-- READ LESSON -->
+
+                            <a
+                                href="{{ url_for('lesson', lesson_id=lesson.id) }}"
+                                class="lesson-link">
+
+                                <i class="fas fa-book-reader"></i>
+                                Read Lesson
+
+                            </a>
+
+
+                            <!-- ADMIN AND TEACHER ONLY -->
+
+                            {% if current_user.is_authenticated and current_user.role in ['admin', 'administrator', 'teacher'] %}
+
+
+                                <!-- EDIT LESSON -->
+
+                                <a
+                                    href="{{ url_for('edit_lesson', lesson_id=lesson.id) }}"
+                                    class="lesson-edit-btn">
+
+                                    <i class="fas fa-edit"></i>
+                                    Edit
+
+                                </a>
+
+
+                                <!-- DELETE LESSON -->
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('delete_lesson', lesson_id=lesson.id) }}"
+                                    onsubmit="return confirm('Are you sure you want to delete this lesson? Existing student learning records will be protected.');">
+
+                                    {% if csrf_token is defined %}
+
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}">
+
+                                    {% endif %}
+
+                                    <button
+                                        type="submit"
+                                        class="lesson-delete-btn">
+
+                                        <i class="fas fa-trash-alt"></i>
+                                        Delete
+
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <!-- EMPTY STATE -->
+
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    <i class="fas fa-book-open"></i>
+                </div>
+
+                <h4>No Lessons Available Yet</h4>
+
+                <p>
+                    Your teacher or administrator has not added lessons
+                    to this course yet. Please check again later.
+                </p>
+
+                {% if current_user.is_authenticated and current_user.role in ['admin', 'administrator', 'teacher'] %}
+
+                    <a
+                        href="{{ url_for('new_lesson', course_id=course.id) }}"
+                        class="btn btn-primary rounded-3 px-4">
+
+                        <i class="fas fa-plus me-2"></i>
+                        Create First Lesson
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- ======================================
+         NAVIGATION
+    ======================================= -->
+
+    <div class="course-navigation">
+
+        <a href="{{ url_for('dashboard') }}" class="back-btn">
+
+            <i class="fas fa-arrow-left"></i>
+            Back to Dashboard
+
+        </a>
+
+        <span class="stat-note">
+            SmartLearn Rwanda · Learn Today, Lead Tomorrow
+        </span>
+
+    </div>
+
+</div>
+
+{% endblock %}

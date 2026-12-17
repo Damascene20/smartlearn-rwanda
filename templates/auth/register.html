@@ -1,0 +1,49 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Account | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <span class="eyebrow">JOIN SMARTLEARN</span>
+        <h1>Create your account</h1>
+        <p>Register to start your learning journey.</p>
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label>Full name</label>
+            <input type="text" name="full_name" placeholder="Enter your full name" required>
+
+            <label>Email address</label>
+            <input type="email" name="email" placeholder="student@example.com" required>
+
+            <label>Password</label>
+            <input type="password" name="password" minlength="8" required>
+
+            <label>Class</label>
+            <select name="grade" required>
+                <option value="">Select your class</option>
+                {% for grade in ['S1','S2','S3','S4','S5','S6'] %}
+                    <option value="{{ grade }}">{{ grade }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Preferred language</label>
+            <select name="language">
+                <option value="en">English</option>
+                <option value="rw">Kinyarwanda</option>
+            </select>
+
+            <button type="submit" class="btn btn-primary btn-full">
+                Create Account
+            </button>
+        </form>
+
+        <p class="auth-bottom">
+            Already registered? <a href="{{ url_for('login') }}">Login here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

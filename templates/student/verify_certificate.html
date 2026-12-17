@@ -1,0 +1,558 @@
+
+{% extends "base.html" %}
+
+{% block title %}Certificate Verification | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+:root {
+    --cert-primary: #4361ee;
+    --cert-purple: #7950e8;
+    --cert-dark: #172554;
+    --cert-text: #334155;
+    --cert-muted: #718096;
+    --cert-border: #e8edf5;
+    --cert-bg: #f5f7ff;
+    --cert-success: #07865b;
+}
+
+.certificate-page {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 20px;
+    color: var(--cert-text);
+}
+
+.cert-hero {
+    text-align: center;
+    padding: 38px 25px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #172554, #4338ca, #7950e8);
+    color: white;
+    margin-bottom: 25px;
+    box-shadow: 0 12px 30px rgba(49, 46, 129, .16);
+}
+
+.cert-hero .hero-icon {
+    width: 75px;
+    height: 75px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 15px;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 22px;
+    font-size: 37px;
+}
+
+.cert-hero h1 {
+    font-size: 30px;
+    font-weight: 900;
+    margin: 0 0 10px;
+}
+
+.cert-hero p {
+    max-width: 650px;
+    margin: auto;
+    color: #e0e7ff;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.cert-panel {
+    background: white;
+    border: 1px solid var(--cert-border);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 20px rgba(30,41,59,.045);
+}
+
+.cert-panel h2 {
+    color: var(--cert-dark);
+    font-size: 20px;
+    font-weight: 850;
+    margin: 0 0 10px;
+}
+
+.cert-description {
+    color: var(--cert-muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+.search-form {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.search-form input {
+    flex: 1;
+    min-width: 220px;
+    padding: 14px 16px;
+    border: 1px solid #dce3ee;
+    border-radius: 11px;
+    outline: none;
+    font-size: 14px;
+}
+
+.search-form input:focus {
+    border-color: var(--cert-primary);
+    box-shadow: 0 0 0 3px rgba(67,97,238,.10);
+}
+
+.search-form button {
+    padding: 14px 22px;
+    background: linear-gradient(135deg, var(--cert-primary), var(--cert-purple));
+    border: none;
+    border-radius: 11px;
+    color: white;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.search-form button:hover {
+    opacity: .92;
+    transform: translateY(-1px);
+}
+
+.progress-card {
+    text-align: center;
+}
+
+.progress-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+
+.progress-card h2 {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.progress-card > p {
+    color: var(--cert-muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.progress-number {
+    color: var(--cert-primary);
+    font-size: 42px;
+    font-weight: 900;
+    margin: 25px 0 5px;
+}
+
+.progress-percent {
+    color: var(--cert-success);
+    font-size: 18px;
+    font-weight: 850;
+}
+
+.progress-track {
+    width: 100%;
+    height: 13px;
+    background: #e9edf5;
+    border-radius: 30px;
+    overflow: hidden;
+    margin: 20px 0 28px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: {{ progress_percent|default(0)|int }}%;
+    max-width: 100%;
+    background: linear-gradient(90deg, #4361ee, #7950e8);
+    border-radius: 30px;
+    transition: width .5s ease;
+}
+
+.progress-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.progress-stat {
+    padding: 20px 12px;
+    background: #f7f8ff;
+    border: 1px solid var(--cert-border);
+    border-radius: 14px;
+}
+
+.progress-stat h3 {
+    color: var(--cert-dark);
+    font-size: 25px;
+    font-weight: 900;
+    margin: 0 0 7px;
+}
+
+.progress-stat p {
+    color: var(--cert-muted);
+    font-size: 12px;
+    font-weight: 750;
+    margin: 0;
+}
+
+.progress-message {
+    margin-top: 25px;
+    padding: 17px;
+    border-radius: 12px;
+    background: #eef2ff;
+    color: #3730a3;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.certificate-success {
+    padding: 22px;
+    border: 1px solid #a7f3d0;
+    background: #ecfdf5;
+    border-radius: 15px;
+    margin-top: 20px;
+}
+
+.certificate-success h3 {
+    color: #047857;
+    font-size: 19px;
+    font-weight: 900;
+    margin: 0 0 10px;
+}
+
+.certificate-success p {
+    color: #065f46;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.certificate-details {
+    margin-top: 20px;
+    padding: 20px;
+    background: #f8fafc;
+    border-radius: 14px;
+    border: 1px solid var(--cert-border);
+}
+
+.certificate-details p {
+    margin: 10px 0;
+    font-size: 13px;
+}
+
+.certificate-details strong {
+    color: var(--cert-dark);
+}
+
+.not-found {
+    padding: 22px;
+    border-radius: 14px;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #be123c;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.cert-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+.cert-action {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 13px 20px;
+    border-radius: 11px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 850;
+    transition: .2s ease;
+}
+
+.cert-action:hover {
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+.action-primary {
+    background: linear-gradient(135deg, var(--cert-primary), var(--cert-purple));
+    color: white;
+}
+
+.action-primary:hover {
+    color: white;
+}
+
+.action-secondary {
+    background: #eef2ff;
+    color: #4338ca;
+    border: 1px solid #dbe3ff;
+}
+
+.action-secondary:hover {
+    color: #3730a3;
+}
+
+@media(max-width:650px) {
+    .certificate-page {
+        padding: 12px;
+        margin: 20px auto;
+    }
+
+    .cert-hero {
+        padding: 28px 17px;
+    }
+
+    .cert-hero h1 {
+        font-size: 24px;
+    }
+
+    .cert-panel {
+        padding: 20px 15px;
+    }
+
+    .progress-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .search-form {
+        flex-direction: column;
+    }
+
+    .search-form input,
+    .search-form button {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .progress-number {
+        font-size: 35px;
+    }
+}
+</style>
+
+<section class="certificate-page">
+
+    <!-- HEADER -->
+
+    <div class="cert-hero">
+        <div class="hero-icon">🏆</div>
+
+        <h1>SmartLearn Rwanda</h1>
+
+        <p>
+            Certificate Verification and Learning Progress.
+            Track completed lessons and verify certificates
+            issued by SmartLearn Rwanda.
+        </p>
+    </div>
+
+    <!-- CERTIFICATE SEARCH -->
+
+    <div class="cert-panel">
+
+        <h2>🔍 Verify Your Certificate</h2>
+
+        <p class="cert-description">
+            Enter your certificate number below to verify
+            its authenticity and view the associated learning record.
+        </p>
+
+        <form method="POST"
+              action="{{ url_for('verify_certificate') }}"
+              class="search-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <input
+                type="text"
+                name="certificate_number"
+                placeholder="Enter certificate number"
+                value="{{ certificate_number|default('') }}"
+                required
+            >
+
+            <button type="submit">
+                Verify Certificate →
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- SEARCH RESULT -->
+
+    {% if searched %}
+
+        {% if certificate %}
+
+            {% if completed_lessons >= required_lessons %}
+
+                <!-- QUALIFIED -->
+
+                <div class="cert-panel progress-card">
+
+                    <div class="progress-icon">🎓</div>
+
+                    <h2>Certificate Requirement Completed!</h2>
+
+                    <p>
+                        The student has completed the required
+                        number of lessons recorded in SmartLearn Rwanda.
+                    </p>
+
+                    <div class="progress-number">
+                        {{ completed_lessons }} / {{ required_lessons }}
+                    </div>
+
+                    <div class="progress-percent">
+                        {{ progress_percent }}% Completed
+                    </div>
+
+                    <div class="progress-track">
+                        <div class="progress-fill"></div>
+                    </div>
+
+                    <div class="certificate-success">
+
+                        <h3>✓ Certificate Requirement Achieved</h3>
+
+                        <p>
+                            The student has completed at least
+                            {{ required_lessons }} distinct lessons.
+                        </p>
+
+                    </div>
+
+                    <div class="certificate-details">
+
+                        <p>
+                            <strong>Certificate Number:</strong>
+                            {{ certificate.certificate_number }}
+                        </p>
+
+                        <p>
+                            <strong>Student:</strong>
+                            {{ certificate.student.full_name if certificate.student else 'Unknown' }}
+                        </p>
+
+                        <p>
+                            <strong>Completed Lessons:</strong>
+                            {{ completed_lessons }}
+                        </p>
+
+                        <p>
+                            <strong>Certificate Record:</strong>
+                            Found in the database
+                        </p>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <!-- STILL IN PROGRESS -->
+
+                <div class="cert-panel progress-card">
+
+                    <div class="progress-icon">🏆</div>
+
+                    <h2>Your Certificate Is in Progress</h2>
+
+                    <p>
+                        Your progress is calculated from completed lessons
+                        recorded in SmartLearn Rwanda.
+                    </p>
+
+                    <div class="progress-number">
+                        {{ completed_lessons }} / {{ required_lessons }}
+                    </div>
+
+                    <div class="progress-percent">
+                        {{ progress_percent }}% of your certificate requirement completed.
+                    </div>
+
+                    <div class="progress-track">
+                        <div class="progress-fill"></div>
+                    </div>
+
+                    <div class="progress-stats">
+
+                        <div class="progress-stat">
+                            <h3>{{ completed_lessons }}</h3>
+                            <p>Completed Lessons</p>
+                        </div>
+
+                        <div class="progress-stat">
+                            <h3>{{ required_lessons }}</h3>
+                            <p>Required Lessons</p>
+                        </div>
+
+                        <div class="progress-stat">
+                            <h3>{{ remaining_lessons }}</h3>
+                            <p>Remaining Lessons</p>
+                        </div>
+
+                    </div>
+
+                    <div class="progress-message">
+
+                        You need to complete another
+                        <strong>{{ remaining_lessons }}</strong>
+                        lesson(s) to qualify for your certificate.
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        {% else %}
+
+            <div class="cert-panel">
+
+                <div class="not-found">
+                    <strong>Certificate Not Found</strong>
+
+                    <p>
+                        We could not find a certificate with number
+                        <strong>{{ certificate_number }}</strong>.
+                        Please check the number and try again.
+                    </p>
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    {% endif %}
+
+    <!-- NAVIGATION -->
+
+    <div class="cert-actions">
+
+        <a href="{{ url_for('dashboard') }}"
+           class="cert-action action-secondary">
+            ← Back to Dashboard
+        </a>
+
+        <a href="{{ url_for('courses') }}"
+           class="cert-action action-primary">
+            Continue Learning →
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

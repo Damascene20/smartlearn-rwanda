@@ -1,0 +1,1097 @@
+ {# Complete homepage template #}
+{% extends "base.html" %}
+
+{% block title %}SmartLearn Rwanda | Learn. Grow. Succeed.{% endblock %}
+
+{% block content %}
+
+<style>
+:root {
+    --sl-primary: #3157d5;
+    --sl-secondary: #7655dc;
+    --sl-dark: #14213d;
+    --sl-text: #334155;
+    --sl-muted: #64748b;
+    --sl-light: #f5f7ff;
+    --sl-border: #e5eaf5;
+    --sl-white: #ffffff;
+    --sl-radius: 22px;
+    --sl-shadow: 0 18px 55px rgba(35, 55, 110, .10);
+}
+
+.homepage {
+    overflow: hidden;
+    color: var(--sl-text);
+    font-family: "Inter", "DM Sans", Arial, sans-serif;
+}
+
+.homepage * {
+    box-sizing: border-box;
+}
+
+.homepage .container {
+    width: min(1160px, calc(100% - 40px));
+    margin: auto;
+}
+
+.homepage .section {
+    padding: 90px 0;
+}
+
+.homepage .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--sl-primary);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+    text-transform: uppercase;
+}
+
+.homepage .section-heading {
+    max-width: 720px;
+    margin: 0 auto 48px;
+    text-align: center;
+}
+
+.homepage .section-heading h2 {
+    margin: 15px 0;
+    color: var(--sl-dark);
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 850;
+    line-height: 1.2;
+    letter-spacing: -1.5px;
+}
+
+.homepage .section-heading p {
+    max-width: 620px;
+    margin: 0 auto;
+    color: var(--sl-muted);
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* HERO */
+
+.home-hero {
+    position: relative;
+    padding: 85px 0 100px;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(118,85,220,.14), transparent 30%),
+        radial-gradient(circle at 5% 80%, rgba(49,87,213,.10), transparent 30%),
+        linear-gradient(135deg, #f7f9ff 0%, #ffffff 55%, #f5f3ff 100%);
+}
+
+.home-hero-grid {
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    align-items: center;
+    gap: 65px;
+}
+
+.hero-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #16b981;
+    box-shadow: 0 0 0 5px rgba(22,185,129,.12);
+}
+
+.home-hero-content h1 {
+    max-width: 650px;
+    margin: 24px 0;
+    color: var(--sl-dark);
+    font-size: clamp(42px, 5.4vw, 66px);
+    font-weight: 900;
+    letter-spacing: -3.5px;
+    line-height: 1.08;
+}
+
+.home-hero-content h1 span {
+    display: block;
+    color: var(--sl-primary);
+}
+
+.hero-description {
+    max-width: 570px;
+    color: var(--sl-muted);
+    font-size: 16px;
+    line-height: 1.9;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 32px;
+}
+
+.homepage .btn {
+    display: inline-flex;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 24px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: .25s ease;
+}
+
+.homepage .btn-primary {
+    color: white;
+    background: linear-gradient(110deg, var(--sl-primary), var(--sl-secondary));
+    box-shadow: 0 10px 25px rgba(49,87,213,.25);
+}
+
+.homepage .btn-primary:hover {
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: 0 15px 30px rgba(49,87,213,.32);
+}
+
+.homepage .btn-outline {
+    color: var(--sl-primary);
+    background: white;
+    border: 1px solid var(--sl-border);
+}
+
+.homepage .btn-outline:hover {
+    color: var(--sl-primary);
+    border-color: var(--sl-primary);
+    transform: translateY(-3px);
+}
+
+.hero-trust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    margin-top: 27px;
+    color: var(--sl-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.hero-trust > span:first-child,
+.hero-trust > span:nth-of-type(2) {
+    color: #10a879;
+    font-weight: 900;
+}
+
+.trust-divider {
+    color: #cbd5e1;
+}
+
+.hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 38px;
+    margin-top: 38px;
+    padding-top: 25px;
+    border-top: 1px solid var(--sl-border);
+}
+
+.hero-stat strong {
+    display: block;
+    color: var(--sl-dark);
+    font-size: 27px;
+    font-weight: 900;
+}
+
+.hero-stat small {
+    color: var(--sl-muted);
+    font-size: 11px;
+}
+
+/* HERO VISUAL */
+
+.home-hero-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 490px;
+}
+
+.learning-visual-card {
+    position: relative;
+    z-index: 2;
+    width: min(100%, 410px);
+    padding: 28px;
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 26px;
+    background: rgba(255,255,255,.95);
+    box-shadow: 0 30px 80px rgba(49,87,213,.16);
+    animation: cardFloat 5s ease-in-out infinite;
+}
+
+@keyframes cardFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-9px); }
+}
+
+.visual-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.visual-label {
+    color: var(--sl-dark);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.3px;
+}
+
+.visual-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 20px;
+    color: #059669;
+    background: #e8fff5;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.visual-status span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+}
+
+.visual-main-icon {
+    display: grid;
+    width: 85px;
+    height: 85px;
+    place-items: center;
+    margin: 28px auto 18px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #e8edff, #eee8ff);
+    font-size: 42px;
+}
+
+.learning-visual-card h3 {
+    margin: 0 0 9px;
+    color: var(--sl-dark);
+    font-size: 23px;
+    font-weight: 850;
+    text-align: center;
+}
+
+.learning-visual-card > p {
+    margin: 0 auto 25px;
+    color: var(--sl-muted);
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+.visual-learning-items {
+    display: grid;
+    gap: 11px;
+}
+
+.visual-learning-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px;
+    border: 1px solid #edf0f8;
+    border-radius: 13px;
+    background: #fbfcff;
+}
+
+.learning-item-icon {
+    display: grid;
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 11px;
+    background: #eef1ff;
+    font-size: 19px;
+}
+
+.visual-learning-item strong,
+.visual-learning-item small {
+    display: block;
+}
+
+.visual-learning-item strong {
+    color: var(--sl-dark);
+    font-size: 12px;
+}
+
+.visual-learning-item small {
+    margin-top: 4px;
+    color: var(--sl-muted);
+    font-size: 10px;
+}
+
+.item-check {
+    margin-left: auto;
+    color: #10a879;
+    font-weight: 900;
+}
+
+.visual-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 17px;
+    border-top: 1px solid var(--sl-border);
+    color: var(--sl-muted);
+    font-size: 11px;
+}
+
+.visual-bottom strong {
+    color: var(--sl-primary);
+}
+
+.visual-decoration {
+    position: absolute;
+    border-radius: 30px;
+    transform: rotate(-9deg);
+}
+
+.decoration-one {
+    width: 230px;
+    height: 230px;
+    top: 25px;
+    right: 10px;
+    background: linear-gradient(135deg, #dfe7ff, #e9ddff);
+}
+
+.decoration-two {
+    width: 150px;
+    height: 150px;
+    bottom: 15px;
+    left: 5px;
+    background: linear-gradient(135deg, #dceaff, #d8f6f0);
+}
+
+.floating-learning-badge {
+    position: absolute;
+    z-index: 3;
+    right: -8px;
+    bottom: 40px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 14px 18px;
+    border: 1px solid #edf0f8;
+    border-radius: 15px;
+    background: white;
+    box-shadow: var(--sl-shadow);
+}
+
+.floating-learning-badge > span {
+    font-size: 25px;
+}
+
+.floating-learning-badge strong,
+.floating-learning-badge small {
+    display: block;
+}
+
+.floating-learning-badge strong {
+    color: var(--sl-dark);
+    font-size: 12px;
+}
+
+.floating-learning-badge small {
+    margin-top: 3px;
+    color: var(--sl-muted);
+    font-size: 10px;
+}
+
+/* INTRODUCTION */
+
+.home-introduction {
+    background: white;
+}
+
+.intro-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 45px;
+    padding: 42px;
+    border: 1px solid var(--sl-border);
+    border-radius: var(--sl-radius);
+    background: linear-gradient(120deg, #f8faff, #ffffff);
+}
+
+.intro-panel h2 {
+    margin: 13px 0;
+    color: var(--sl-dark);
+    font-size: 30px;
+    font-weight: 850;
+    line-height: 1.25;
+}
+
+.intro-panel p {
+    color: var(--sl-muted);
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.intro-highlight {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px;
+}
+
+.intro-highlight-item {
+    padding: 19px;
+    border: 1px solid var(--sl-border);
+    border-radius: 15px;
+    background: white;
+}
+
+.intro-highlight-item span {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 25px;
+}
+
+.intro-highlight-item strong {
+    color: var(--sl-dark);
+    font-size: 13px;
+}
+
+/* FEATURES */
+
+.home-features {
+    background: #f8faff;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.feature-card {
+    padding: 27px;
+    border: 1px solid var(--sl-border);
+    border-radius: 18px;
+    background: white;
+    transition: .25s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-6px);
+    border-color: #cbd5ff;
+    box-shadow: var(--sl-shadow);
+}
+
+.feature-icon {
+    display: grid;
+    width: 54px;
+    height: 54px;
+    place-items: center;
+    margin-bottom: 22px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #edf1ff, #f0eaff);
+    font-size: 26px;
+}
+
+.feature-card h3 {
+    margin: 0 0 11px;
+    color: var(--sl-dark);
+    font-size: 17px;
+    font-weight: 850;
+}
+
+.feature-card p {
+    margin: 0;
+    color: var(--sl-muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* GRADES */
+
+.home-grades {
+    background: white;
+}
+
+.grade-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 15px;
+}
+
+.grade-card {
+    position: relative;
+    min-height: 155px;
+    padding: 22px 16px;
+    overflow: hidden;
+    border: 1px solid var(--sl-border);
+    border-radius: 17px;
+    background: linear-gradient(145deg, #ffffff, #f7f8ff);
+    text-decoration: none;
+    transition: .25s ease;
+}
+
+.grade-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--sl-primary);
+    background: #f3f5ff;
+    box-shadow: var(--sl-shadow);
+}
+
+.grade-card > span {
+    display: block;
+    color: var(--sl-primary);
+    font-size: 35px;
+    font-weight: 900;
+}
+
+.grade-card small {
+    display: block;
+    margin-top: 7px;
+    color: var(--sl-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.grade-arrow {
+    position: absolute;
+    right: 17px;
+    bottom: 15px;
+    color: var(--sl-secondary);
+    font-size: 22px;
+}
+
+.grades-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 28px;
+    color: var(--sl-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+/* CTA */
+
+.home-cta {
+    padding: 80px 0;
+    background: linear-gradient(115deg, #2448c5, #6844d1);
+}
+
+.cta-content {
+    max-width: 760px;
+    margin: auto;
+    text-align: center;
+}
+
+.cta-content .eyebrow {
+    color: #dce4ff;
+}
+
+.cta-content h2 {
+    margin: 18px 0;
+    color: white;
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: -1.5px;
+}
+
+.cta-content p {
+    max-width: 620px;
+    margin: auto;
+    color: rgba(255,255,255,.82);
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.cta-content .hero-actions {
+    justify-content: center;
+}
+
+.homepage .cta-button {
+    color: var(--sl-primary);
+    background: white;
+}
+
+.homepage .cta-button:hover {
+    color: var(--sl-primary);
+    transform: translateY(-3px);
+}
+
+.homepage .cta-outline {
+    color: white;
+    border: 1px solid rgba(255,255,255,.45);
+    background: transparent;
+}
+
+.homepage .cta-outline:hover {
+    color: white;
+    background: rgba(255,255,255,.12);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+    .home-hero-grid {
+        gap: 30px;
+    }
+
+    .grade-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .floating-learning-badge {
+        right: 0;
+    }
+}
+
+@media (max-width: 760px) {
+    .homepage .section {
+        padding: 65px 0;
+    }
+
+    .home-hero {
+        padding: 60px 0 75px;
+    }
+
+    .home-hero-grid {
+        grid-template-columns: 1fr;
+        gap: 35px;
+    }
+
+    .home-hero-content {
+        text-align: center;
+    }
+
+    .home-hero-content h1 {
+        margin-left: auto;
+        margin-right: auto;
+        font-size: clamp(39px, 9vw, 55px);
+        letter-spacing: -2px;
+    }
+
+    .hero-description {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .hero-actions,
+    .hero-trust,
+    .hero-stats {
+        justify-content: center;
+    }
+
+    .home-hero-visual {
+        min-height: 475px;
+    }
+
+    .intro-panel {
+        grid-template-columns: 1fr;
+        padding: 27px;
+    }
+
+    .section-heading {
+        margin-bottom: 35px;
+    }
+}
+
+@media (max-width: 480px) {
+    .homepage .container {
+        width: min(100% - 28px, 1160px);
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .grade-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hero-stats {
+        gap: 22px;
+    }
+
+    .learning-visual-card {
+        padding: 20px;
+    }
+
+    .floating-learning-badge {
+        right: 0;
+        bottom: 8px;
+    }
+
+    .home-hero-visual {
+        min-height: 455px;
+    }
+
+    .intro-highlight {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .homepage .btn {
+        width: 100%;
+    }
+
+    .hero-actions {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .homepage *,
+    .homepage *::before,
+    .homepage *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+
+<div class="homepage">
+
+    <!-- HERO -->
+    <section class="home-hero">
+        <div class="container home-hero-grid">
+
+            <div class="home-hero-content">
+
+                <span class="eyebrow">
+                    <span class="hero-dot"></span>
+                    YOUR DIGITAL LEARNING PARTNER
+                </span>
+
+                <h1>
+                    Unlock Your Potential.
+                    <span>Shape Your Future.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Welcome to SmartLearn Rwanda, a digital learning platform
+                    designed to support secondary school students from Senior 1
+                    to Senior 6 with accessible learning resources, organised
+                    lessons and opportunities to grow.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="{{ url_for('register') }}" class="btn btn-primary">
+                        Start Learning <span>→</span>
+                    </a>
+
+                    <a href="{{ url_for('login') }}" class="btn btn-outline">
+                        Student Login
+                    </a>
+                </div>
+
+                <div class="hero-trust">
+                    <span>✓</span>
+                    Learn at your own pace
+                    <span class="trust-divider">|</span>
+                    <span>✓</span>
+                    Access organised lessons
+                </div>
+
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <strong>6</strong>
+                        <small>Secondary levels</small>
+                    </div>
+
+                    <div class="hero-stat">
+                        <strong>All</strong>
+                        <small>School subjects</small>
+                    </div>
+
+                    <div class="hero-stat">
+                        <strong>2</strong>
+                        <small>Learning languages</small>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="home-hero-visual">
+
+                <div class="visual-decoration decoration-one"></div>
+                <div class="visual-decoration decoration-two"></div>
+
+                <div class="learning-visual-card">
+
+                    <div class="visual-top">
+                        <span class="visual-label">SMARTLEARN RWANDA</span>
+                        <span class="visual-status">
+                            <span></span> LEARNING
+                        </span>
+                    </div>
+
+                    <div class="visual-main-icon">🎓</div>
+
+                    <h3>Your Learning Journey</h3>
+
+                    <p>
+                        Every lesson is another step towards achieving
+                        your academic goals.
+                    </p>
+
+                    <div class="visual-learning-items">
+
+                        <div class="visual-learning-item">
+                            <span class="learning-item-icon">📚</span>
+                            <div>
+                                <strong>Organised Lessons</strong>
+                                <small>Study different subjects</small>
+                            </div>
+                            <span class="item-check">✓</span>
+                        </div>
+
+                        <div class="visual-learning-item">
+                            <span class="learning-item-icon">🌍</span>
+                            <div>
+                                <strong>Flexible Learning</strong>
+                                <small>English and Kinyarwanda</small>
+                            </div>
+                            <span class="item-check">✓</span>
+                        </div>
+
+                        <div class="visual-learning-item">
+                            <span class="learning-item-icon">📈</span>
+                            <div>
+                                <strong>Academic Progress</strong>
+                                <small>Follow your learning journey</small>
+                            </div>
+                            <span class="item-check">✓</span>
+                        </div>
+
+                    </div>
+
+                    <div class="visual-bottom">
+                        <span>Learn today.</span>
+                        <strong>Achieve tomorrow.</strong>
+                    </div>
+
+                </div>
+
+                <div class="floating-learning-badge">
+                    <span>✨</span>
+                    <div>
+                        <strong>Keep Growing</strong>
+                        <small>Your future matters</small>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- INTRODUCTION -->
+    <section class="section home-introduction">
+        <div class="container">
+
+            <div class="intro-panel">
+
+                <div>
+                    <span class="eyebrow">WELCOME TO SMARTLEARN</span>
+
+                    <h2>Learning made simpler and more accessible</h2>
+
+                    <p>
+                        Education opens doors to opportunities. SmartLearn Rwanda
+                        helps students access learning resources and develop
+                        knowledge through digital education.
+                    </p>
+                </div>
+
+                <div class="intro-highlight">
+
+                    <div class="intro-highlight-item">
+                        <span>📚</span>
+                        <strong>Organised Learning</strong>
+                    </div>
+
+                    <div class="intro-highlight-item">
+                        <span>🌍</span>
+                        <strong>Bilingual Resources</strong>
+                    </div>
+
+                    <div class="intro-highlight-item">
+                        <span>📊</span>
+                        <strong>Learning Progress</strong>
+                    </div>
+
+                    <div class="intro-highlight-item">
+                        <span>🎓</span>
+                        <strong>Academic Growth</strong>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section home-features">
+        <div class="container">
+
+            <div class="section-heading">
+                <span class="eyebrow">WHY SMARTLEARN?</span>
+
+                <h2>Everything you need to move forward</h2>
+
+                <p>
+                    Explore useful learning features designed to support
+                    your secondary school education.
+                </p>
+            </div>
+
+            <div class="feature-grid">
+
+                <article class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <h3>Learning Resources</h3>
+                    <p>
+                        Access organised lessons and educational materials
+                        across different secondary school subjects.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">🌍</div>
+                    <h3>Bilingual Learning</h3>
+                    <p>
+                        Learn with resources available in English
+                        and Kinyarwanda.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Track Your Progress</h3>
+                    <p>
+                        Follow your completed lessons and monitor
+                        your learning activities.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">💻</div>
+                    <h3>Digital Education</h3>
+                    <p>
+                        Use a digital learning environment to access
+                        your educational materials.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Study at Your Pace</h3>
+                    <p>
+                        Organise your learning activities and study
+                        lessons according to your schedule.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">🚀</div>
+                    <h3>Build Your Future</h3>
+                    <p>
+                        Develop knowledge, strengthen your skills
+                        and prepare for future opportunities.
+                    </p>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- GRADES -->
+    <section class="section home-grades">
+        <div class="container">
+
+            <div class="section-heading">
+                <span class="eyebrow">FIND YOUR LEVEL</span>
+
+                <h2>Learning opportunities from S1 to S6</h2>
+
+                <p>
+                    Register for SmartLearn Rwanda and select your
+                    secondary school level to begin.
+                </p>
+            </div>
+
+            <div class="grade-grid">
+
+                {% for grade in ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'] %}
+
+                    <a class="grade-card" href="{{ url_for('register') }}">
+                        <span>{{ grade }}</span>
+                        <small>Join this level</small>
+                        <div class="grade-arrow">→</div>
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="grades-note">
+                <span>💡</span>
+                Register and select your class to access the appropriate courses.
+            </div>
+
+        </div>
+    </section>
+
+    <!-- CALL TO ACTION -->
+    <section class="section home-cta">
+        <div class="container">
+
+            <div class="cta-content">
+
+                <span class="eyebrow">YOUR JOURNEY STARTS TODAY</span>
+
+                <h2>Take the next step in your education.</h2>
+
+                <p>
+                    Join SmartLearn Rwanda and explore a better way
+                    to access your secondary school learning resources.
+                </p>
+
+                <div class="hero-actions">
+
+                    <a href="{{ url_for('register') }}" class="btn cta-button">
+                        Create Student Account →
+                    </a>
+
+                    <a href="{{ url_for('login') }}" class="btn cta-outline">
+                        Already registered? Login
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}

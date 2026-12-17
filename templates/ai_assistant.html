@@ -1,0 +1,668 @@
+
+{% extends "base.html" %}
+
+{% block title %}AI Tutor | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+.ai-page {
+    --primary: #4361ee;
+    --purple: #7952d6;
+    --cyan: #06b6d4;
+    --orange: #f59e0b;
+    --green: #10b981;
+    --dark: #172554;
+    --muted: #64748b;
+
+    max-width: 1000px;
+    margin: auto;
+    padding: 20px 15px 40px;
+    color: var(--dark);
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+
+.ai-header {
+    position: relative;
+    overflow: hidden;
+    padding: 25px 28px;
+    margin-bottom: 20px;
+    border-radius: 18px;
+    background: linear-gradient(120deg,#172554,#3157d5 48%,#7952d6 78%,#a855f7);
+    color: white;
+    box-shadow: 0 10px 28px rgba(67,97,238,.20);
+}
+
+.ai-header::before,
+.ai-header::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.ai-header::before {
+    width: 220px;
+    height: 220px;
+    background: rgba(255,255,255,.09);
+    right: -65px;
+    top: -115px;
+}
+
+.ai-header::after {
+    width: 130px;
+    height: 130px;
+    background: rgba(6,182,212,.20);
+    right: 120px;
+    bottom: -95px;
+}
+
+.ai-header-content {
+    position: relative;
+    z-index: 2;
+}
+
+.ai-header-icon {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg,#06b6d4,#38bdf8);
+    border-radius: 13px;
+    color: white;
+    font-size: 21px;
+    margin-bottom: 12px;
+}
+
+.ai-header h1 {
+    font-size: 27px;
+    font-weight: 850;
+    margin-bottom: 8px;
+    color: white;
+}
+
+.ai-header p {
+    max-width: 600px;
+    color: #e0e7ff;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.ai-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    margin-top: 12px;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.ai-status-dot {
+    width: 7px;
+    height: 7px;
+    background: #4ade80;
+    border-radius: 50%;
+    box-shadow: 0 0 7px #4ade80;
+}
+
+.ai-chat-card {
+    background: white;
+    border: 1px solid #e0e7ff;
+    border-radius: 17px;
+    overflow: hidden;
+    box-shadow: 0 8px 28px rgba(30,41,90,.07);
+}
+
+.ai-chat-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    background: linear-gradient(110deg,#eef2ff,#f5f3ff,#ecfeff);
+    border-bottom: 1px solid #e0e7ff;
+}
+
+.ai-bot-avatar {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg,#4361ee,#7952d6);
+    border-radius: 12px;
+    color: white;
+    font-size: 18px;
+}
+
+.ai-chat-heading h3 {
+    font-size: 15px;
+    font-weight: 850;
+    margin: 0;
+    color: #243b85;
+}
+
+.ai-chat-heading p {
+    color: #64748b;
+    font-size: 11px;
+    margin: 4px 0 0;
+}
+
+.ai-chat-online {
+    margin-left: auto;
+    color: #047857;
+    background: #d1fae5;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.ai-messages {
+    min-height: 230px;
+    max-height: 430px;
+    overflow-y: auto;
+    padding: 20px;
+    background: linear-gradient(135deg,#f8faff,#fff 50%,#f0fdfa);
+    scroll-behavior: smooth;
+}
+
+.ai-message {
+    max-width: 82%;
+    padding: 12px 15px;
+    margin-bottom: 13px;
+    border-radius: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+    font-size: 13px;
+}
+
+.ai-message.user {
+    margin-left: auto;
+    background: linear-gradient(135deg,#3157d5,#7048e8);
+    color: white;
+    border: 1px solid #5369e8;
+    border-bottom-right-radius: 4px;
+}
+
+.ai-message.assistant {
+    margin-right: auto;
+    background: linear-gradient(135deg,#ecfeff,#f0fdfa);
+    color: #164e63;
+    border: 1px solid #bae6fd;
+    border-bottom-left-radius: 4px;
+}
+
+.ai-message-label {
+    display: block;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: .6px;
+    margin-bottom: 6px;
+}
+
+.ai-message.user .ai-message-label {
+    color: #ddd6fe;
+}
+
+.ai-message.assistant .ai-message-label {
+    color: #0891b2;
+}
+
+.ai-empty {
+    text-align: center;
+    max-width: 420px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.ai-empty-icon {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 13px;
+    border-radius: 17px;
+    background: linear-gradient(135deg,#dbeafe,#ede9fe,#cffafe);
+    color: #4361ee;
+    font-size: 24px;
+}
+
+.ai-empty h4 {
+    font-size: 16px;
+    font-weight: 850;
+    color: #243b85;
+    margin-bottom: 7px;
+}
+
+.ai-empty p {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.ai-form {
+    padding: 20px;
+    background: linear-gradient(120deg,#f8faff,#f5f3ff,#ecfeff);
+    border-top: 1px solid #e0e7ff;
+}
+
+.ai-form label {
+    display: block;
+    font-size: 12px;
+    font-weight: 850;
+    color: #243b85;
+    margin-bottom: 8px;
+}
+
+.ai-form select,
+.ai-form textarea {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: white;
+    color: #172554;
+    font-size: 13px;
+    outline: none;
+    box-sizing: border-box;
+    transition: all .25s ease;
+}
+
+.ai-form select {
+    cursor: pointer;
+    min-height: 45px;
+}
+
+.ai-form textarea {
+    min-height: 100px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.ai-form select:focus,
+.ai-form textarea:focus {
+    border-color: #7952d6;
+    box-shadow: 0 0 0 3px rgba(121,82,214,.12);
+}
+
+.ai-form textarea:disabled,
+.ai-form select:disabled {
+    background: #f1f5f9;
+    cursor: not-allowed;
+}
+
+.ai-selected-course {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: #eef2ff;
+    color: #3730a3;
+    border: 1px solid #c7d2fe;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.ai-no-courses {
+    padding: 16px;
+    border: 1px solid #fde68a;
+    background: #fffbeb;
+    color: #92400e;
+    border-radius: 11px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.ai-send-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 20px;
+    background: linear-gradient(120deg,#4361ee,#7952d6,#a855f7);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 850;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(121,82,214,.23);
+    transition: all .25s ease;
+}
+
+.ai-send-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 19px rgba(121,82,214,.30);
+}
+
+.ai-send-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.ai-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 11px;
+    color: #64748b;
+    line-height: 1.7;
+    margin: 13px 0 0;
+}
+
+.ai-note i {
+    color: #0d9488;
+    margin-top: 3px;
+}
+
+@media(max-width:768px) {
+    .ai-page {
+        padding: 15px 10px 30px;
+    }
+
+    .ai-header {
+        padding: 21px;
+    }
+
+    .ai-header h1 {
+        font-size: 23px;
+    }
+
+    .ai-messages {
+        min-height: 200px;
+        max-height: 350px;
+        padding: 13px;
+    }
+
+    .ai-message {
+        max-width: 95%;
+    }
+
+    .ai-form {
+        padding: 15px;
+    }
+
+    .ai-send-btn {
+        width: 100%;
+    }
+
+    .ai-chat-online {
+        display: none;
+    }
+}
+</style>
+
+<section class="ai-page">
+
+    <!-- PAGE HEADER -->
+    <div class="ai-header">
+        <div class="ai-header-content">
+
+            <div class="ai-header-icon">
+                <i class="fas fa-brain"></i>
+            </div>
+
+            <h1>SmartLearn AI Tutor</h1>
+
+            <p>
+                Ask questions about your school lessons and receive
+                clear explanations, examples and step-by-step guidance.
+            </p>
+
+            <div class="ai-status">
+                <span class="ai-status-dot"></span>
+                Your learning assistant
+            </div>
+
+        </div>
+    </div>
+
+    <!-- CHAT CARD -->
+    <div class="ai-chat-card">
+
+        <div class="ai-chat-heading">
+
+            <div class="ai-bot-avatar">
+                <i class="fas fa-robot"></i>
+            </div>
+
+            <div>
+                <h3>Your Learning Assistant</h3>
+                <p>SmartLearn Rwanda • AI-powered learning</p>
+            </div>
+
+            <div class="ai-chat-online">
+                <i class="fas fa-circle"></i> Ready
+            </div>
+
+        </div>
+
+        <!-- CONVERSATION -->
+        <div class="ai-messages" id="aiMessages">
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="ai-message {{ 'user' if message.role == 'user' else 'assistant' }}">
+
+                        <span class="ai-message-label">
+                            {% if message.role == 'user' %}
+                                <i class="fas fa-user"></i> YOU
+                            {% else %}
+                                <i class="fas fa-robot"></i> SMARTLEARN AI TUTOR
+                            {% endif %}
+                        </span>
+
+                        {{ message.content }}
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="ai-empty">
+
+                    <div class="ai-empty-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+
+                    <h4>Start a learning conversation</h4>
+
+                    <p>
+                        Choose one of your available courses below.
+                        Then ask a question about your lessons.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- QUESTION FORM -->
+        <form
+            method="POST"
+            action="{{ url_for('ai_assistant') }}"
+            class="ai-form"
+        >
+
+            {% if csrf_token is defined %}
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+            {% endif %}
+
+            <!-- COURSE SELECTION -->
+            <div class="mb-3">
+
+                <label for="course_id">
+                    <i class="fas fa-book-open"></i>
+                    Select your course
+                </label>
+
+                {% if courses %}
+
+                    <select
+                        name="course_id"
+                        id="course_id"
+                        required
+                    >
+
+                        <option value="">
+                            -- Choose a course --
+                        </option>
+
+                        {% for course in courses %}
+
+                            <option
+                                value="{{ course.id }}"
+                                {% if selected_course and selected_course.id == course.id %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ course.title }} - {{ course.subject }}
+                                ({{ course.grade }})
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    {% if selected_course %}
+
+                        <div class="ai-selected-course">
+                            <i class="fas fa-check-circle"></i>
+
+                            <span>
+                                Selected course:
+                                <strong>{{ selected_course.title }}</strong>
+                            </span>
+                        </div>
+
+                    {% else %}
+
+                        <small class="text-muted d-block mt-2">
+                            Select a course to begin asking questions.
+                        </small>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <div class="ai-no-courses">
+                        <i class="fas fa-exclamation-circle"></i>
+
+                        <strong>No courses available.</strong>
+
+                        <p class="mb-0">
+                            No published courses are currently available
+                            for your account. Please contact your teacher
+                            or administrator to check your course
+                            assignments and grade.
+                        </p>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <!-- QUESTION -->
+            <div class="mb-3">
+
+                <label for="question">
+                    <i class="fas fa-pen"></i>
+                    Ask your AI Tutor
+                </label>
+
+                <textarea
+                    name="question"
+                    id="question"
+                    maxlength="1500"
+                    placeholder="{% if selected_course %}Ask a question about {{ selected_course.title }}...{% else %}Select a course first...{% endif %}"
+                    {% if not selected_course %}disabled{% endif %}
+                    required
+                ></textarea>
+
+            </div>
+
+            <!-- PRESERVE SELECTED COURSE WHEN POSTING -->
+            {% if selected_course %}
+                <input
+                    type="hidden"
+                    name="course_id"
+                    value="{{ selected_course.id }}"
+                >
+            {% endif %}
+
+            <!-- SEND BUTTON -->
+            <button
+                type="submit"
+                class="ai-send-btn"
+                {% if not selected_course %}disabled{% endif %}
+            >
+                <i class="fas fa-paper-plane"></i>
+                Ask AI Tutor
+            </button>
+
+            <!-- PRIVACY NOTE -->
+            <p class="ai-note">
+                <i class="fas fa-shield-alt"></i>
+
+                <span>
+                    The AI Tutor uses lesson content from the selected
+                    course. Check important information with your teacher.
+                    Do not enter passwords or private personal information.
+                </span>
+            </p>
+
+        </form>
+
+    </div>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const messages = document.getElementById("aiMessages");
+    const courseSelect = document.getElementById("course_id");
+
+    if (messages) {
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    // Load selected course without submitting an empty question
+    if (courseSelect) {
+        courseSelect.addEventListener("change", function () {
+
+            const selectedId = this.value;
+
+            if (selectedId) {
+                window.location.href =
+                    "{{ url_for('ai_assistant') }}?course_id=" +
+                    encodeURIComponent(selectedId);
+            } else {
+                window.location.href =
+                    "{{ url_for('ai_assistant') }}";
+            }
+
+        });
+    }
+
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,575 @@
+ 
+{% extends "base.html" %}
+
+{% block title %}Learning Reward Requests | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+:root {
+    --reward-primary: #4361ee;
+    --reward-purple: #7655dc;
+    --reward-dark: #172554;
+    --reward-text: #334155;
+    --reward-muted: #64748b;
+    --reward-border: #e8edf5;
+    --reward-bg: #f6f8fc;
+}
+
+.reward-page {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 20px 55px;
+    color: var(--reward-text);
+}
+
+/* HEADER */
+.reward-header {
+    position: relative;
+    overflow: hidden;
+    padding: 35px;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #3157d5, #6845d9, #8b5cf6);
+    color: white;
+    margin-bottom: 28px;
+    box-shadow: 0 12px 30px rgba(67, 97, 238, .16);
+}
+
+.reward-header::after {
+    content: "";
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    border: 35px solid rgba(255,255,255,.09);
+    border-radius: 50%;
+    right: -55px;
+    top: -100px;
+}
+
+.reward-header-content {
+    position: relative;
+    z-index: 1;
+}
+
+.reward-header h2 {
+    font-size: 27px;
+    font-weight: 850;
+    margin-bottom: 9px;
+}
+
+.reward-header p {
+    color: #e0e7ff;
+    margin-bottom: 0;
+    font-size: 14px;
+    max-width: 650px;
+}
+
+.reward-header-icon {
+    width: 52px;
+    height: 52px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 15px;
+    font-size: 23px;
+    margin-bottom: 16px;
+}
+
+/* GENERAL CARDS */
+.reward-card {
+    background: white;
+    border: 1px solid var(--reward-border);
+    border-radius: 18px;
+    padding: 27px;
+    margin-bottom: 25px;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, .035);
+}
+
+.reward-card-header {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 23px;
+}
+
+.reward-card-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--reward-primary);
+    background: #eef2ff;
+    font-size: 19px;
+}
+
+.reward-card-header h5 {
+    font-weight: 800;
+    font-size: 17px;
+    color: var(--reward-dark);
+    margin: 0;
+}
+
+.reward-card-header p {
+    font-size: 12px;
+    color: var(--reward-muted);
+    margin: 4px 0 0;
+}
+
+/* INFORMATION */
+.reward-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 12px;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    color: #1e40af;
+    margin-bottom: 25px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.reward-info i {
+    font-size: 18px;
+    margin-top: 2px;
+}
+
+/* FORM */
+.reward-page label {
+    display: block;
+    font-size: 13px;
+    font-weight: 750;
+    color: #334155;
+    margin-bottom: 9px;
+}
+
+.reward-page .form-control,
+.reward-page .form-select {
+    min-height: 49px;
+    border: 1px solid #dce3ee;
+    border-radius: 11px;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: #334155;
+    background-color: #fff;
+    transition: all .2s ease;
+}
+
+.reward-page textarea.form-control {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.reward-page .form-control:focus,
+.reward-page .form-select:focus {
+    border-color: var(--reward-primary);
+    box-shadow: 0 0 0 4px rgba(67, 97, 238, .10);
+}
+
+.reward-help {
+    display: block;
+    color: var(--reward-muted);
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.reward-submit {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    min-height: 49px;
+    padding: 12px 25px;
+    border: 0;
+    border-radius: 11px;
+    color: white;
+    font-weight: 750;
+    font-size: 14px;
+    background: linear-gradient(120deg, #4361ee, #7655dc);
+    box-shadow: 0 6px 15px rgba(67, 97, 238, .20);
+    transition: all .2s ease;
+}
+
+.reward-submit:hover {
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 9px 20px rgba(67, 97, 238, .25);
+}
+
+/* TABLE */
+.reward-table-wrapper {
+    overflow-x: auto;
+}
+
+.reward-table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.reward-table thead th {
+    background: #f6f8fc;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    padding: 16px 15px;
+    border-bottom: 1px solid var(--reward-border);
+}
+
+.reward-table thead th:first-child {
+    border-radius: 10px 0 0 10px;
+}
+
+.reward-table thead th:last-child {
+    border-radius: 0 10px 10px 0;
+}
+
+.reward-table tbody td {
+    padding: 17px 15px;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.reward-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.reward-table tbody tr:hover {
+    background: #fafbff;
+}
+
+/* STATUS */
+.reward-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.status-pending {
+    color: #92400e;
+    background: #fef3c7;
+}
+
+.status-approved {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.status-rejected {
+    color: #991b1b;
+    background: #fee2e2;
+}
+
+/* EMPTY STATE */
+.reward-empty {
+    text-align: center;
+    padding: 48px 20px;
+}
+
+.reward-empty-icon {
+    width: 65px;
+    height: 65px;
+    border-radius: 20px;
+    background: #eef2ff;
+    color: var(--reward-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 27px;
+    margin: 0 auto 16px;
+}
+
+.reward-empty h6 {
+    color: var(--reward-dark);
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.reward-empty p {
+    color: var(--reward-muted);
+    font-size: 13px;
+    margin: 0;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .reward-page {
+        padding-left: 13px;
+        padding-right: 13px;
+    }
+
+    .reward-header {
+        padding: 25px 22px;
+        border-radius: 17px;
+    }
+
+    .reward-header h2 {
+        font-size: 22px;
+    }
+
+    .reward-card {
+        padding: 20px 16px;
+        border-radius: 15px;
+    }
+
+    .reward-submit {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="reward-page">
+
+    <!-- PAGE HEADER -->
+    <div class="reward-header">
+        <div class="reward-header-content">
+
+            <div class="reward-header-icon">
+                <i class="bi bi-gift"></i>
+            </div>
+
+            <h2>Learning Reward Requests</h2>
+
+            <p>
+                Turn your learning achievements into meaningful educational
+                rewards. Submit your request and track administrator approval.
+            </p>
+
+        </div>
+    </div>
+
+    <!-- SUBMIT REQUEST -->
+    <div class="reward-card">
+
+        <div class="reward-card-header">
+            <div class="reward-card-icon">
+                <i class="bi bi-plus-circle"></i>
+            </div>
+
+            <div>
+                <h5>Submit a Reward Request</h5>
+                <p>Complete the form below to request a learning reward.</p>
+            </div>
+        </div>
+
+        <div class="reward-info">
+            <i class="bi bi-info-circle-fill"></i>
+
+            <div>
+                <strong>Administrator approval required.</strong>
+                Your request will be reviewed before any coins are deducted.
+                Coins should only be deducted after approval and successful redemption.
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('reward_requests') }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <label for="reward_name">
+                        <i class="bi bi-gift me-1 text-primary"></i>
+                        Reward Name
+                    </label>
+
+                    <select class="form-select"
+                            id="reward_name"
+                            name="reward_name"
+                            required>
+
+                        <option value="">Choose a reward</option>
+                        <option value="School learning materials">School learning materials</option>
+                        <option value="Exercise books">Exercise books</option>
+                        <option value="Stationery">Stationery</option>
+                        <option value="Educational books">Educational books</option>
+                        <option value="Other approved learning reward">Other approved learning reward</option>
+
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="coins_requested">
+                        <i class="bi bi-coin me-1 text-primary"></i>
+                        Coins Required
+                    </label>
+
+                    <input type="number"
+                           class="form-control"
+                           id="coins_requested"
+                           name="coins_requested"
+                           min="1"
+                           step="1"
+                           required
+                           placeholder="Enter the number of coins">
+
+                    <small class="reward-help">
+                        The administrator will verify the eligible reward cost.
+                    </small>
+                </div>
+
+                <div class="col-12">
+                    <label for="reason">
+                        <i class="bi bi-chat-left-text me-1 text-primary"></i>
+                        Reason / Additional Information
+                    </label>
+
+                    <textarea class="form-control"
+                              id="reason"
+                              name="reason"
+                              rows="4"
+                              maxlength="1000"
+                              placeholder="Explain why you are requesting this reward..."></textarea>
+
+                    <small class="reward-help">
+                        Maximum 1,000 characters.
+                    </small>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="reward-submit">
+                        <i class="bi bi-send-fill"></i>
+                        Submit Reward Request
+                    </button>
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- REQUEST HISTORY -->
+    <div class="reward-card">
+
+        <div class="reward-card-header">
+            <div class="reward-card-icon">
+                <i class="bi bi-clock-history"></i>
+            </div>
+
+            <div>
+                <h5>My Reward Requests</h5>
+                <p>Monitor your submitted requests and administrator responses.</p>
+            </div>
+        </div>
+
+        <div class="reward-table-wrapper">
+
+            <table class="reward-table">
+
+                <thead>
+                    <tr>
+                        <th>Reward</th>
+                        <th>Coins</th>
+                        <th>Date Requested</th>
+                        <th>Status</th>
+                        <th>Admin Response</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in reward_requests|default([]) %}
+
+                    <tr>
+
+                        <td>
+                            <strong class="text-dark">
+                                {{ item.reward_name }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            <span class="fw-bold text-primary">
+                                <i class="bi bi-coin me-1"></i>
+                                {{ item.coins_requested }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="text-muted">
+                                {{ item.created_at.strftime('%d %b %Y') if item.created_at else '-' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% set status = (item.status or 'pending')|lower %}
+
+                            {% if status == 'approved' %}
+                                <span class="reward-status status-approved">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Approved
+                                </span>
+
+                            {% elif status == 'rejected' %}
+                                <span class="reward-status status-rejected">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                    Rejected
+                                </span>
+
+                            {% else %}
+                                <span class="reward-status status-pending">
+                                    <i class="bi bi-hourglass-split"></i>
+                                    Pending
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ item.admin_note or '-' }}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5">
+
+                            <div class="reward-empty">
+
+                                <div class="reward-empty-icon">
+                                    <i class="bi bi-inbox"></i>
+                                </div>
+
+                                <h6>No Reward Requests Yet</h6>
+
+                                <p>
+                                    Your submitted reward requests will appear here.
+                                </p>
+
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
