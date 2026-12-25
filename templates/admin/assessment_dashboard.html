@@ -1264,7 +1264,7 @@
                                     Create an assessment and connect it to a lesson.
                                 </div>
 
-                                <a href="{{ url_for('assessment_manage') }}"
+                               <a href="{{ url_for('assessment_manage', quiz_id=assessment.id) }}"
                                    class="ad-button ad-button-primary mt-3">
                                     <i class="fas fa-plus"></i>
                                     Create Assessment
