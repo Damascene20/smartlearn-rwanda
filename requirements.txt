@@ -11,3 +11,4 @@ psycopg[binary]
 openai
 python-docx
 requests
+reportlab
