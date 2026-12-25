@@ -4,6 +4,7 @@ import os
 import json
 import csv
 import io
+from docx import Document as WordDocument
 from io import BytesIO
 from docx import Document as WordDocument
 from werkzeug.security import generate_password_hash
@@ -6627,132 +6628,178 @@ def assessment_delete(quiz_id):
         )
 
     return redirect(url_for("assessment_dashboard"))
-@app.route("/admin/assessments", methods=["GET"])
+
+
+@app.route("/admin/assessments", methods=["GET"], endpoint="assessment_dashboard")
 @login_required
 def assessment_dashboard():
 
-    role = (current_user.role or "").strip().lower()
+    # =====================================================
+    # 1. ADMINISTRATOR ACCESS CONTROL
+    # =====================================================
+    role = (getattr(current_user, "role", "") or "").strip().lower()
 
     if role not in ("admin", "administrator"):
         abort(403)
 
-    total_courses = Course.query.count()
-    total_lessons = Lesson.query.count()
-    total_assessments = LessonQuiz.query.count()
-    total_questions = QuizQuestion.query.count()
+    try:
+        # =================================================
+        # 2. GENERAL PLATFORM STATISTICS
+        # =================================================
+        total_courses = Course.query.count()
+        total_lessons = Lesson.query.count()
+        total_assessments = LessonQuiz.query.count()
+        total_questions = QuizQuestion.query.count()
 
-    total_attempts = QuizAttempt.query.count()
+        total_attempts = QuizAttempt.query.count()
 
-    passed_attempts = QuizAttempt.query.filter_by(
-        passed=True
-    ).count()
+        passed_attempts = QuizAttempt.query.filter_by(
+            passed=True
+        ).count()
 
-    failed_attempts = QuizAttempt.query.filter_by(
-        passed=False
-    ).count()
+        failed_attempts = QuizAttempt.query.filter_by(
+            passed=False
+        ).count()
 
-    ready_assessments = (
-        db.session.query(LessonQuiz.id)
-        .join(
-            QuizQuestion,
-            QuizQuestion.quiz_id == LessonQuiz.id
+        # =================================================
+        # 3. ASSESSMENT READINESS
+        # An assessment is ready when it has at least
+        # 10 questions.
+        # =================================================
+        ready_assessments = (
+            db.session.query(LessonQuiz.id)
+            .outerjoin(
+                QuizQuestion,
+                QuizQuestion.quiz_id == LessonQuiz.id
+            )
+            .group_by(LessonQuiz.id)
+            .having(
+                db.func.count(QuizQuestion.id) >= 10
+            )
+            .count()
         )
-        .group_by(LessonQuiz.id)
-        .having(
-            db.func.count(QuizQuestion.id) >= 10
+
+        incomplete_assessments = max(
+            total_assessments - ready_assessments,
+            0
         )
-        .count()
-    )
 
-    incomplete_assessments = (
-        total_assessments - ready_assessments
-    )
-
-    lessons_without_assessments = (
-        Lesson.query
-        .outerjoin(
-            LessonQuiz,
-            LessonQuiz.lesson_id == Lesson.id
+        # =================================================
+        # 4. LESSONS WITHOUT ASSESSMENTS
+        # =================================================
+        lessons_without_assessments = (
+            Lesson.query
+            .outerjoin(
+                LessonQuiz,
+                LessonQuiz.lesson_id == Lesson.id
+            )
+            .filter(
+                LessonQuiz.id.is_(None)
+            )
+            .count()
         )
-        .filter(LessonQuiz.id.is_(None))
-        .count()
-    )
 
-    assessment_rows = (
-        db.session.query(
-            LessonQuiz,
-            Lesson,
-            Course,
-            db.func.count(
-                QuizQuestion.id
-            ).label("question_count")
+        # =================================================
+        # 5. ASSESSMENT LIST WITH QUESTION COUNTS
+        # =================================================
+        assessment_rows = (
+            db.session.query(
+                LessonQuiz,
+                Lesson,
+                Course,
+                db.func.count(
+                    QuizQuestion.id
+                ).label("question_count")
+            )
+            .join(
+                Lesson,
+                Lesson.id == LessonQuiz.lesson_id
+            )
+            .join(
+                Course,
+                Course.id == Lesson.course_id
+            )
+            .outerjoin(
+                QuizQuestion,
+                QuizQuestion.quiz_id == LessonQuiz.id
+            )
+            .group_by(
+                LessonQuiz.id,
+                Lesson.id,
+                Course.id
+            )
+            .order_by(
+                Course.title.asc(),
+                Lesson.order_number.asc()
+            )
+            .all()
         )
-        .join(
-            Lesson,
-            Lesson.id == LessonQuiz.lesson_id
+
+        # =================================================
+        # 6. COURSE AND LESSON FILTERS
+        # =================================================
+        courses = (
+            Course.query
+            .order_by(Course.title.asc())
+            .all()
         )
-        .join(
-            Course,
-            Course.id == Lesson.course_id
+
+        lessons = (
+            Lesson.query
+            .order_by(
+                Lesson.course_id.asc(),
+                Lesson.order_number.asc()
+            )
+            .all()
         )
-        .outerjoin(
-            QuizQuestion,
-            QuizQuestion.quiz_id == LessonQuiz.id
+
+        # =================================================
+        # 7. RECENT ASSESSMENT ATTEMPTS
+        # =================================================
+        recent_attempts = (
+            QuizAttempt.query
+            .order_by(
+                QuizAttempt.created_at.desc()
+            )
+            .limit(20)
+            .all()
         )
-        .group_by(
-            LessonQuiz.id,
-            Lesson.id,
-            Course.id
+
+        # =================================================
+        # 8. RENDER DASHBOARD
+        # Preserve all existing template variables.
+        # =================================================
+        return render_template(
+            "admin/assessment_dashboard.html",
+
+            total_courses=total_courses,
+            total_lessons=total_lessons,
+
+            total_assessments=total_assessments,
+            total_questions=total_questions,
+
+            total_attempts=total_attempts,
+            passed_attempts=passed_attempts,
+            failed_attempts=failed_attempts,
+
+            ready_assessments=ready_assessments,
+            incomplete_assessments=incomplete_assessments,
+
+            lessons_without_assessments=lessons_without_assessments,
+
+            assessment_rows=assessment_rows,
+            courses=courses,
+            lessons=lessons,
+
+            recent_attempts=recent_attempts
         )
-        .order_by(
-            Course.title.asc(),
-            Lesson.order_number.asc()
+
+    except Exception:
+        app.logger.exception(
+            "Error loading the administrator assessment dashboard."
         )
-        .all()
-    )
+        abort(500)
 
-    courses = Course.query.order_by(
-        Course.title.asc()
-    ).all()
-
-    lessons = Lesson.query.order_by(
-        Lesson.course_id.asc(),
-        Lesson.order_number.asc()
-    ).all()
-
-    recent_attempts = (
-        QuizAttempt.query
-        .order_by(
-            QuizAttempt.created_at.desc()
-        )
-        .limit(20)
-        .all()
-    )
-
-    return render_template(
-        "admin/assessment_dashboard.html",
-
-        total_courses=total_courses,
-        total_lessons=total_lessons,
-
-        total_assessments=total_assessments,
-        total_questions=total_questions,
-
-        total_attempts=total_attempts,
-        passed_attempts=passed_attempts,
-        failed_attempts=failed_attempts,
-
-        ready_assessments=ready_assessments,
-        incomplete_assessments=incomplete_assessments,
-
-        lessons_without_assessments=lessons_without_assessments,
-
-        assessment_rows=assessment_rows,
-        courses=courses,
-        lessons=lessons,
-
-        recent_attempts=recent_attempts
-    )
     
 @app.route("/admin/reward-management", methods=["GET"])
 @login_required
