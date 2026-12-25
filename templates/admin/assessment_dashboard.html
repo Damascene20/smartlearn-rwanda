@@ -8,7 +8,6 @@
 <style>
 /* =========================================
    SMARTLEARN - ASSESSMENT ANALYTICS
-   Inspired by the E-Commerce Dashboard
 ========================================= */
 
 .assessment-dashboard {
@@ -259,12 +258,29 @@
     background: rgba(255,255,255,.12);
 }
 
-.ad-kpi-blue { background: linear-gradient(120deg,#1765c1,#287fdb); }
-.ad-kpi-green { background: linear-gradient(120deg,#17804b,#25a566); }
-.ad-kpi-orange { background: linear-gradient(120deg,#db9210,#efb72c); }
-.ad-kpi-purple { background: linear-gradient(120deg,#7041b6,#9566d5); }
-.ad-kpi-teal { background: linear-gradient(120deg,#087f88,#10a6a6); }
-.ad-kpi-red { background: linear-gradient(120deg,#cf5149,#e87557); }
+.ad-kpi-blue {
+    background: linear-gradient(120deg,#1765c1,#287fdb);
+}
+
+.ad-kpi-green {
+    background: linear-gradient(120deg,#17804b,#25a566);
+}
+
+.ad-kpi-orange {
+    background: linear-gradient(120deg,#db9210,#efb72c);
+}
+
+.ad-kpi-purple {
+    background: linear-gradient(120deg,#7041b6,#9566d5);
+}
+
+.ad-kpi-teal {
+    background: linear-gradient(120deg,#087f88,#10a6a6);
+}
+
+.ad-kpi-red {
+    background: linear-gradient(120deg,#cf5149,#e87557);
+}
 
 .ad-kpi-top {
     display: flex;
@@ -544,7 +560,8 @@
     white-space: nowrap;
 }
 
-.ad-ready {
+.ad-ready,
+.ad-passed {
     background: #e0f5e8;
     color: #18804a;
 }
@@ -552,11 +569,6 @@
 .ad-incomplete {
     background: #fff3d7;
     color: #a36b0a;
-}
-
-.ad-passed {
-    background: #e0f5e8;
-    color: #18804a;
 }
 
 .ad-failed {
@@ -698,11 +710,9 @@
 }
 </style>
 
-
 {% set pass_rate = (passed_attempts / total_attempts * 100) if total_attempts else 0 %}
 {% set fail_rate = (failed_attempts / total_attempts * 100) if total_attempts else 0 %}
 {% set readiness_rate = (ready_assessments / total_assessments * 100) if total_assessments else 0 %}
-
 
 <div class="assessment-dashboard">
 
@@ -739,7 +749,6 @@
                 Assessments
             </a>
 
-            
             <a href="{{ url_for('assessment_attempts') }}">
                 <i class="fas fa-users"></i>
                 Student Attempts
@@ -764,7 +773,10 @@
         </nav>
 
         <div class="ad-sidebar-info">
-            <strong><i class="fas fa-info-circle me-1"></i> Assessment Rules</strong>
+            <strong>
+                <i class="fas fa-info-circle me-1"></i>
+                Assessment Rules
+            </strong>
             <br>
             Minimum questions: 10
             <br>
@@ -783,7 +795,6 @@
         </div>
 
     </aside>
-
 
     <!-- =================================
          MAIN DASHBOARD
@@ -819,22 +830,21 @@
                     View Attempts
                 </a>
 
-                
-
             </div>
 
         </div>
 
-
         <!-- INFORMATION -->
 
         <div class="ad-notice">
-            <strong><i class="fas fa-info-circle me-1"></i> Assessment requirements:</strong>
+            <strong>
+                <i class="fas fa-info-circle me-1"></i>
+                Assessment requirements:
+            </strong>
             Each lesson should have a linked assessment with at least 10 questions.
             Students receive 10 randomized questions per attempt and need at least 70% to pass.
             Unlimited retries are allowed.
         </div>
-
 
         <!-- =================================
              KPI CARDS
@@ -898,7 +908,6 @@
 
         </section>
 
-
         <!-- =================================
              ANALYTICS CHARTS
         ================================== -->
@@ -936,7 +945,6 @@
 
             </div>
 
-
             <!-- READINESS -->
 
             <div class="ad-panel">
@@ -968,7 +976,6 @@
 
             </div>
 
-
             <!-- QUESTION COUNTS -->
 
             <div class="ad-panel">
@@ -990,12 +997,13 @@
 
         </section>
 
-
         <!-- =================================
              PERFORMANCE OVERVIEW
         ================================== -->
 
         <section class="ad-grid">
+
+            <!-- ASSESSMENT PERFORMANCE -->
 
             <div class="ad-panel">
 
@@ -1067,8 +1075,7 @@
 
             </div>
 
-
-            <!-- ASSESSMENT HEALTH -->
+            <!-- ASSESSMENT BANK -->
 
             <div class="ad-panel">
 
@@ -1115,12 +1122,9 @@
 
                     </div>
 
-                    
-
                 </div>
 
             </div>
-
 
             <!-- QUICK ACTIONS -->
 
@@ -1134,8 +1138,6 @@
                 <div class="ad-panel-body">
 
                     <div class="d-flex flex-column gap-2">
-
-                       
 
                         <a href="{{ url_for('assessment_attempts') }}"
                            class="ad-button ad-button-light">
@@ -1151,14 +1153,11 @@
 
                     </div>
 
-                    
-
                 </div>
 
             </div>
 
         </section>
-
 
         <!-- =================================
              CREATED ASSESSMENTS
@@ -1204,73 +1203,91 @@
 
                         {% for row in assessment_rows %}
 
-                        {% set quiz = row[0] %}
-                        {% set lesson = row[1] %}
-                        {% set course = row[2] %}
-                        {% set question_count = row[3] %}
+                            {% set quiz = row[0] %}
+                            {% set lesson = row[1] %}
+                            {% set course = row[2] %}
+                            {% set question_count = row[3] %}
 
-                        <tr>
+                            <tr>
 
-                            <td>{{ loop.index }}</td>
+                                <td>{{ loop.index }}</td>
 
-                            <td>
-                                <strong>{{ quiz.title }}</strong>
-                                <div class="text-muted mt-1">ID: {{ quiz.id }}</div>
-                            </td>
+                                <td>
+                                    <strong>{{ quiz.title }}</strong>
+                                    <div class="text-muted mt-1">
+                                        ID: {{ quiz.id }}
+                                    </div>
+                                </td>
 
-                            <td>{{ course.title }}</td>
+                                <td>
+                                    {% if course %}
+                                        {{ course.title }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
 
-                            <td>
-                                <strong>{{ lesson.title }}</strong>
-                                <div class="text-muted mt-1">
-                                    Lesson {{ lesson.order_number }}
-                                </div>
-                            </td>
+                                <td>
+                                    {% if lesson %}
+                                        <strong>{{ lesson.title }}</strong>
+                                        <div class="text-muted mt-1">
+                                            Lesson {{ lesson.order_number }}
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted">
+                                            No lesson linked
+                                        </span>
+                                    {% endif %}
+                                </td>
 
-                            <td>
-                                <strong>{{ question_count }}</strong>
-                                <span class="text-muted">/ 10</span>
-                            </td>
+                                <td>
+                                    <strong>{{ question_count|default(0) }}</strong>
+                                    <span class="text-muted">/ 10</span>
+                                </td>
 
-                            <td>
-                                {% if question_count >= 10 %}
-                                    <span class="ad-badge ad-ready">
-                                        <i class="fas fa-check-circle"></i> Ready
-                                    </span>
-                                {% else %}
-                                    <span class="ad-badge ad-incomplete">
-                                        <i class="fas fa-exclamation-circle"></i> Incomplete
-                                    </span>
-                                {% endif %}
-                            </td>
+                                <td>
+                                    {% if question_count|default(0)|int >= 10 %}
 
-                            <td>
-                                <a href="{{ url_for('assessment_manage', quiz_id=quiz.id) }}"
-                                   class="ad-review">
-                                    <i class="fas fa-cog"></i>
-                                    Manage
-                                </a>
-                            </td>
+                                        <span class="ad-badge ad-ready">
+                                            <i class="fas fa-check-circle"></i>
+                                            Ready
+                                        </span>
 
-                        </tr>
+                                    {% else %}
+
+                                        <span class="ad-badge ad-incomplete">
+                                            <i class="fas fa-exclamation-circle"></i>
+                                            Incomplete
+                                        </span>
+
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <a href="{{ url_for('assessment_manage', quiz_id=quiz.id) }}"
+                                       class="ad-review">
+                                        <i class="fas fa-cog"></i>
+                                        Manage
+                                    </a>
+                                </td>
+
+                            </tr>
 
                         {% else %}
 
-                        <tr>
-                            <td colspan="7" class="ad-empty">
-                                <i class="fas fa-clipboard-list"></i>
-                                <strong>No assessments created yet.</strong>
-                                <div class="mt-2">
-                                    Create an assessment and connect it to a lesson.
-                                </div>
+                            <tr>
+                                <td colspan="7" class="ad-empty">
 
-                               <a href="{{ url_for('assessment_manage', quiz_id=assessment.id) }}"
-                                   class="ad-button ad-button-primary mt-3">
-                                    <i class="fas fa-plus"></i>
-                                    Create Assessment
-                                </a>
-                            </td>
-                        </tr>
+                                    <i class="fas fa-clipboard-list"></i>
+
+                                    <strong>No assessments created yet.</strong>
+
+                                    <div class="mt-2">
+                                        No assessment records are currently available.
+                                    </div>
+
+                                </td>
+                            </tr>
 
                         {% endfor %}
 
@@ -1281,7 +1298,6 @@
             </div>
 
         </section>
-
 
         <!-- =================================
              RECENT STUDENT ATTEMPTS
@@ -1327,70 +1343,78 @@
 
                         {% for attempt in recent_attempts %}
 
-                        <tr>
+                            <tr>
 
-                            <td>{{ loop.index }}</td>
+                                <td>{{ loop.index }}</td>
 
-                            <td>
-                                {% if attempt.student %}
+                                <td>
+                                    {% if attempt.student %}
+
+                                        <strong>
+                                            {{ attempt.student.full_name|default(attempt.student.email, true) }}
+                                        </strong>
+
+                                        <div class="text-muted mt-1">
+                                            {{ attempt.student.email }}
+                                        </div>
+
+                                    {% else %}
+
+                                        Student #{{ attempt.user_id }}
+
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if attempt.lesson %}
+                                        {{ attempt.lesson.title }}
+                                    {% else %}
+                                        Lesson #{{ attempt.lesson_id }}
+                                    {% endif %}
+                                </td>
+
+                                <td>
                                     <strong>
-                                        {{ attempt.student.full_name|default(attempt.student.email, true) }}
+                                        {{ attempt.score|default(0) }}/{{ attempt.total_questions|default(0) }}
                                     </strong>
+                                </td>
 
-                                    <div class="text-muted mt-1">
-                                        {{ attempt.student.email }}
-                                    </div>
-                                {% else %}
-                                    Student #{{ attempt.user_id }}
-                                {% endif %}
-                            </td>
+                                <td>
+                                    {% if attempt.passed %}
 
-                            <td>
-                                {% if attempt.lesson %}
-                                    {{ attempt.lesson.title }}
-                                {% else %}
-                                    Lesson #{{ attempt.lesson_id }}
-                                {% endif %}
-                            </td>
+                                        <span class="ad-badge ad-passed">
+                                            <i class="fas fa-check-circle"></i>
+                                            Passed
+                                        </span>
 
-                            <td>
-                                <strong>
-                                    {{ attempt.score|default(0) }}/{{ attempt.total_questions|default(0) }}
-                                </strong>
-                            </td>
+                                    {% else %}
 
-                            <td>
-                                {% if attempt.passed %}
-                                    <span class="ad-badge ad-passed">
-                                        <i class="fas fa-check-circle"></i>
-                                        Passed
-                                    </span>
-                                {% else %}
-                                    <span class="ad-badge ad-failed">
-                                        <i class="fas fa-times-circle"></i>
-                                        Failed
-                                    </span>
-                                {% endif %}
-                            </td>
+                                        <span class="ad-badge ad-failed">
+                                            <i class="fas fa-times-circle"></i>
+                                            Failed
+                                        </span>
 
-                            <td>
-                                {% if attempt.created_at %}
-                                    {{ attempt.created_at.strftime('%d %b %Y, %H:%M') }}
-                                {% else %}
-                                    -
-                                {% endif %}
-                            </td>
+                                    {% endif %}
+                                </td>
 
-                        </tr>
+                                <td>
+                                    {% if attempt.created_at %}
+                                        {{ attempt.created_at.strftime('%d %b %Y, %H:%M') }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                            </tr>
 
                         {% else %}
 
-                        <tr>
-                            <td colspan="6" class="ad-empty">
-                                <i class="fas fa-inbox"></i>
-                                No student attempts recorded yet.
-                            </td>
-                        </tr>
+                            <tr>
+                                <td colspan="6" class="ad-empty">
+                                    <i class="fas fa-inbox"></i>
+                                    No student attempts recorded yet.
+                                </td>
+                            </tr>
 
                         {% endfor %}
 
@@ -1402,10 +1426,10 @@
 
         </section>
 
-
         <!-- FOOTER -->
 
         <footer class="ad-footer">
+
             <span>
                 <i class="fas fa-shield-alt me-1"></i>
                 SmartLearn Rwanda Academic Management
@@ -1414,6 +1438,7 @@
             <span>
                 Assessment Analytics Dashboard
             </span>
+
         </footer>
 
     </main>
@@ -1421,8 +1446,9 @@
 </div>
 </div>
 
-
-<!-- CHART.JS -->
+<!-- =================================
+     CHART.JS
+================================== -->
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -1481,7 +1507,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-
     /* ASSESSMENT READINESS */
 
     const readinessCanvas = document.getElementById("readinessChart");
@@ -1525,7 +1550,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
     }
-
 
     /* QUESTION COUNTS BY ASSESSMENT */
 
@@ -1571,9 +1595,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 scales: {
                     x: {
                         beginAtZero: true,
+
                         ticks: {
                             precision: 0
                         },
+
                         grid: {
                             color: "#edf1f6"
                         }
@@ -1583,6 +1609,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         grid: {
                             display: false
                         },
+
                         ticks: {
                             font: {
                                 size: 9
@@ -1600,7 +1627,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
     }
-
 
     /* ASSESSMENT TABLE SEARCH */
 
