@@ -8189,36 +8189,27 @@ def teacher_student_learning_progress(student_id):
     )
 
 
+
 @app.route("/teacher/my-teaching")
 @login_required
 def teacher_my_teaching():
 
-    # --------------------------------------------------
     # 1. ACCESS CONTROL
-    # --------------------------------------------------
-
     if current_user.role not in [
         "teacher", "admin", "administrator"
     ]:
         abort(403)
 
-    # --------------------------------------------------
     # 2. GET COURSES
-    # --------------------------------------------------
-
     # Course model does not have teacher_id.
     my_courses = Course.query.order_by(
         Course.id.asc()
     ).all()
 
     course_ids = [course.id for course in my_courses]
-
     total_courses = len(my_courses)
 
-    # --------------------------------------------------
     # 3. GET LESSONS
-    # --------------------------------------------------
-
     lessons = (
         Lesson.query.filter(
             Lesson.course_id.in_(course_ids)
@@ -8227,16 +8218,9 @@ def teacher_my_teaching():
     )
 
     total_lessons = len(lessons)
-
     lesson_ids = [lesson.id for lesson in lessons]
 
-    # --------------------------------------------------
     # 4. GET ALL REGISTERED STUDENTS
-    # --------------------------------------------------
-
-    # Include students even if they have not started
-    # learning or have no Progress records.
-
     students = (
         User.query
         .filter(User.role == "student")
@@ -8246,18 +8230,11 @@ def teacher_my_teaching():
 
     total_students = len(students)
 
-    # --------------------------------------------------
     # 5. BUILD STUDENT LEARNING REPORTS
-    # --------------------------------------------------
-
     student_reports = []
-
     total_completed = 0
 
     for student in students:
-
-        # Count distinct completed lessons belonging
-        # to the available courses.
 
         completed = (
             db.session.query(
@@ -8290,20 +8267,16 @@ def teacher_my_teaching():
 
         total_completed += completed
 
-    student_reports.append({
-    "student": student,
-    "fullname": student.full_name or "Name not available",
-    "student_id": student.id,
-    "completed": completed,
-    "remaining": remaining,
-    "total_lessons": total_lessons,
-    "progress": progress_percentage
-})
-
-    # --------------------------------------------------
+        student_reports.append({
+            "student": student,
+            "fullname": student.full_name or "Name not available",
+            "student_id": student.id,
+            "completed": completed,
+            "remaining": remaining,
+            "total_lessons": total_lessons,
+            "progress": progress_percentage
+        })
     # 6. AVERAGE STUDENT PROGRESS
-    # --------------------------------------------------
-
     average_progress = (
         round(
             sum(
@@ -8315,10 +8288,7 @@ def teacher_my_teaching():
         if total_students > 0 else 0
     )
 
-    # --------------------------------------------------
     # 7. SORT STUDENTS BY PROGRESS
-    # --------------------------------------------------
-
     student_reports.sort(
         key=lambda item: (
             item["progress"],
@@ -8327,25 +8297,18 @@ def teacher_my_teaching():
         reverse=True
     )
 
-    # --------------------------------------------------
     # 8. RENDER TEACHER DASHBOARD
-    # --------------------------------------------------
-
     return render_template(
         "teacher/my_teaching.html",
-
         my_courses=my_courses,
         students=students,
         student_reports=student_reports,
-
         total_courses=total_courses,
         total_lessons=total_lessons,
         total_students=total_students,
         total_completed=total_completed,
-
         average_progress=average_progress
     )
-
 
 @app.route("/admin/users/<int:user_id>/edit", methods=["GET", "POST"])
 @login_required
