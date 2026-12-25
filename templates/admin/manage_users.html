@@ -1,0 +1,1430 @@
+
+{% extends "base.html" %}
+
+{% block title %}User Analytics | SmartLearn Rwanda{% endblock %}
+
+{% block extra_css %}
+<style>
+/* =====================================================
+   SMARTLEARN RWANDA - USER ANALYTICS DASHBOARD
+===================================================== */
+
+.users-dashboard {
+    --blue: #3157d5;
+    --purple: #7655dc;
+    --navy: #101d3a;
+    --muted: #718096;
+    --border: #e8edf5;
+    --surface: #ffffff;
+
+    display: grid;
+    grid-template-columns: 215px minmax(0, 1fr);
+    gap: 20px;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 12px 0 30px;
+    color: #25324b;
+}
+
+/* SIDEBAR */
+
+.users-sidebar {
+    align-self: start;
+    position: sticky;
+    top: 95px;
+    min-height: 650px;
+    padding: 20px 13px;
+    border-radius: 15px;
+    color: white;
+    background: linear-gradient(180deg, #101d3a, #142b55);
+    box-shadow: 0 8px 25px rgba(16, 29, 58, .15);
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px 22px;
+    margin-bottom: 17px;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+}
+
+.sidebar-brand-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: linear-gradient(135deg,#4361ee,#7950e8);
+    font-size: 19px;
+}
+
+.sidebar-brand strong {
+    display: block;
+    color: white;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.sidebar-brand small {
+    color: #a8b8d8;
+    font-size: 9px;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+}
+
+.sidebar-label {
+    display: block;
+    padding: 12px 10px 7px;
+    color: #8da2c8;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    margin-bottom: 5px;
+    border-radius: 8px;
+    color: #d2dcf0;
+    font-size: 11px;
+    font-weight: 650;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.sidebar-link i {
+    width: 17px;
+    font-size: 15px;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    color: white;
+    background: linear-gradient(100deg,#3157d5,#7655dc);
+}
+
+.sidebar-summary {
+    margin-top: 35px;
+    padding: 13px 11px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.08);
+}
+
+.sidebar-summary small {
+    color: #a8b8d8;
+    font-size: 10px;
+}
+
+.sidebar-summary h3 {
+    margin: 5px 0 0;
+    color: white;
+    font-size: 24px;
+    font-weight: 850;
+}
+
+/* MAIN CONTENT */
+
+.users-main {
+    min-width: 0;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.dashboard-header h1 {
+    margin: 0;
+    color: #172554;
+    font-size: 25px;
+    font-weight: 850;
+    letter-spacing: -.7px;
+}
+
+.dashboard-header p {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.header-date {
+    padding: 10px 13px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: white;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+.add-user-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 15px;
+    border-radius: 9px;
+    background: linear-gradient(135deg,#4361ee,#7950e8);
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 5px 14px rgba(67,97,238,.2);
+    transition: .2s ease;
+}
+
+.add-user-btn:hover {
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(67,97,238,.28);
+}
+
+/* KPI CARDS */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.stat-card {
+    position: relative;
+    min-height: 115px;
+    overflow: hidden;
+    padding: 16px;
+    border-radius: 12px;
+    color: white;
+    box-shadow: 0 5px 15px rgba(25,42,75,.09);
+}
+
+.stat-card::after {
+    content: "";
+    position: absolute;
+    width: 85px;
+    height: 85px;
+    right: -17px;
+    bottom: -30px;
+    border: 13px solid rgba(255,255,255,.13);
+    border-radius: 50%;
+}
+
+.stat-card .stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.stat-card small {
+    color: rgba(255,255,255,.88);
+    font-size: 10px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+
+.stat-icon {
+    width: 31px;
+    height: 31px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: rgba(255,255,255,.2);
+    font-size: 16px;
+}
+
+.stat-card h2 {
+    position: relative;
+    z-index: 1;
+    margin: 9px 0 0;
+    color: white;
+    font-size: 27px;
+    font-weight: 850;
+    letter-spacing: -.7px;
+}
+
+.stat-card .stat-caption {
+    position: relative;
+    z-index: 1;
+    display: block;
+    margin-top: 2px;
+    color: rgba(255,255,255,.83);
+    font-size: 9px;
+}
+
+.stat-blue { background: linear-gradient(130deg,#3157d5,#2878d7); }
+.stat-green { background: linear-gradient(130deg,#07865e,#22a879); }
+.stat-yellow { background: linear-gradient(130deg,#d69b05,#efbd23); }
+.stat-purple { background: linear-gradient(130deg,#7042d2,#9360e8); }
+.stat-cyan { background: linear-gradient(130deg,#087f9e,#17a6b9); }
+.stat-orange { background: linear-gradient(130deg,#dc641c,#ef8a35); }
+.stat-red { background: linear-gradient(130deg,#c63d4c,#e15c68); }
+
+/* ANALYTICS PANELS */
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.analytics-panel {
+    min-width: 0;
+    padding: 19px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: white;
+    box-shadow: 0 4px 16px rgba(25,42,75,.035);
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.panel-heading h3 {
+    margin: 0;
+    color: #25324b;
+    font-size: 13px;
+    font-weight: 850;
+}
+
+.panel-heading small {
+    color: #8995a8;
+    font-size: 10px;
+}
+
+/* STATUS OVERVIEW */
+
+.status-row {
+    margin-bottom: 17px;
+}
+
+.status-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 7px;
+    color: #526078;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status-info strong {
+    color: #25324b;
+}
+
+.status-track {
+    width: 100%;
+    height: 9px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #edf0f6;
+}
+
+.status-fill {
+    height: 100%;
+    border-radius: 20px;
+    transition: width .4s ease;
+}
+
+.fill-approved { background: #16a36a; }
+.fill-pending { background: #e4a11b; }
+.fill-rejected { background: #df515c; }
+.fill-students { background: #3157d5; }
+.fill-teachers { background: #7655dc; }
+.fill-admins { background: #159db0; }
+
+/* ROLE SUMMARY */
+
+.role-summary {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 9px;
+}
+
+.role-box {
+    padding: 13px 9px;
+    border: 1px solid #edf0f5;
+    border-radius: 10px;
+    background: #fafbfe;
+    text-align: center;
+}
+
+.role-box i {
+    display: block;
+    margin-bottom: 7px;
+    color: #4361ee;
+    font-size: 19px;
+}
+
+.role-box strong {
+    display: block;
+    color: #25324b;
+    font-size: 19px;
+    font-weight: 850;
+}
+
+.role-box small {
+    color: #8290a5;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+/* USER MANAGEMENT PANEL */
+
+.users-panel {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: white;
+    box-shadow: 0 4px 16px rgba(25,42,75,.035);
+}
+
+.users-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.users-panel-header h3 {
+    margin: 0;
+    color: #25324b;
+    font-size: 14px;
+    font-weight: 850;
+}
+
+.users-panel-header p {
+    margin: 4px 0 0;
+    color: #8995a8;
+    font-size: 10px;
+}
+
+/* FILTERS */
+
+.filter-form {
+    display: grid;
+    grid-template-columns: minmax(180px,2fr) 1fr 1fr auto;
+    gap: 9px;
+    padding: 16px 20px;
+    background: #fbfcff;
+    border-bottom: 1px solid var(--border);
+}
+
+.filter-input,
+.filter-select {
+    width: 100%;
+    min-width: 0;
+    height: 39px;
+    padding: 8px 11px;
+    border: 1px solid #e1e7f0;
+    border-radius: 8px;
+    outline: none;
+    background: white;
+    color: #34415a;
+    font-size: 11px;
+}
+
+.filter-input:focus,
+.filter-select:focus {
+    border-color: #4361ee;
+    box-shadow: 0 0 0 3px rgba(67,97,238,.09);
+}
+
+.filter-search {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #3157d5;
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.filter-search:hover {
+    background: #2444b5;
+}
+
+.clear-filter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 12px;
+    border: 1px solid #e1e7f0;
+    border-radius: 8px;
+    background: white;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* TABLE */
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.users-table {
+    width: 100%;
+    min-width: 1000px;
+    border-collapse: collapse;
+}
+
+.users-table thead th {
+    padding: 13px 14px;
+    background: #f5f7fb;
+    color: #758198;
+    border-bottom: 1px solid var(--border);
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: .6px;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.users-table tbody td {
+    padding: 13px 14px;
+    border-bottom: 1px solid #edf0f5;
+    color: #526078;
+    font-size: 11px;
+    vertical-align: middle;
+}
+
+.users-table tbody tr {
+    transition: .2s ease;
+}
+
+.users-table tbody tr:hover {
+    background: #f8faff;
+}
+
+.users-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.user-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 190px;
+}
+
+.user-avatar {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: linear-gradient(135deg,#e2eaff,#eee5ff);
+    color: #3157d5;
+    font-size: 13px;
+    font-weight: 850;
+    text-transform: uppercase;
+}
+
+.user-name {
+    color: #25324b;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.user-email {
+    margin-top: 3px;
+    color: #8a96a9;
+    font-size: 10px;
+}
+
+.role-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: #eef2ff;
+    color: #3730a3;
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: capitalize;
+}
+
+.role-label.teacher {
+    background: #f2eaff;
+    color: #7042bd;
+}
+
+.role-label.admin,
+.role-label.administrator {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.wallet-value {
+    color: #15966a;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status-approved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+
+.action-buttons form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.action-buttons a,
+.action-buttons button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 9px;
+    border: none;
+    border-radius: 6px;
+    font-size: 9px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.action-buttons a:hover,
+.action-buttons button:hover {
+    transform: translateY(-1px);
+    filter: brightness(.96);
+}
+
+.btn-edit { background: #e0e7ff; color: #3730a3; }
+.btn-approve { background: #dcfce7; color: #166534; }
+.btn-reject { background: #fef3c7; color: #92400e; }
+.btn-delete { background: #fee2e2; color: #991b1b; }
+
+/* EMPTY STATE */
+
+.empty-state {
+    padding: 45px 15px !important;
+    text-align: center;
+}
+
+.empty-state i {
+    display: block;
+    margin-bottom: 10px;
+    color: #a8b4c8;
+    font-size: 35px;
+}
+
+.empty-state strong {
+    display: block;
+    color: #34415a;
+    font-size: 13px;
+}
+
+.empty-state span {
+    color: #8995a8;
+    font-size: 10px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1150px) {
+    .users-dashboard {
+        grid-template-columns: 180px minmax(0,1fr);
+        gap: 13px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .filter-form {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media(max-width:850px) {
+    .users-dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .users-sidebar {
+        position: static;
+        min-height: auto;
+        padding: 12px;
+    }
+
+    .sidebar-brand {
+        padding-bottom: 12px;
+        margin-bottom: 10px;
+    }
+
+    .sidebar-label,
+    .sidebar-summary {
+        display: none;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .sidebar-link {
+        margin: 0;
+        padding: 9px 11px;
+    }
+
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:550px) {
+    .dashboard-header {
+        align-items: flex-start;
+    }
+
+    .dashboard-header h1 {
+        font-size: 21px;
+    }
+
+    .header-actions {
+        width: 100%;
+    }
+
+    .header-date {
+        display: none;
+    }
+
+    .add-user-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 9px;
+    }
+
+    .stat-card {
+        min-height: 105px;
+        padding: 12px;
+    }
+
+    .stat-card h2 {
+        font-size: 23px;
+    }
+
+    .stat-card small {
+        font-size: 9px;
+    }
+
+    .filter-form {
+        grid-template-columns: 1fr;
+        padding: 13px;
+    }
+
+    .users-panel-header {
+        padding: 15px;
+    }
+
+    .analytics-panel {
+        padding: 15px;
+    }
+
+    .role-summary {
+        gap: 6px;
+    }
+
+    .role-box {
+        padding: 11px 5px;
+    }
+
+    .sidebar-link {
+        font-size: 10px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+{% set total_count = total_users|default(0)|int %}
+{% set student_count = total_students|default(0)|int %}
+{% set teacher_count = total_teachers|default(0)|int %}
+{% set admin_count = total_admins|default(0)|int %}
+{% set pending_count = pending_users|default(0)|int %}
+{% set approved_count = approved_users|default(0)|int %}
+{% set rejected_count = rejected_users|default(0)|int %}
+{% set denominator = total_count if total_count > 0 else 1 %}
+
+<div class="users-dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="users-sidebar">
+
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-icon">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+
+            <div>
+                <strong>SmartLearn Rwanda</strong>
+                <small>User Analytics</small>
+            </div>
+        </div>
+
+        <span class="sidebar-label">User Management</span>
+
+        <nav class="sidebar-nav">
+
+            <a href="#overview" class="sidebar-link active">
+                <i class="bi bi-grid-1x2-fill"></i>
+                Overview
+            </a>
+
+            <a href="#users-list" class="sidebar-link">
+                <i class="bi bi-people"></i>
+                All Users
+            </a>
+
+            <a href="#status-overview" class="sidebar-link">
+                <i class="bi bi-pie-chart"></i>
+                Account Status
+            </a>
+
+            <a href="#role-overview" class="sidebar-link">
+                <i class="bi bi-person-badge"></i>
+                User Roles
+            </a>
+
+            <a href="{{ url_for('admin_add_user') }}"
+               class="sidebar-link">
+                <i class="bi bi-person-plus"></i>
+                Add New User
+            </a>
+
+        </nav>
+
+        <div class="sidebar-summary">
+            <small>Total Registered Accounts</small>
+            <h3>{{ total_count }}</h3>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN DASHBOARD -->
+
+    <main class="users-main">
+
+        <!-- HEADER -->
+
+        <div class="dashboard-header" id="overview">
+
+            <div>
+                <h1>User Analytics Dashboard</h1>
+                <p>Overview of SmartLearn Rwanda users and account registrations.</p>
+            </div>
+
+            <div class="header-actions">
+
+                <span class="header-date">
+                    <i class="bi bi-calendar3"></i>
+                    User Management
+                </span>
+
+                <a href="{{ url_for('admin_add_user') }}"
+                   class="add-user-btn">
+                    <i class="bi bi-person-plus-fill"></i>
+                    Add New User
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- KPI STATISTICS -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card stat-blue">
+                <div class="stat-top">
+                    <small>Total Users</small>
+                    <span class="stat-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </span>
+                </div>
+                <h2>{{ total_count }}</h2>
+                <span class="stat-caption">All registered accounts</span>
+            </div>
+
+            <div class="stat-card stat-green">
+                <div class="stat-top">
+                    <small>Students</small>
+                    <span class="stat-icon">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </span>
+                </div>
+                <h2>{{ student_count }}</h2>
+                <span class="stat-caption">Student accounts</span>
+            </div>
+
+            <div class="stat-card stat-yellow">
+                <div class="stat-top">
+                    <small>Teachers</small>
+                    <span class="stat-icon">
+                        <i class="bi bi-person-workspace"></i>
+                    </span>
+                </div>
+                <h2>{{ teacher_count }}</h2>
+                <span class="stat-caption">Teaching accounts</span>
+            </div>
+
+            <div class="stat-card stat-purple">
+                <div class="stat-top">
+                    <small>Administrators</small>
+                    <span class="stat-icon">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </span>
+                </div>
+                <h2>{{ admin_count }}</h2>
+                <span class="stat-caption">Platform administrators</span>
+            </div>
+
+            <div class="stat-card stat-orange">
+                <div class="stat-top">
+                    <small>Pending Approval</small>
+                    <span class="stat-icon">
+                        <i class="bi bi-hourglass-split"></i>
+                    </span>
+                </div>
+                <h2>{{ pending_count }}</h2>
+                <span class="stat-caption">Awaiting administrator review</span>
+            </div>
+
+            <div class="stat-card stat-cyan">
+                <div class="stat-top">
+                    <small>Approved Accounts</small>
+                    <span class="stat-icon">
+                        <i class="bi bi-patch-check-fill"></i>
+                    </span>
+                </div>
+                <h2>{{ approved_count }}</h2>
+                <span class="stat-caption">Approved registrations</span>
+            </div>
+
+            <div class="stat-card stat-red">
+                <div class="stat-top">
+                    <small>Rejected Accounts</small>
+                    <span class="stat-icon">
+                        <i class="bi bi-person-x-fill"></i>
+                    </span>
+                </div>
+                <h2>{{ rejected_count }}</h2>
+                <span class="stat-caption">Rejected registrations</span>
+            </div>
+
+        </section>
+
+
+        <!-- ANALYTICS -->
+
+        <section class="analytics-grid">
+
+            <!-- ACCOUNT STATUS -->
+
+            <div class="analytics-panel" id="status-overview">
+
+                <div class="panel-heading">
+                    <h3>Account Status Overview</h3>
+                    <small>Registration distribution</small>
+                </div>
+
+                <div class="status-row">
+
+                    <div class="status-info">
+                        <span>Approved Accounts</span>
+                        <strong>
+                            {{ approved_count }}
+                            ({{ ((approved_count / denominator) * 100)|round|int }}%)
+                        </strong>
+                    </div>
+
+                    <div class="status-track">
+                        <div class="status-fill fill-approved"
+                             style="width: {{ (approved_count / denominator * 100)|round(2) }}%">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="status-row">
+
+                    <div class="status-info">
+                        <span>Pending Approval</span>
+                        <strong>
+                            {{ pending_count }}
+                            ({{ ((pending_count / denominator) * 100)|round|int }}%)
+                        </strong>
+                    </div>
+
+                    <div class="status-track">
+                        <div class="status-fill fill-pending"
+                             style="width: {{ (pending_count / denominator * 100)|round(2) }}%">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="status-row">
+
+                    <div class="status-info">
+                        <span>Rejected Accounts</span>
+                        <strong>
+                            {{ rejected_count }}
+                            ({{ ((rejected_count / denominator) * 100)|round|int }}%)
+                        </strong>
+                    </div>
+
+                    <div class="status-track">
+                        <div class="status-fill fill-rejected"
+                             style="width: {{ (rejected_count / denominator * 100)|round(2) }}%">
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ROLE ANALYSIS -->
+
+            <div class="analytics-panel" id="role-overview">
+
+                <div class="panel-heading">
+                    <h3>User Role Distribution</h3>
+                    <small>Accounts by role</small>
+                </div>
+
+                <div class="role-summary">
+
+                    <div class="role-box">
+                        <i class="bi bi-mortarboard-fill"></i>
+                        <strong>{{ student_count }}</strong>
+                        <small>STUDENTS</small>
+                    </div>
+
+                    <div class="role-box">
+                        <i class="bi bi-person-workspace"></i>
+                        <strong>{{ teacher_count }}</strong>
+                        <small>TEACHERS</small>
+                    </div>
+
+                    <div class="role-box">
+                        <i class="bi bi-shield-lock-fill"></i>
+                        <strong>{{ admin_count }}</strong>
+                        <small>ADMINS</small>
+                    </div>
+
+                </div>
+
+                <div style="margin-top:22px;">
+
+                    <div class="status-row">
+
+                        <div class="status-info">
+                            <span>Students</span>
+                            <strong>{{ student_count }}</strong>
+                        </div>
+
+                        <div class="status-track">
+                            <div class="status-fill fill-students"
+                                 style="width: {{ (student_count / denominator * 100)|round(2) }}%">
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="status-row">
+
+                        <div class="status-info">
+                            <span>Teachers</span>
+                            <strong>{{ teacher_count }}</strong>
+                        </div>
+
+                        <div class="status-track">
+                            <div class="status-fill fill-teachers"
+                                 style="width: {{ (teacher_count / denominator * 100)|round(2) }}%">
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="status-row" style="margin-bottom:0;">
+
+                        <div class="status-info">
+                            <span>Administrators</span>
+                            <strong>{{ admin_count }}</strong>
+                        </div>
+
+                        <div class="status-track">
+                            <div class="status-fill fill-admins"
+                                 style="width: {{ (admin_count / denominator * 100)|round(2) }}%">
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- USER MANAGEMENT TABLE -->
+
+        <section class="users-panel" id="users-list">
+
+            <div class="users-panel-header">
+
+                <div>
+                    <h3>Registered Users</h3>
+                    <p>Search, review and manage platform accounts.</p>
+                </div>
+
+                <span class="header-date">
+                    {{ users|length }} displayed
+                </span>
+
+            </div>
+
+
+            <!-- SEARCH AND FILTER -->
+
+            <form method="GET"
+                  action="{{ url_for('admin_manage_users') }}"
+                  class="filter-form">
+
+                <input
+                    type="text"
+                    name="search"
+                    class="filter-input"
+                    placeholder="Search by name or email..."
+                    value="{{ search|default('') }}"
+                >
+
+                <select name="role" class="filter-select">
+
+                    <option value="">All Roles</option>
+
+                    <option value="student"
+                        {% if role_filter|default('') == 'student' %}selected{% endif %}>
+                        Student
+                    </option>
+
+                    <option value="teacher"
+                        {% if role_filter|default('') == 'teacher' %}selected{% endif %}>
+                        Teacher
+                    </option>
+
+                    <option value="admin"
+                        {% if role_filter|default('') == 'admin' %}selected{% endif %}>
+                        Admin
+                    </option>
+
+                    <option value="administrator"
+                        {% if role_filter|default('') == 'administrator' %}selected{% endif %}>
+                        Administrator
+                    </option>
+
+                </select>
+
+                <select name="status" class="filter-select">
+
+                    <option value="">All Statuses</option>
+
+                    <option value="pending"
+                        {% if status_filter|default('') == 'pending' %}selected{% endif %}>
+                        Pending
+                    </option>
+
+                    <option value="approved"
+                        {% if status_filter|default('') == 'approved' %}selected{% endif %}>
+                        Approved
+                    </option>
+
+                    <option value="rejected"
+                        {% if status_filter|default('') == 'rejected' %}selected{% endif %}>
+                        Rejected
+                    </option>
+
+                </select>
+
+                <div style="display:flex;gap:7px;">
+
+                    <button type="submit" class="filter-search">
+                        <i class="bi bi-search"></i>
+                        Search
+                    </button>
+
+                    <a href="{{ url_for('admin_manage_users') }}"
+                       class="clear-filter">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+
+                </div>
+
+            </form>
+
+
+            <!-- USERS TABLE -->
+
+            <div class="table-responsive">
+
+                <table class="users-table">
+
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Class</th>
+                            <th>Wallet</th>
+                            <th>Account Status</th>
+                            <th>Registration Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for user in users %}
+
+                        {% set account_status = (user.account_status or 'approved')|lower %}
+                        {% set role_name = (user.role or '')|lower %}
+
+                        <tr>
+
+                            <td>
+
+                                <div class="user-identity">
+
+                                    <div class="user-avatar">
+                                        {{ user.full_name[:1] if user.full_name else 'U' }}
+                                    </div>
+
+                                    <div>
+                                        <div class="user-name">
+                                            {{ user.full_name }}
+                                        </div>
+
+                                        <div class="user-email">
+                                            {{ user.email }}
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>
+                                <span class="role-label {{ role_name }}">
+                                    {{ user.role|capitalize }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ user.grade or 'N/A' }}
+                            </td>
+
+                            <td class="wallet-value">
+                                {{ user.formatted_wallet_balance }}
+                            </td>
+
+                            <td>
+                                <span class="status status-{{ account_status }}">
+                                    {{ account_status }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ user.created_at.strftime('%d %b %Y') if user.created_at else 'N/A' }}
+                            </td>
+
+                            <td>
+
+                                <div class="action-buttons">
+
+                                    <a href="{{ url_for('edit_user', user_id=user.id) }}"
+                                       class="btn-edit">
+                                        <i class="bi bi-pencil-square"></i>
+                                        Edit
+                                    </a>
+
+
+                                    {% if account_status == 'pending' %}
+
+                                    <form method="POST"
+                                          action="{{ url_for('approve_user', user_id=user.id) }}"
+                                          onsubmit="return confirm('Approve this account?');">
+
+                                        <input type="hidden"
+                                               name="csrf_token"
+                                               value="{{ csrf_token() }}">
+
+                                        <button type="submit" class="btn-approve">
+                                            <i class="bi bi-check-circle"></i>
+                                            Approve
+                                        </button>
+
+                                    </form>
+
+
+                                    <form method="POST"
+                                          action="{{ url_for('reject_user', user_id=user.id) }}"
+                                          onsubmit="return confirm('Reject this account?');">
+
+                                        <input type="hidden"
+                                               name="csrf_token"
+                                               value="{{ csrf_token() }}">
+
+                                        <button type="submit" class="btn-reject">
+                                            <i class="bi bi-x-circle"></i>
+                                            Reject
+                                        </button>
+
+                                    </form>
+
+                                    {% endif %}
+
+
+                                    {% if user.id != current_user.id %}
+
+                                    <form method="POST"
+                                          action="{{ url_for('delete_user', user_id=user.id) }}"
+                                          onsubmit="return confirm('Delete this user? This is allowed only when the account has no protected records.');">
+
+                                        <input type="hidden"
+                                               name="csrf_token"
+                                               value="{{ csrf_token() }}">
+
+                                        <button type="submit" class="btn-delete">
+                                            <i class="bi bi-trash"></i>
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7" class="empty-state">
+
+                                <i class="bi bi-people"></i>
+
+                                <strong>No users found</strong>
+
+                                <span>
+                                    Try changing your search or filter criteria.
+                                </span>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

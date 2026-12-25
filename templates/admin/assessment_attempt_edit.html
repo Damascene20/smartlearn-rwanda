@@ -1,0 +1,713 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Assessment Attempt | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+/* ==========================================
+   SMARTLEARN RWANDA
+   MODERN EDIT ASSESSMENT ATTEMPT
+========================================== */
+
+.edit-attempt-page {
+    --primary: #4361ee;
+    --secondary: #7950e8;
+    --dark: #172033;
+    --text: #26344b;
+    --muted: #718096;
+    --border: #e3e9f2;
+
+    width: 100%;
+    max-width: 1050px;
+    margin: 35px auto 55px;
+    padding: 0 22px;
+    font-family: "DM Sans", "Segoe UI", sans-serif;
+    color: var(--text);
+}
+
+/* PAGE HEADING */
+.edit-page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.heading-content h2 {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    color: var(--dark);
+    margin: 0 0 8px;
+}
+
+.heading-content p {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin: 0;
+}
+
+.heading-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #edf1ff;
+    color: #4059c9;
+    border: 1px solid #dce4ff;
+    border-radius: 30px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+/* MAIN CARD */
+.edit-attempt-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 12px 38px rgba(25, 39, 67, 0.09);
+}
+
+/* DARK HEADER */
+.edit-attempt-header {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(115deg, #172033 0%, #263a5c 65%, #344b79 100%);
+    padding: 30px 34px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.edit-attempt-header::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border: 35px solid rgba(255,255,255,0.045);
+    border-radius: 50%;
+    right: -65px;
+    top: -125px;
+}
+
+.edit-header-icon {
+    width: 58px;
+    height: 58px;
+    min-width: 58px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #4361ee, #7950e8);
+    color: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    box-shadow: 0 7px 18px rgba(67, 97, 238, .3);
+}
+
+.edit-header-text {
+    position: relative;
+    z-index: 1;
+}
+
+.edit-attempt-header h4 {
+    color: #ffffff;
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0 0 7px;
+}
+
+.edit-attempt-header p {
+    color: #cbd5e1;
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+/* CARD BODY */
+.edit-attempt-body {
+    padding: 34px;
+}
+
+/* SECTION TITLES */
+.edit-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #26344b;
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0 0 20px;
+}
+
+.section-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #edf1ff;
+    color: var(--primary);
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 15px;
+}
+
+/* STUDENT INFORMATION GRID */
+.student-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.info-item {
+    position: relative;
+    min-width: 0;
+    background: #f8faff;
+    border: 1px solid #e8edf6;
+    border-radius: 13px;
+    padding: 20px;
+    transition: all .2s ease;
+}
+
+.info-item:hover {
+    border-color: #cbd7ff;
+    background: #f5f7ff;
+    transform: translateY(-2px);
+}
+
+.info-label {
+    display: block;
+    color: #7b899e;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    margin-bottom: 10px;
+}
+
+.info-value {
+    color: #25324a;
+    font-size: 16px;
+    font-weight: 750;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* CURRENT RESULT */
+.result-highlight {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.result-score {
+    color: #4361ee;
+    font-size: 27px;
+    font-weight: 850;
+    letter-spacing: -1px;
+}
+
+/* STATUS BADGES */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.status-passed {
+    color: #087443;
+    background: #dcf8e9;
+    border: 1px solid #b9edce;
+}
+
+.status-failed {
+    color: #bd3030;
+    background: #fee8e8;
+    border: 1px solid #f7cccc;
+}
+
+/* DIVIDER */
+.edit-divider {
+    border: 0;
+    border-top: 1px solid #e8edf4;
+    margin: 32px 0;
+}
+
+/* FORM SECTION */
+.edit-form-section {
+    background: #fbfcff;
+    border: 1px solid #e9edf5;
+    border-radius: 15px;
+    padding: 25px;
+}
+
+.edit-form-group {
+    margin-bottom: 23px;
+}
+
+.edit-form-group:last-child {
+    margin-bottom: 0;
+}
+
+.edit-form-group label {
+    display: block;
+    color: #344258;
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.edit-form-control {
+    display: block;
+    width: 100%;
+    min-height: 51px;
+    padding: 12px 15px;
+    border: 1px solid #dce3ed;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #25324a;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 650;
+    outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.edit-form-control:hover {
+    border-color: #b9c7e0;
+}
+
+.edit-form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(67, 97, 238, .12);
+}
+
+.edit-form-control[readonly] {
+    background: #edf1f6;
+    color: #64748b;
+    border-color: #e1e6ee;
+    cursor: not-allowed;
+}
+
+.edit-help-text {
+    display: block;
+    color: #8190a5;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 9px;
+}
+
+/* INFORMATION NOTICE */
+.edit-notice {
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+    padding: 17px 19px;
+    background: #eef3ff;
+    border: 1px solid #d9e3ff;
+    border-left: 4px solid #4361ee;
+    border-radius: 11px;
+    color: #425783;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 25px 0;
+}
+
+.edit-notice > i {
+    color: #4361ee;
+    font-size: 19px;
+    margin-top: 2px;
+}
+
+.edit-notice strong {
+    display: block;
+    color: #304b91;
+    font-size: 14px;
+    margin-bottom: 3px;
+}
+
+/* ACTION BUTTONS */
+.edit-actions {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    flex-wrap: wrap;
+    padding-top: 5px;
+}
+
+.edit-btn {
+    min-height: 49px;
+    padding: 12px 23px;
+    border: none;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.edit-btn-primary {
+    color: #ffffff;
+    background: linear-gradient(110deg, #4361ee, #7950e8);
+    box-shadow: 0 6px 15px rgba(67, 97, 238, .22);
+}
+
+.edit-btn-primary:hover {
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 9px 20px rgba(67, 97, 238, .3);
+}
+
+.edit-btn-secondary {
+    color: #43516a;
+    background: #edf1f6;
+    border: 1px solid #e1e6ee;
+}
+
+.edit-btn-secondary:hover {
+    color: #25324a;
+    background: #dfe5ee;
+    transform: translateY(-2px);
+}
+
+/* BOTTOM NOTE */
+.edit-footer-note {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #8793a5;
+    font-size: 12px;
+    margin-top: 22px;
+}
+
+.edit-footer-note i {
+    color: #4361ee;
+}
+
+/* TABLET */
+@media (max-width: 768px) {
+    .edit-attempt-page {
+        margin-top: 25px;
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .heading-content h2 {
+        font-size: 26px;
+    }
+
+    .edit-attempt-header {
+        padding: 25px;
+    }
+
+    .edit-attempt-body {
+        padding: 25px;
+    }
+
+    .edit-form-section {
+        padding: 20px;
+    }
+}
+
+/* MOBILE */
+@media (max-width: 560px) {
+    .edit-attempt-page {
+        margin-top: 18px;
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .edit-page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .heading-content h2 {
+        font-size: 23px;
+    }
+
+    .heading-content p {
+        font-size: 14px;
+    }
+
+    .edit-attempt-header {
+        padding: 21px 18px;
+        gap: 13px;
+    }
+
+    .edit-header-icon {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        font-size: 20px;
+    }
+
+    .edit-attempt-header h4 {
+        font-size: 17px;
+    }
+
+    .edit-attempt-header p {
+        font-size: 12px;
+    }
+
+    .edit-attempt-body {
+        padding: 20px 16px;
+    }
+
+    .student-info-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .info-item {
+        padding: 17px;
+    }
+
+    .edit-section-title {
+        font-size: 15px;
+    }
+
+    .edit-form-section {
+        padding: 17px;
+    }
+
+    .edit-form-control {
+        font-size: 15px;
+    }
+
+    .edit-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .edit-btn {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="edit-attempt-page">
+
+    <!-- PAGE HEADING -->
+    <div class="edit-page-heading">
+
+        <div class="heading-content">
+            <h2>Edit Assessment Attempt</h2>
+            <p>Review and correct a student's recorded assessment result.</p>
+        </div>
+
+        <div class="heading-label">
+            <i class="fas fa-shield-alt"></i>
+            Administrator Panel
+        </div>
+
+    </div>
+
+    <div class="edit-attempt-card">
+
+        <!-- CARD HEADER -->
+        <div class="edit-attempt-header">
+
+            <div class="edit-header-icon">
+                <i class="fas fa-edit"></i>
+            </div>
+
+            <div class="edit-header-text">
+                <h4>Assessment Result Management</h4>
+                <p>Update the recorded result for this assessment attempt.</p>
+            </div>
+
+        </div>
+
+        <!-- CARD BODY -->
+        <div class="edit-attempt-body">
+
+            <!-- STUDENT INFORMATION -->
+            <h5 class="edit-section-title">
+                <span class="section-icon">
+                    <i class="fas fa-user-graduate"></i>
+                </span>
+                Student Assessment Information
+            </h5>
+
+            <div class="student-info-grid">
+
+                <div class="info-item">
+                    <span class="info-label">Student</span>
+                    <div class="info-value">
+                        {{ attempt.student.full_name }}
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Lesson</span>
+                    <div class="info-value">
+                        {{ attempt.lesson.title }}
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Current Result</span>
+                    <div class="result-highlight">
+                        <span class="result-score">
+                            {{ attempt.correct_answers }}/{{ attempt.total_questions }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Current Status</span>
+
+                    {% if attempt.passed %}
+                        <span class="status-badge status-passed">
+                            <i class="fas fa-check-circle"></i>
+                            Passed
+                        </span>
+                    {% else %}
+                        <span class="status-badge status-failed">
+                            <i class="fas fa-times-circle"></i>
+                            Failed
+                        </span>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <hr class="edit-divider">
+
+            <!-- EDIT RESULT -->
+            <h5 class="edit-section-title">
+                <span class="section-icon">
+                    <i class="fas fa-sliders-h"></i>
+                </span>
+                Correct Assessment Result
+            </h5>
+
+            <div class="edit-form-section">
+
+                <form method="POST">
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <!-- CORRECT ANSWERS -->
+                    <div class="edit-form-group">
+
+                        <label for="correct_answers">
+                            <i class="fas fa-check-circle me-1"></i>
+                            Correct Answers
+                        </label>
+
+                        <input
+                            type="number"
+                            id="correct_answers"
+                            name="correct_answers"
+                            class="edit-form-control"
+                            min="0"
+                            max="{{ attempt.total_questions }}"
+                            value="{{ attempt.correct_answers }}"
+                            required
+                        >
+
+                        <small class="edit-help-text">
+                            Enter a value between 0 and
+                            {{ attempt.total_questions }}.
+                        </small>
+
+                    </div>
+
+                    <!-- TOTAL QUESTIONS -->
+                    <div class="edit-form-group">
+
+                        <label for="total_questions">
+                            <i class="fas fa-list-ol me-1"></i>
+                            Total Questions
+                        </label>
+
+                        <input
+                            type="number"
+                            id="total_questions"
+                            class="edit-form-control"
+                            value="{{ attempt.total_questions }}"
+                            readonly
+                        >
+
+                        <small class="edit-help-text">
+                            The total number of questions cannot be changed here.
+                        </small>
+
+                    </div>
+
+                    <!-- ADMIN NOTICE -->
+                    <div class="edit-notice">
+
+                        <i class="fas fa-info-circle"></i>
+
+                        <div>
+                            <strong>Administrator Notice</strong>
+                            Saving changes updates the selected student's
+                            recorded assessment score and pass status.
+                            The existing attempt record is retained.
+                        </div>
+
+                    </div>
+
+                    <!-- BUTTONS -->
+                    <div class="edit-actions">
+
+                        <button
+                            type="submit"
+                            class="edit-btn edit-btn-primary"
+                        >
+                            <i class="fas fa-save"></i>
+                            Save Changes
+                        </button>
+
+                        <a
+                            href="{{ url_for(
+                                'assessment_attempt_detail',
+                                attempt_id=attempt.id
+                            ) }}"
+                            class="edit-btn edit-btn-secondary"
+                        >
+                            <i class="fas fa-arrow-left"></i>
+                            Cancel
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            <div class="edit-footer-note">
+                <i class="fas fa-lock"></i>
+                This page is intended for authorised administrators only.
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

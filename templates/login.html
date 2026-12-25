@@ -19,14 +19,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 45px 18px;
+    padding: 40px 18px;
     position: relative;
     overflow: hidden;
     background: #f5f7ff;
     font-family: "Inter", "DM Sans", sans-serif;
 }
 
-/* Animated background */
 .login2026::before,
 .login2026::after {
     content: "";
@@ -67,7 +66,8 @@
     z-index: 2;
 }
 
-/* LEFT SIDE */
+/* LEFT BRANDING PANEL */
+
 .login-visual {
     padding: 55px 48px;
     background:
@@ -188,6 +188,7 @@
 .visual-feature i {
     width: 37px;
     height: 37px;
+    min-width: 37px;
     border-radius: 11px;
     background: rgba(255,255,255,.15);
     display: flex;
@@ -201,12 +202,14 @@
     margin-top: 45px;
 }
 
-/* RIGHT SIDE */
+/* RIGHT LOGIN PANEL */
+
 .login-form-side {
     padding: 60px 52px;
     display: flex;
     justify-content: center;
     flex-direction: column;
+    min-width: 0;
 }
 
 .form-top-label {
@@ -240,8 +243,18 @@
     color: var(--muted);
     font-size: 14px;
     line-height: 1.7;
-    margin-bottom: 34px;
+    margin-bottom: 30px;
 }
+
+/* FLASH MESSAGES */
+
+.login-flash {
+    border-radius: 12px;
+    font-size: 13px;
+    margin-bottom: 17px;
+}
+
+/* FORM FIELDS */
 
 .login-field {
     margin-bottom: 23px;
@@ -257,6 +270,7 @@
 
 .input-box {
     position: relative;
+    width: 100%;
 }
 
 .input-box > .input-icon {
@@ -267,6 +281,7 @@
     color: #94a3b8;
     font-size: 16px;
     pointer-events: none;
+    z-index: 2;
 }
 
 .login-input {
@@ -274,7 +289,7 @@
     height: 57px;
     border: 1.5px solid var(--border);
     border-radius: 14px;
-    padding: 0 48px;
+    padding: 0 95px 0 48px;
     background: #f9faff;
     color: var(--dark);
     font-size: 14px;
@@ -292,7 +307,8 @@
     box-shadow: 0 0 0 4px rgba(67,97,238,.10);
 }
 
-/* VISIBLE PASSWORD BUTTON */
+/* SHOW / HIDE PASSWORD */
+
 .password-toggle {
     position: absolute;
     right: 10px;
@@ -300,16 +316,19 @@
     transform: translateY(-50%);
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
+    min-width: 70px;
     border: none;
     background: #edf1ff;
     color: #3157d5;
     border-radius: 9px;
-    padding: 8px 10px;
-    font-size: 11px;
+    padding: 9px 10px;
+    font-size: 12px;
     font-weight: 800;
     cursor: pointer;
     transition: .2s ease;
+    z-index: 3;
 }
 
 .password-toggle:hover {
@@ -323,8 +342,10 @@
 }
 
 .password-toggle i {
-    font-size: 13px;
+    font-size: 14px;
 }
+
+/* LOGIN OPTIONS */
 
 .login-options {
     display: flex;
@@ -360,6 +381,8 @@
     text-decoration: underline;
 }
 
+/* LOGIN BUTTON */
+
 .login-button {
     width: 100%;
     height: 57px;
@@ -389,6 +412,8 @@
     transform: none;
 }
 
+/* REGISTER */
+
 .login-register {
     text-align: center;
     margin-top: 30px;
@@ -407,6 +432,8 @@
     text-decoration: underline;
 }
 
+/* SECURITY MESSAGE */
+
 .login-security {
     display: flex;
     align-items: center;
@@ -421,13 +448,8 @@
     color: #16a34a;
 }
 
-.login-flash {
-    border-radius: 12px;
-    font-size: 13px;
-    margin-bottom: 17px;
-}
-
 /* RESPONSIVE */
+
 @media(max-width: 850px) {
     .login-layout {
         max-width: 530px;
@@ -492,10 +514,11 @@
 }
 
 @media(prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
+    .login2026 *,
+    .login2026 *::before,
+    .login2026 *::after {
         transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
     }
 }
 </style>
@@ -526,7 +549,7 @@
                 </div>
 
                 <div class="visual-tag">
-                    <i class="fas fa-sparkles"></i>
+                    <i class="fas fa-star"></i>
                     THE FUTURE OF LEARNING
                 </div>
 
@@ -693,7 +716,6 @@
                         id="loginButton">
 
                     <i class="fas fa-arrow-right-to-bracket"></i>
-
                     <span>Sign In to SmartLearn</span>
 
                 </button>
@@ -727,7 +749,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let submitted = false;
 
-    /* SHOW / HIDE PASSWORD */
+    // SHOW / HIDE PASSWORD
     if (password && toggle) {
 
         toggle.addEventListener("click", function () {
@@ -753,7 +775,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    /* PREVENT DOUBLE SUBMISSION */
+    // PREVENT DOUBLE SUBMISSION
     if (form) {
 
         form.addEventListener("submit", function (event) {
@@ -778,7 +800,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    /* FOCUS EMAIL FIELD */
+    // FOCUS EMAIL FIELD
     const email = document.getElementById("email");
 
     if (email && !email.value) {

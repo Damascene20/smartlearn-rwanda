@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Student Dashboard | SmartLearn Rwanda{% endblock %}
@@ -6,1175 +5,1293 @@
 {% block content %}
 
 {% set safe_courses = courses|default([], true) %}
+{% set safe_meetings = video_meetings|default([], true) %}
+{% set safe_questions = teacher_support_requests|default([], true) %}
+{% set safe_payments = recent_payments|default([], true) %}
+
 {% set completed = completed_count|default(completed_lessons|default(0, true), true)|int %}
 {% set total = total_lessons|default(0, true)|int %}
 {% set progress = progress_percent|default(0, true)|int %}
 {% set progress = [[progress, 100]|min, 0]|max %}
 {% set remaining = remaining_lessons|default([total - completed, 0]|max, true)|int %}
+
 {% set certificate_count = completed %}
 {% set certificate_progress = [[certificate_count * 10, 100]|min, 0]|max %}
+
 {% set wallet_balance = wallet_balance|default(current_user.wallet_balance|default(0, true), true)|float %}
-{% set recent_payments = recent_payments|default([], true) %}
 {% set learning_coins = learning_coins|default(current_user.coins|default(0, true), true)|int %}
+
+{% set pending_meeting_count = pending_meetings|default(0, true)|int %}
+{% set pending_question_count = pending_questions|default(0, true)|int %}
+{% set answered_question_count = answered_questions|default(0, true)|int %}
 
 <style>
 :root {
-    --primary: #4361ee;
-    --primary-dark: #3151cf;
-    --purple: #7655dc;
-    --dark: #172554;
-    --text: #334155;
-    --muted: #718096;
-    --border: #e8edf5;
-    --background: #f5f7fc;
-    --white: #ffffff;
-    --success: #16a34a;
-    --warning: #d97706;
-    --danger: #dc2626;
-    --radius: 18px;
+    --sd-primary: #4361ee;
+    --sd-primary-dark: #304bc4;
+    --sd-purple: #7950e8;
+    --sd-navy: #172554;
+    --sd-text: #334155;
+    --sd-muted: #718096;
+    --sd-border: #e5eaf3;
+    --sd-background: #f3f6fc;
+    --sd-white: #ffffff;
+    --sd-green: #16a34a;
+    --sd-orange: #d97706;
+    --sd-red: #dc2626;
+    --sd-radius: 16px;
 }
 
-.student-dashboard {
-    max-width: 1450px;
-    margin: auto;
-    padding: 28px 20px 45px;
-    color: var(--text);
-    background: var(--background);
-    font-family: inherit;
-}
-
-/* GLOBAL */
+.student-dashboard,
 .student-dashboard * {
     box-sizing: border-box;
 }
 
-.dashboard-header,
-.wallet-top,
-.section-heading,
-.payment-heading,
-.payment-history-header,
-.course-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
+.student-dashboard {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 22px;
+    color: var(--sd-text);
+    background: var(--sd-background);
+    min-height: 100vh;
 }
 
-.dashboard-header {
-    margin-bottom: 28px;
-}
-
-.dashboard-header h1 {
-    font-size: clamp(25px, 3vw, 34px);
-    font-weight: 900;
-    color: var(--dark);
-    margin: 0;
-    letter-spacing: -.7px;
-}
-
-.dashboard-header p {
-    margin: 8px 0 0;
-    color: var(--muted);
-    font-size: 14px;
-}
-
-.header-actions {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    flex-wrap: wrap;
-}
-
-.coins-box {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 13px 19px;
-    border-radius: 15px;
-    background: linear-gradient(135deg, #3157d5, #7655dc);
-    color: white;
-    box-shadow: 0 8px 20px rgba(49,87,213,.18);
-}
-
-.coins-icon {
-    font-size: 26px;
-}
-
-.coins-box small {
-    display: block;
-    opacity: .85;
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.coins-box strong {
-    display: block;
-    font-size: 21px;
-    margin-top: 3px;
-}
-
-/* COMMON CARDS */
-.dashboard-card {
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: 0 5px 20px rgba(15,23,42,.035);
-}
-
-.section-heading {
-    margin-bottom: 21px;
-}
-
-.section-heading h2 {
-    color: var(--dark);
-    font-size: 20px;
-    font-weight: 850;
-    margin: 0;
-}
-
-.section-heading p {
-    color: var(--muted);
-    font-size: 13px;
-    margin: 5px 0 0;
-}
-
-.section-tag {
-    padding: 7px 12px;
-    border-radius: 20px;
-    background: #eef2ff;
-    color: var(--primary);
-    font-size: 11px;
-    font-weight: 800;
-}
-
-/* WALLET */
-.wallet-payment-grid {
-    display: grid;
-    grid-template-columns: 1.35fr 1fr;
-    gap: 21px;
-    margin-bottom: 22px;
-}
-
-.wallet-card {
-    position: relative;
-    overflow: hidden;
-    padding: 27px;
-    min-height: 260px;
-    border-radius: 21px;
-    background: linear-gradient(120deg, #3157d5 0%, #5548ce 55%, #7655dc 100%);
-    color: white;
-    box-shadow: 0 13px 30px rgba(49,87,213,.2);
-}
-
-.wallet-card::before {
-    content: "";
-    position: absolute;
-    width: 230px;
-    height: 230px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.08);
-    right: -70px;
-    top: -100px;
-}
-
-.wallet-card::after {
-    content: "";
-    position: absolute;
-    width: 170px;
-    height: 170px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.07);
-    right: 90px;
-    bottom: -115px;
-}
-
-.wallet-content {
-    position: relative;
-    z-index: 2;
-}
-
-.wallet-label {
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    font-weight: 800;
-    opacity: .85;
-}
-
-.wallet-top h2 {
-    margin: 7px 0;
-    font-size: 21px;
-    font-weight: 800;
-}
-
-.wallet-icon {
-    width: 53px;
-    height: 53px;
-    border-radius: 15px;
-    display: grid;
-    place-items: center;
-    font-size: 26px;
-    background: rgba(255,255,255,.17);
-}
-
-.wallet-balance {
-    margin: 25px 0 8px;
-    font-size: clamp(29px, 4vw, 41px);
-    font-weight: 900;
-    letter-spacing: -.8px;
-    overflow-wrap: anywhere;
-}
-
-.wallet-balance span {
-    font-size: 15px;
-    font-weight: 700;
-}
-
-.wallet-description {
-    font-size: 12px;
-    opacity: .85;
-}
-
-.wallet-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 23px;
-}
-
-.wallet-btn {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    padding: 11px 16px;
-    border-radius: 10px;
-    text-decoration: none;
-    font-size: 12px;
-    font-weight: 800;
-    transition: .2s;
-}
-
-.wallet-btn:hover {
-    transform: translateY(-2px);
-}
-
-.wallet-primary {
-    background: white;
-    color: #3157d5 !important;
-}
-
-.wallet-secondary {
-    border: 1px solid rgba(255,255,255,.65);
-    color: white !important;
-}
-
-/* PAYMENT OVERVIEW */
-.payment-overview {
-    padding: 25px;
-    background: linear-gradient(145deg, #ffffff, #f4f5ff);
-}
-
-.payment-icon {
-    width: 52px;
-    height: 52px;
-    display: grid;
-    place-items: center;
-    border-radius: 15px;
-    background: #ecebff;
-    color: var(--purple);
-    font-size: 25px;
-}
-
-.payment-label {
-    font-size: 10px;
-    font-weight: 850;
-    letter-spacing: 1.3px;
-    color: var(--muted);
-}
-
-.payment-overview h2 {
-    font-size: 20px;
-    font-weight: 850;
-    color: var(--dark);
-    margin: 7px 0;
-}
-
-.payment-number {
-    color: var(--primary);
-    font-size: 45px;
-    font-weight: 900;
-    margin-top: 25px;
-}
-
-.payment-overview p {
-    color: var(--muted);
-    font-size: 13px;
-}
-
-.payment-link {
-    display: inline-block;
-    margin-top: 15px;
-    color: var(--primary);
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 800;
-}
-
-/* PAYMENT HISTORY */
-.payment-history {
-    padding: 25px;
-    margin-bottom: 28px;
-}
-
-.payment-history-header {
+.sd-section {
     margin-bottom: 20px;
 }
 
-.payment-history-header h2 {
-    color: var(--dark);
-    font-size: 20px;
-    margin: 7px 0;
+.sd-card {
+    min-width: 0;
+    background: var(--sd-white);
+    border: 1px solid var(--sd-border);
+    border-radius: var(--sd-radius);
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .035);
 }
 
-.payment-history-header p {
-    font-size: 13px;
-    color: var(--muted);
+.sd-panel {
+    padding: 20px;
+}
+
+.sd-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.sd-heading h2 {
     margin: 0;
+    color: var(--sd-navy);
+    font-size: 18px;
+    font-weight: 800;
 }
 
-.payment-table-wrapper {
-    width: 100%;
-    overflow-x: auto;
+.sd-heading p {
+    margin: 5px 0 0;
+    color: var(--sd-muted);
+    font-size: 12px;
 }
 
-.payment-table {
-    width: 100%;
-    min-width: 650px;
-    border-collapse: collapse;
-}
-
-.payment-table th {
-    padding: 14px;
-    background: #f7f8fc;
-    color: #64748b;
-    text-align: left;
-    font-size: 10px;
-    letter-spacing: .8px;
-    text-transform: uppercase;
-}
-
-.payment-table td {
-    padding: 15px 14px;
-    border-bottom: 1px solid #edf0f5;
-    font-size: 13px;
-    color: var(--text);
-}
-
-.payment-amount {
-    font-weight: 850;
-    color: var(--dark) !important;
-}
-
-.payment-status {
-    display: inline-block;
-    padding: 6px 11px;
+.sd-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 11px;
     border-radius: 30px;
+    background: #edf1ff;
+    color: var(--sd-primary);
     font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .35px;
+    white-space: nowrap;
+}
+
+.sd-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: var(--sd-primary);
+    color: white !important;
+    text-decoration: none !important;
+    font-size: 12px;
+    font-weight: 750;
+    transition: .2s ease;
+}
+
+.sd-btn:hover {
+    background: var(--sd-primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(67, 97, 238, .2);
+}
+
+.sd-btn-outline {
+    background: #fff;
+    color: var(--sd-primary) !important;
+    border-color: #dce4ff;
+}
+
+.sd-btn-outline:hover {
+    background: #eef2ff;
+}
+
+/* WELCOME BANNER */
+
+.sd-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 28px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    border-radius: 18px;
+    color: white;
+    background:
+        radial-gradient(circle at 90% 15%, rgba(255,255,255,.17), transparent 25%),
+        linear-gradient(115deg, #172554 0%, #3151cf 55%, #7950e8 100%);
+    box-shadow: 0 10px 25px rgba(49, 81, 207, .17);
+}
+
+.sd-header:after {
+    content: "";
+    position: absolute;
+    width: 210px;
+    height: 210px;
+    right: 5%;
+    bottom: -145px;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 50%;
+    box-shadow: 0 0 0 25px rgba(255,255,255,.035),
+                0 0 0 50px rgba(255,255,255,.025);
+    pointer-events: none;
+}
+
+.sd-header-content {
+    position: relative;
+    z-index: 1;
+}
+
+.sd-header h1 {
+    margin: 0;
+    color: white;
+    font-size: clamp(22px, 2.5vw, 30px);
     font-weight: 850;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.sd-header p {
+    margin: 8px 0 0;
+    color: rgba(255,255,255,.85);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.sd-header-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 11px;
+    padding: 6px 10px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 30px;
+    background: rgba(255,255,255,.12);
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .7px;
+}
+
+/* STATISTICS */
+
+.sd-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.sd-stat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 17px;
+    transition: .2s ease;
+}
+
+.sd-stat:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 20px rgba(15,23,42,.07);
+}
+
+.sd-stat-icon {
+    flex: 0 0 45px;
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    font-size: 21px;
+}
+
+.sd-blue { background: #eaf0ff; }
+.sd-purple { background: #f1eaff; }
+.sd-green { background: #e5f8ed; }
+.sd-orange { background: #fff3e6; }
+
+.sd-stat-label {
+    color: var(--sd-muted);
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: .35px;
+}
+
+.sd-stat-value {
+    margin-top: 5px;
+    color: var(--sd-navy);
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+/* TWO COLUMN LAYOUT */
+
+.sd-two-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, .85fr);
+    gap: 18px;
+}
+
+/* LEARNING PROGRESS */
+
+.sd-progress-intro {
+    color: var(--sd-muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.sd-progress-intro strong {
+    color: var(--sd-navy);
+}
+
+.sd-progress-track {
+    width: 100%;
+    height: 12px;
+    margin: 19px 0 10px;
+    overflow: hidden;
+    border-radius: 30px;
+    background: #edf0f7;
+}
+
+.sd-progress-fill {
+    height: 100%;
+    border-radius: 30px;
+    background: linear-gradient(90deg, #4361ee, #7950e8);
+    transition: width .5s ease;
+}
+
+.sd-progress-footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+}
+
+.sd-progress-footer strong {
+    color: var(--sd-primary);
+}
+
+.sd-chart {
+    width: 100%;
+    max-width: 190px;
+    margin: 18px auto 0;
+}
+
+/* CERTIFICATE */
+
+.sd-certificate-icon {
+    display: grid;
+    place-items: center;
+    width: 55px;
+    height: 55px;
+    margin-bottom: 13px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #f1eaff, #e8edff);
+    font-size: 28px;
+}
+
+.sd-certificate-status {
+    margin: 9px 0;
+    color: var(--sd-navy);
+    font-size: 17px;
+    font-weight: 850;
+}
+
+.sd-certificate-description {
+    color: var(--sd-muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.sd-certificate-track {
+    height: 10px;
+    margin: 15px 0;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #edf0f7;
+}
+
+.sd-certificate-fill {
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, #7950e8, #4361ee);
+}
+
+/* REQUEST SUMMARY */
+
+.sd-request-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.sd-summary-item {
+    padding: 14px;
+    border: 1px solid var(--sd-border);
+    border-radius: 12px;
+    background: #f8faff;
+}
+
+.sd-summary-item span {
+    display: block;
+    color: var(--sd-muted);
+    font-size: 11px;
+}
+
+.sd-summary-item strong {
+    display: block;
+    margin-top: 6px;
+    color: var(--sd-navy);
+    font-size: 23px;
+    font-weight: 850;
+}
+
+.sd-request-block {
+    margin-top: 20px;
+}
+
+.sd-request-block h3 {
+    margin: 0 0 13px;
+    color: var(--sd-navy);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.sd-request-card {
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--sd-border);
+    border-radius: 12px;
+    background: white;
+    transition: .2s ease;
+}
+
+.sd-request-card:hover {
+    border-color: #cbd7ff;
+    box-shadow: 0 5px 15px rgba(15,23,42,.035);
+}
+
+.sd-request-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.sd-request-top h4 {
+    margin: 0;
+    color: var(--sd-navy);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.sd-request-card p {
+    margin: 10px 0 0;
+    color: var(--sd-text);
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.sd-meta {
+    color: var(--sd-muted) !important;
+    font-size: 11px !important;
+}
+
+.sd-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 30px;
     background: #e0f2fe;
     color: #0369a1;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: capitalize;
 }
 
-.payment-status.pending {
+.sd-status.pending {
     background: #fef3c7;
     color: #92400e;
 }
 
-.payment-status.approved,
-.payment-status.completed,
-.payment-status.success {
+.sd-status.approved,
+.sd-status.completed,
+.sd-status.success,
+.sd-status.answered {
     background: #dcfce7;
     color: #15803d;
 }
 
-.payment-status.rejected,
-.payment-status.failed {
+.sd-status.rejected,
+.sd-status.failed,
+.sd-status.cancelled {
     background: #fee2e2;
     color: #b91c1c;
 }
 
-.empty-payment {
-    text-align: center;
-    padding: 35px !important;
-}
-
-.empty-payment span,
-.empty-payment strong,
-.empty-payment small {
-    display: block;
-    margin: 8px;
-}
-
-.empty-payment span {
-    font-size: 30px;
-}
-
-.empty-payment small {
-    color: var(--muted);
-}
-
-/* STATISTICS */
-.dashboard-cards {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 17px;
-    margin-bottom: 28px;
-}
-
-.stat-card {
-    padding: 21px;
-    transition: .25s ease;
-}
-
-.stat-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 28px rgba(15,23,42,.07);
-}
-
-.stat-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.stat-icon {
-    width: 47px;
-    height: 47px;
-    border-radius: 14px;
-    display: grid;
-    place-items: center;
-    font-size: 23px;
-}
-
-.stat-blue { background: #eaf0ff; }
-.stat-purple { background: #f1eaff; }
-.stat-green { background: #e5f8ed; }
-.stat-orange { background: #fff3e6; }
-
-.stat-label {
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 700;
-    margin-top: 18px;
-}
-
-.stat-card h2 {
-    font-size: 29px;
-    color: var(--dark);
-    font-weight: 900;
-    margin: 8px 0 0;
-    overflow-wrap: anywhere;
-}
-
-/* LEARNING PROGRESS */
-.progress-section {
-    padding: 25px;
-    margin-bottom: 27px;
-}
-
-.progress-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(200px, 260px);
-    gap: 35px;
-    align-items: center;
-}
-
-.progress-description {
-    color: var(--muted);
-    line-height: 1.8;
-    font-size: 14px;
-}
-
-.progress-track {
-    height: 13px;
-    border-radius: 30px;
-    background: #edf0f7;
-    overflow: hidden;
-    margin-top: 22px;
-}
-
-.progress-fill {
-    height: 100%;
-    border-radius: 30px;
-    background: linear-gradient(90deg, #3157d5, #7655dc);
-    transition: width .5s ease;
-}
-
-.progress-percent {
+.sd-notice {
+    padding: 12px;
     margin-top: 12px;
-    color: var(--primary);
-    font-weight: 850;
-    font-size: 14px;
-}
-
-.progress-chart {
-    width: 100%;
-    max-width: 230px;
-    margin: auto;
-}
-
-/* CERTIFICATE */
-.certificate-section {
-    padding: 26px;
-    margin-bottom: 27px;
-    border-radius: 20px;
-    border: 1px solid #d8ddff;
-    background: linear-gradient(120deg, #eef2ff, #ffffff);
-}
-
-.certificate-status {
-    font-size: 17px;
-    font-weight: 850;
-    margin: 15px 0;
-}
-
-.certificate-earned {
-    color: #047857;
-}
-
-.certificate-pending {
-    color: #3730a3;
-}
-
-.certificate-description {
-    color: var(--muted);
-    font-size: 14px;
+    border-radius: 10px;
+    font-size: 11px;
     line-height: 1.7;
 }
 
-.certificate-progress {
-    height: 13px;
-    background: #e1e7f2;
-    border-radius: 30px;
-    overflow: hidden;
-    margin: 17px 0;
+.sd-notice-pending {
+    background: #fffbeb;
+    color: #92400e;
 }
 
-.certificate-progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #3730a3, #818cf8);
-    border-radius: 30px;
+.sd-notice-rejected {
+    background: #fff1f2;
+    color: #be123c;
 }
 
-.certificate-number {
-    font-size: 13px;
-    color: var(--text);
-    margin-top: 13px;
-    overflow-wrap: anywhere;
+.sd-notice-success {
+    background: #ecfdf5;
+    color: #047857;
 }
 
-.certificate-button {
+.sd-notice-neutral {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.sd-meet-link {
     display: inline-flex;
-    padding: 11px 17px;
-    margin: 10px 8px 0 0;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 14px;
+    margin-top: 12px;
     border-radius: 9px;
-    background: #3730a3;
+    background: #16a34a;
     color: white !important;
-    text-decoration: none;
+    text-decoration: none !important;
+    font-size: 11px;
     font-weight: 800;
-    font-size: 12px;
     transition: .2s;
 }
 
-.certificate-button:hover {
-    background: #1e1b4b;
-    transform: translateY(-2px);
+.sd-meet-link:hover {
+    background: #15803d;
+}
+
+.sd-response {
+    padding: 13px;
+    margin-top: 12px;
+    border: 1px solid #dce4ff;
+    border-radius: 10px;
+    background: #f1f4ff;
+}
+
+.sd-response strong {
+    color: #3730a3;
+    font-size: 11px;
+}
+
+.sd-response p {
+    margin-top: 7px;
+}
+
+.sd-empty {
+    padding: 26px 14px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    background: #fafbff;
+    color: var(--sd-muted);
+    text-align: center;
+}
+
+.sd-empty-icon {
+    margin-bottom: 8px;
+    font-size: 29px;
+}
+
+.sd-empty strong {
+    display: block;
+    color: var(--sd-navy);
+    font-size: 13px;
+}
+
+.sd-empty p {
+    margin: 6px 0 0;
+    font-size: 11px;
+}
+
+.sd-divider {
+    margin: 23px 0;
+    border: 0;
+    border-top: 1px solid var(--sd-border);
 }
 
 /* COURSES */
-.courses-section {
-    padding: 25px;
-    margin-bottom: 27px;
-}
 
-.course-grid {
+.sd-course-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
+    gap: 16px;
 }
 
-.course-card {
+.sd-course {
     overflow: hidden;
+    border: 1px solid var(--sd-border);
+    border-radius: 13px;
     background: white;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    transition: .25s ease;
+    transition: .2s ease;
 }
 
-.course-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 13px 28px rgba(15,23,42,.08);
+.sd-course:hover {
+    transform: translateY(-3px);
+    border-color: #cbd7ff;
+    box-shadow: 0 9px 20px rgba(15,23,42,.07);
 }
 
-.course-image {
-    height: 155px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.sd-course-image {
+    position: relative;
+    height: 135px;
+    display: grid;
+    place-items: center;
     overflow: hidden;
-    background: linear-gradient(135deg, #3157d5, #8ba6ff);
+    background: linear-gradient(135deg, #243d9b, #7950e8);
     color: white;
-    font-size: 45px;
+    font-size: 40px;
 }
 
-.course-image img {
+.sd-course-image img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform .35s ease;
 }
 
-.course-info {
-    padding: 19px;
+.sd-course:hover .sd-course-image img {
+    transform: scale(1.04);
 }
 
-.course-info h3 {
-    color: var(--dark);
-    font-size: 17px;
+.sd-course-content {
+    padding: 16px;
+}
+
+.sd-course-content h3 {
+    margin: 0 0 10px;
+    color: var(--sd-navy);
+    font-size: 15px;
     font-weight: 850;
-    margin: 0 0 11px;
     overflow-wrap: anywhere;
 }
 
-.course-badge {
+.sd-course-badge {
     display: inline-block;
-    padding: 5px 10px;
-    border-radius: 20px;
-    background: #edf2ff;
-    color: var(--primary);
-    font-size: 10px;
-    font-weight: 850;
-}
-
-.course-info p {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.6;
-    margin: 9px 0;
-}
-
-.course-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-top: 12px;
-    padding: 11px 16px;
-    border-radius: 9px;
-    background: var(--primary);
-    color: white !important;
-    text-decoration: none;
-    font-size: 12px;
+    padding: 6px 9px;
+    border-radius: 30px;
+    background: #edf1ff;
+    color: var(--sd-primary);
+    font-size: 9px;
     font-weight: 800;
-    transition: .2s;
+    letter-spacing: .3px;
 }
 
-.course-button:hover {
-    background: var(--primary-dark);
+.sd-course-content p {
+    margin: 8px 0;
+    color: var(--sd-muted);
+    font-size: 11px;
+    line-height: 1.6;
 }
 
-/* QUICK ACTIONS */
-.quick-section {
-    padding: 25px;
-    margin-bottom: 27px;
+.sd-course-content p strong {
+    color: var(--sd-text);
 }
 
-.quick-links {
+.sd-course-content .sd-btn {
+    margin-top: 10px;
+}
+
+/* WALLET */
+
+.sd-wallet {
+    padding: 22px;
+    overflow: hidden;
+    border-radius: 15px;
+    color: white;
+    background:
+        radial-gradient(circle at 90% 0%, rgba(255,255,255,.16), transparent 30%),
+        linear-gradient(120deg, #172554, #3151cf 65%, #7950e8);
+}
+
+.sd-wallet-label {
+    font-size: 10px;
+    letter-spacing: 1px;
+    font-weight: 800;
+    opacity: .85;
+}
+
+.sd-wallet h3 {
+    margin: 7px 0 17px;
+    color: white;
+    font-size: 17px;
+}
+
+.sd-wallet-balance {
+    color: white;
+    font-size: 32px;
+    font-weight: 900;
+    overflow-wrap: anywhere;
+}
+
+.sd-wallet-balance small {
+    font-size: 13px;
+}
+
+.sd-wallet p {
+    color: rgba(255,255,255,.85);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.sd-wallet-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 9px;
+    margin-top: 17px;
 }
 
-.quick-links a {
+.sd-wallet-actions a {
+    display: inline-flex;
+    padding: 9px 13px;
+    border-radius: 8px;
+    background: white;
+    color: #3151cf !important;
+    text-decoration: none !important;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* PAYMENT TABLE */
+
+.sd-payment-count {
+    margin-top: 17px;
+    color: var(--sd-primary);
+    font-size: 32px;
+    font-weight: 900;
+}
+
+.sd-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.sd-table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+}
+
+.sd-table th {
+    padding: 13px;
+    background: #f7f9fd;
+    color: var(--sd-muted);
+    font-size: 10px;
+    font-weight: 800;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.sd-table td {
+    padding: 13px;
+    border-bottom: 1px solid var(--sd-border);
+    color: var(--sd-text);
+    font-size: 11px;
+}
+
+.sd-table .amount {
+    color: var(--sd-navy);
+    font-weight: 800;
+}
+
+/* QUICK LINKS */
+
+.sd-quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.sd-quick-links a {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 12px 17px;
+    padding: 11px 14px;
+    border: 1px solid #e0e7ff;
     border-radius: 10px;
-    background: #eef2ff;
-    color: var(--primary);
-    font-size: 12px;
+    background: #f1f4ff;
+    color: var(--sd-primary) !important;
+    text-decoration: none !important;
+    font-size: 11px;
     font-weight: 800;
-    text-decoration: none;
     transition: .2s;
 }
 
-.quick-links a:hover {
-    background: #dfe7ff;
+.sd-quick-links a:hover {
+    background: #e4eaff;
+    border-color: #cbd7ff;
     transform: translateY(-2px);
 }
 
 /* RECOMMENDATION */
-.recommendation-section {
-    padding: 24px;
-    margin-bottom: 20px;
+
+.sd-recommendation {
+    padding: 20px;
+    border-left: 4px solid var(--sd-purple);
 }
 
-.recommendation-section p {
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.8;
-}
-
-/* EMPTY STATE */
-.empty-state {
-    text-align: center;
-    padding: 45px 15px;
-    color: var(--muted);
-}
-
-.empty-icon {
-    font-size: 45px;
-    margin-bottom: 12px;
-}
-
-.empty-state h3 {
-    color: var(--dark);
+.sd-recommendation p {
+    margin: 0;
+    color: var(--sd-muted);
+    font-size: 12px;
+    line-height: 1.9;
 }
 
 /* RESPONSIVE */
-@media(max-width: 1050px) {
-    .dashboard-cards {
+
+@media (max-width: 1100px) {
+    .sd-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .course-grid {
+    .sd-course-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-@media(max-width: 760px) {
-    .wallet-payment-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .progress-layout {
-        grid-template-columns: 1fr;
-    }
-
-    .progress-chart {
-        max-width: 210px;
-    }
-
+@media (max-width: 760px) {
     .student-dashboard {
-        padding: 18px 12px 35px;
+        padding: 14px;
     }
-}
 
-@media(max-width: 520px) {
-    .dashboard-cards,
-    .course-grid {
+    .sd-two-columns {
         grid-template-columns: 1fr;
     }
 
-    .dashboard-header h1 {
-        font-size: 25px;
+    .sd-header {
+        padding: 22px;
     }
 
-    .wallet-card,
-    .payment-overview,
-    .payment-history,
-    .progress-section,
-    .courses-section,
-    .quick-section,
-    .certificate-section {
-        padding: 18px;
+    .sd-panel {
+        padding: 17px;
+    }
+}
+
+@media (max-width: 520px) {
+    .sd-stats,
+    .sd-course-grid {
+        grid-template-columns: 1fr;
     }
 
-    .wallet-buttons {
+    .sd-request-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .sd-header {
+        padding: 19px;
+    }
+
+    .sd-stat {
+        padding: 15px;
+    }
+
+    .sd-wallet {
+        padding: 19px;
+    }
+
+    .sd-quick-links {
         flex-direction: column;
     }
 
-    .wallet-btn {
+    .sd-quick-links a {
         width: 100%;
+    }
+
+    .sd-progress-footer {
+        flex-direction: column;
     }
 }
 </style>
 
 <div class="student-dashboard">
 
-    <!-- DASHBOARD HEADER -->
-    <header class="dashboard-header">
+    <!-- WELCOME HEADER -->
 
-        <div>
-            <h1>Welcome Back, {{ current_user.full_name or current_user.email }}!</h1>
+    <header class="sd-header">
+        <div class="sd-header-content">
+            <div class="sd-header-label">
+                <span>✦</span> SMARTLEARN RWANDA
+            </div>
+
+            <h1>
+                Welcome back, {{ current_user.full_name or current_user.email }}!
+            </h1>
+
             <p>
-                Welcome to your SmartLearn Rwanda learning space.
-                Continue learning and achieve your goals.
+                Continue learning, monitor your progress and achieve your goals.
             </p>
         </div>
-
-        <div class="header-actions">
-            <div class="coins-box">
-                <div class="coins-icon">🪙</div>
-                <div>
-                    <small>MY LEARNING COINS</small>
-                    <strong>{{ learning_coins }}</strong>
-                </div>
-            </div>
-        </div>
-
     </header>
 
-    <!-- WALLET AND PAYMENTS -->
-    <section class="wallet-payment-grid">
-
-        <!-- WALLET -->
-        <div class="wallet-card">
-
-            <div class="wallet-content">
-
-                <div class="wallet-top">
-                    <div>
-                        <span class="wallet-label">SMARTLEARN RWANDA</span>
-                        <h2>My Digital Wallet</h2>
-                    </div>
-
-                    <div class="wallet-icon">💳</div>
-                </div>
-
-                <div class="wallet-balance">
-                    {{ "{:,.0f}".format(wallet_balance) }}
-                    <span>RWF</span>
-                </div>
-
-                <p class="wallet-description">
-                    Available wallet balance for your learning services
-                    and subscriptions.
-                </p>
-
-                <div class="wallet-buttons">
-
-                    <a href="#payment-history"
-                       class="wallet-btn wallet-primary">
-                        View Transactions →
-                    </a>
-
-                    <a href="{{ url_for('subscribe') }}"
-                       class="wallet-btn wallet-secondary">
-                        Subscription Plans
-                    </a>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- PAYMENT OVERVIEW -->
-        <div class="dashboard-card payment-overview">
-
-            <div class="payment-heading">
-
-                <div>
-                    <span class="payment-label">PAYMENT CENTER</span>
-                    <h2>Payment Overview</h2>
-                </div>
-
-                <div class="payment-icon">💰</div>
-
-            </div>
-
-            <div class="payment-number">
-                {{ recent_payments|length }}
-            </div>
-
-            <p>Recent payment records</p>
-
-            <a href="#payment-history" class="payment-link">
-                View payment history →
-            </a>
-
-        </div>
-
-    </section>
-
-    <!-- PAYMENT HISTORY -->
-    <section class="dashboard-card payment-history" id="payment-history">
-
-        <div class="payment-history-header">
-
-            <div>
-                <span class="payment-label">FINANCIAL ACTIVITY</span>
-                <h2>Recent Payment History</h2>
-                <p>Review your recent payment records and their status.</p>
-            </div>
-
-            <div class="payment-icon">📄</div>
-
-        </div>
-
-        <div class="payment-table-wrapper">
-
-            <table class="payment-table">
-
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Payment Type</th>
-                        <th>Reference</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    {% for payment in recent_payments %}
-
-                    <tr>
-
-                        <td>
-                            {% if payment.created_at %}
-                                {{ payment.created_at.strftime('%d %b %Y') }}
-                            {% else %}
-                                —
-                            {% endif %}
-                        </td>
-
-                        <td>
-                            {{ payment.payment_type|replace('_', ' ')|title }}
-                        </td>
-
-                        <td>
-                            {{ payment.payment_reference or 'Not provided' }}
-                        </td>
-
-                        <td class="payment-amount">
-                            {{ "{:,.0f}".format(payment.amount|float) }} RWF
-                        </td>
-
-                        <td>
-                            <span class="payment-status {{ payment.status|lower }}">
-                                {{ payment.status|title }}
-                            </span>
-                        </td>
-
-                    </tr>
-
-                    {% else %}
-
-                    <tr>
-                        <td colspan="5" class="empty-payment">
-                            <span>💳</span>
-                            <strong>No payment records yet</strong>
-                            <small>Your payment history will appear here.</small>
-                        </td>
-                    </tr>
-
-                    {% endfor %}
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    </section>
-
     <!-- STUDENT STATISTICS -->
-    <section class="dashboard-cards">
 
-        <div class="dashboard-card stat-card">
-            <div class="stat-top">
-                <div class="stat-icon stat-blue">🎓</div>
-            </div>
-            <div class="stat-label">MY GRADE</div>
-            <h2>{{ current_user.grade or "Not selected" }}</h2>
-        </div>
+    <section class="sd-section">
+        <div class="sd-stats">
 
-        <div class="dashboard-card stat-card">
-            <div class="stat-top">
-                <div class="stat-icon stat-purple">📚</div>
-            </div>
-            <div class="stat-label">MY COURSES</div>
-            <h2>{{ safe_courses|length }}</h2>
-        </div>
-
-        <div class="dashboard-card stat-card">
-            <div class="stat-top">
-                <div class="stat-icon stat-green">✅</div>
-            </div>
-            <div class="stat-label">COMPLETED LESSONS</div>
-            <h2>{{ completed }}</h2>
-        </div>
-
-        <div class="dashboard-card stat-card">
-            <div class="stat-top">
-                <div class="stat-icon stat-orange">📈</div>
-            </div>
-            <div class="stat-label">LEARNING PROGRESS</div>
-            <h2>{{ progress }}%</h2>
-        </div>
-
-    </section>
-
-    <!-- LEARNING PROGRESS -->
-    <section class="dashboard-card progress-section">
-
-        <div class="section-heading">
-            <div>
-                <h2>My Learning Progress</h2>
-                <p>Monitor your learning achievements.</p>
-            </div>
-
-            <span class="section-tag">LEARNING ANALYTICS</span>
-        </div>
-
-        <div class="progress-layout">
-
-            <div>
-
-                <p class="progress-description">
-                    You have completed
-                    <strong>{{ completed }}</strong>
-                    lessons out of
-                    <strong>{{ total }}</strong>
-                    available lessons in your learning courses.
-                </p>
-
-                <div class="progress-track">
-                    <div class="progress-fill"
-                         style="width: {{ progress }}%;">
+            <div class="sd-card sd-stat">
+                <div class="sd-stat-icon sd-blue">🎓</div>
+                <div>
+                    <div class="sd-stat-label">MY GRADE</div>
+                    <div class="sd-stat-value" style="font-size:18px;">
+                        {{ current_user.grade or "Not selected" }}
                     </div>
                 </div>
-
-                <div class="progress-percent">
-                    {{ progress }}% COMPLETED
-                </div>
-
-                <p class="progress-description">
-                    {{ remaining }} lessons remaining.
-                </p>
-
-                {% if total == 0 %}
-                    <p style="color:#b45309;">
-                        No lessons are currently available in your courses.
-                    </p>
-                {% endif %}
-
             </div>
 
-            <div class="progress-chart">
+            <div class="sd-card sd-stat">
+                <div class="sd-stat-icon sd-purple">📚</div>
+                <div>
+                    <div class="sd-stat-label">MY COURSES</div>
+                    <div class="sd-stat-value">{{ safe_courses|length }}</div>
+                </div>
+            </div>
+
+            <div class="sd-card sd-stat">
+                <div class="sd-stat-icon sd-green">✅</div>
+                <div>
+                    <div class="sd-stat-label">COMPLETED LESSONS</div>
+                    <div class="sd-stat-value">{{ completed }}</div>
+                </div>
+            </div>
+
+            <div class="sd-card sd-stat">
+                <div class="sd-stat-icon sd-orange">📈</div>
+                <div>
+                    <div class="sd-stat-label">LEARNING PROGRESS</div>
+                    <div class="sd-stat-value">{{ progress }}%</div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- LEARNING PROGRESS AND CERTIFICATE -->
+
+    <section class="sd-section sd-two-columns">
+
+        <div class="sd-card sd-panel">
+
+            <div class="sd-heading">
+                <div>
+                    <h2>My Learning Progress</h2>
+                    <p>Monitor your overall learning performance.</p>
+                </div>
+                <span class="sd-tag">ANALYTICS</span>
+            </div>
+
+            <p class="sd-progress-intro">
+                You have completed <strong>{{ completed }}</strong>
+                lessons out of <strong>{{ total }}</strong> available lessons.
+            </p>
+
+            <div class="sd-progress-track">
+                <div class="sd-progress-fill"
+                     style="width:{{ progress }}%;">
+                </div>
+            </div>
+
+            <div class="sd-progress-footer">
+                <strong>{{ progress }}% completed</strong>
+                <span>{{ remaining }} lessons remaining</span>
+            </div>
+
+            <div class="sd-chart">
                 <canvas id="learningChart"></canvas>
             </div>
 
-        </div>
-
-    </section>
-
-    <!-- CERTIFICATE -->
-    <section class="certificate-section">
-
-        <div class="section-heading">
-
-            <div>
-                <h2>🏆 My Achievement Certificate</h2>
-                <p>Your learning achievements and certification status.</p>
-            </div>
-
-            <span class="section-tag">ACHIEVEMENTS</span>
-
-        </div>
-
-        {% if certificate %}
-
-            <div class="certificate-status certificate-earned">
-                ✓ Congratulations! Certificate Earned.
-            </div>
-
-            <p class="certificate-description">
-                Congratulations, {{ current_user.full_name }}!
-                Your SmartLearn Rwanda certificate has been issued.
-            </p>
-
-            <div class="certificate-number">
-                <strong>Certificate Number:</strong>
-                {{ certificate.certificate_number }}
-            </div>
-
-            <a href="{{ url_for('student_certificate') }}"
-               class="certificate-button">
-                🏆 View My Certificate
-            </a>
-
-           
-
-        {% else %}
-
-            <div class="certificate-status certificate-pending">
-                {{ certificate_count }} / 10 Lessons Completed
-            </div>
-
-            <p class="certificate-description">
-                Complete 10 different lessons across your courses
-                to qualify for your SmartLearn Rwanda certificate.
-            </p>
-
-            <div class="certificate-progress">
-                <div class="certificate-progress-fill"
-                     style="width: {{ certificate_progress }}%;">
+            {% if total == 0 %}
+                <div class="sd-notice sd-notice-pending">
+                    No lessons are currently available in your courses.
                 </div>
+            {% endif %}
+
+        </div>
+
+        <div class="sd-card sd-panel">
+
+            <div class="sd-heading">
+                <div>
+                    <h2>My Certificate</h2>
+                    <p>Track your certification progress.</p>
+                </div>
+                <span class="sd-tag">ACHIEVEMENT</span>
             </div>
 
-            {% if certificate_count < 10 %}
+            <div class="sd-certificate-icon">🏆</div>
 
-                <p class="certificate-description">
-                    {{ 10 - certificate_count }}
-                    more lessons required to qualify.
+            {% if certificate %}
+
+                <div class="sd-certificate-status" style="color:#15803d;">
+                    Certificate Earned!
+                </div>
+
+                <p class="sd-certificate-description">
+                    Congratulations, {{ current_user.full_name or current_user.email }}.
+                    Your SmartLearn certificate has been issued.
                 </p>
+
+                <p class="sd-certificate-description">
+                    <strong>Certificate Number:</strong>
+                    {{ certificate.certificate_number|default('Issued', true) }}
+                </p>
+
+                <a href="{{ url_for('student_certificate') }}" class="sd-btn">
+                    View Certificate →
+                </a>
 
             {% else %}
 
-                <p class="certificate-description" style="color:#047857;">
-                    You have completed the required lessons.
-                    Check your certificate status.
+                <div class="sd-certificate-status">
+                    {{ certificate_count }} / 10 Lessons
+                </div>
+
+                <p class="sd-certificate-description">
+                    Complete 10 different lessons to qualify for your certificate.
                 </p>
+
+                <div class="sd-certificate-track">
+                    <div class="sd-certificate-fill"
+                         style="width:{{ certificate_progress }}%;">
+                    </div>
+                </div>
+
+                <p class="sd-certificate-description">
+                    {% if certificate_count < 10 %}
+                        {{ 10 - certificate_count }} more lessons required.
+                    {% else %}
+                        You have reached the lesson target. Check your certificate status.
+                    {% endif %}
+                </p>
+
+                <a href="{{ url_for('student_certificate') }}"
+                   class="sd-btn sd-btn-outline">
+                    Check Certificate →
+                </a>
 
             {% endif %}
 
-            <a href="{{ url_for('student_certificate') }}"
-               class="certificate-button">
-                Check My Certificate →
-            </a>
-
-        {% endif %}
+        </div>
 
     </section>
 
-    <!-- COURSES -->
-    <section class="dashboard-card courses-section">
+    <!-- MEETINGS AND TEACHER REQUESTS -->
 
-        <div class="section-heading">
+    <section class="sd-section sd-card sd-panel" id="my-requests">
 
+        <div class="sd-heading">
             <div>
-                <h2>My Assigned Courses</h2>
-                <p>Continue with your available learning materials.</p>
+                <h2>📩 My Requests and Meetings</h2>
+                <p>See your meeting approvals and teacher responses.</p>
             </div>
 
-            <span class="section-tag">
+            <span class="sd-tag">
+                {{ safe_meetings|length + safe_questions|length }} RECORDS
+            </span>
+        </div>
+
+        <div class="sd-request-summary">
+
+            <div class="sd-summary-item">
+                <span>Meeting Requests</span>
+                <strong>{{ safe_meetings|length }}</strong>
+            </div>
+
+            <div class="sd-summary-item">
+                <span>Pending Meetings</span>
+                <strong>{{ pending_meeting_count }}</strong>
+            </div>
+
+            <div class="sd-summary-item">
+                <span>Pending Questions</span>
+                <strong>{{ pending_question_count }}</strong>
+            </div>
+
+        </div>
+
+        <!-- VIDEO MEETINGS -->
+
+        <div class="sd-request-block">
+
+            <h3>🎥 Video Meetings</h3>
+
+            {% if safe_meetings %}
+
+                {% for meeting in safe_meetings %}
+
+                    {% set meeting_status = meeting.status|default('pending', true)|lower %}
+                    {% set meeting_url = meeting.meet_url|default('', true)|trim %}
+
+                    <article class="sd-request-card">
+
+                        <div class="sd-request-top">
+                            <div>
+                                <h4>Meeting #{{ meeting.id }}</h4>
+
+                                <p class="sd-meta">
+                                    {% if meeting.teacher_name|default('', true) %}
+                                        Teacher: {{ meeting.teacher_name }}
+                                    {% else %}
+                                        Video conference request
+                                    {% endif %}
+                                </p>
+                            </div>
+
+                            <span class="sd-status {{ meeting_status }}">
+                                {{ meeting_status|title }}
+                            </span>
+                        </div>
+
+                        <p>
+                            <strong>Scheduled:</strong>
+                            {% if meeting.scheduled_at %}
+                                {{ meeting.scheduled_at.strftime('%d %b %Y, %H:%M') }}
+                            {% else %}
+                                Not yet scheduled
+                            {% endif %}
+                        </p>
+
+                        {% if meeting_status == 'approved' and meeting_url %}
+
+                            <div class="sd-notice sd-notice-success">
+                                Your teacher has approved this meeting.
+                                Use the link below to join.
+                            </div>
+
+                            <a href="{{ meeting_url }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="sd-meet-link">
+                                🎥 Join Google Meet
+                            </a>
+
+                        {% elif meeting_status == 'approved' %}
+
+                            <div class="sd-notice sd-notice-pending">
+                                Your meeting is approved. The Google Meet link
+                                has not yet been added.
+                            </div>
+
+                        {% elif meeting_status == 'pending' %}
+
+                            <div class="sd-notice sd-notice-pending">
+                                Your meeting request is waiting for teacher approval.
+                            </div>
+
+                        {% elif meeting_status == 'rejected' %}
+
+                            <div class="sd-notice sd-notice-rejected">
+                                Your meeting request was not approved.
+                                Contact your teacher for assistance.
+                            </div>
+
+                        {% elif meeting_status == 'completed' %}
+
+                            <div class="sd-notice sd-notice-success">
+                                This meeting has been completed.
+                            </div>
+
+                        {% elif meeting_status == 'cancelled' %}
+
+                            <div class="sd-notice sd-notice-neutral">
+                                This meeting has been cancelled.
+                            </div>
+
+                        {% else %}
+
+                            <div class="sd-notice sd-notice-neutral">
+                                Status: {{ meeting_status|title }}
+                            </div>
+
+                        {% endif %}
+
+                    </article>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="sd-empty">
+                    <div class="sd-empty-icon">🎥</div>
+                    <strong>No meeting requests yet</strong>
+                    <p>Your meeting requests will appear here.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <hr class="sd-divider">
+
+        <!-- QUESTIONS TO TEACHERS -->
+
+        <div class="sd-request-block">
+
+            <h3>💬 Questions to Teachers</h3>
+
+            {% if safe_questions %}
+
+                {% for question in safe_questions %}
+
+                    {% set question_status = question.status|default('pending', true)|lower %}
+                    {% set teacher_response = question.teacher_response|default('', true)|trim %}
+
+                    <article class="sd-request-card">
+
+                        <div class="sd-request-top">
+                            <div>
+                                <h4>Question #{{ question.id }}</h4>
+                                <p class="sd-meta">Teacher support request</p>
+                            </div>
+
+                            <span class="sd-status {{ question_status }}">
+                                {{ question_status|title }}
+                            </span>
+                        </div>
+
+                        <p>
+                            <strong>Your question:</strong><br>
+                            {{ question.question|default('No question text available.', true) }}
+                        </p>
+
+                        {% if question.lesson_title|default('', true) %}
+                            <p class="sd-meta">
+                                <strong>Lesson:</strong> {{ question.lesson_title }}
+                            </p>
+                        {% endif %}
+
+                        {% if question.course_title|default('', true) %}
+                            <p class="sd-meta">
+                                <strong>Course:</strong> {{ question.course_title }}
+                            </p>
+                        {% endif %}
+
+                        {% if teacher_response %}
+
+                            <div class="sd-response">
+                                <strong>👨‍🏫 Teacher's Response</strong>
+                                <p>{{ teacher_response }}</p>
+                            </div>
+
+                        {% elif question_status == 'pending' %}
+
+                            <div class="sd-notice sd-notice-pending">
+                                Your question is waiting for a teacher's response.
+                            </div>
+
+                        {% elif question_status == 'rejected' %}
+
+                            <div class="sd-notice sd-notice-rejected">
+                                This request was not approved.
+                            </div>
+
+                        {% else %}
+
+                            <div class="sd-notice sd-notice-neutral">
+                                No teacher response has been added yet.
+                            </div>
+
+                        {% endif %}
+
+                    </article>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="sd-empty">
+                    <div class="sd-empty-icon">💬</div>
+                    <strong>No questions sent yet</strong>
+                    <p>Your questions and teacher responses will appear here.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <!-- MY COURSES -->
+
+    <section class="sd-section sd-card sd-panel">
+
+        <div class="sd-heading">
+            <div>
+                <h2>📚 My Assigned Courses</h2>
+                <p>Continue studying your available subjects.</p>
+            </div>
+
+            <span class="sd-tag">
                 {{ safe_courses|length }} COURSES
             </span>
-
         </div>
 
         {% if safe_courses %}
 
-            <div class="course-grid">
+            <div class="sd-course-grid">
 
                 {% for course in safe_courses %}
 
-                    <article class="course-card">
+                    <article class="sd-course">
 
-                        <div class="course-image">
+                        <div class="sd-course-image">
 
                             {% if course.image %}
                                 <img src="{{ course.image }}"
@@ -1185,11 +1302,11 @@
 
                         </div>
 
-                        <div class="course-info">
+                        <div class="sd-course-content">
 
                             <h3>{{ course.title }}</h3>
 
-                            <span class="course-badge">
+                            <span class="sd-course-badge">
                                 PUBLISHED COURSE
                             </span>
 
@@ -1214,13 +1331,11 @@
                             </p>
 
                             {% if course.description %}
-                                <p>
-                                    {{ course.description|truncate(110) }}
-                                </p>
+                                <p>{{ course.description|truncate(100) }}</p>
                             {% endif %}
 
-                            <a class="course-button"
-                               href="{{ url_for('course_detail', course_id=course.id) }}">
+                            <a href="{{ url_for('course_detail', course_id=course.id) }}"
+                               class="sd-btn">
                                 Open Course →
                             </a>
 
@@ -1234,21 +1349,10 @@
 
         {% else %}
 
-            <div class="empty-state">
-
-                <div class="empty-icon">📚</div>
-
-                <h3>No Courses Available Yet</h3>
-
-                <p>
-                    No published courses are currently available
-                    for your account or grade.
-                </p>
-
-                <p>
-                    Contact your teacher or administrator for assistance.
-                </p>
-
+            <div class="sd-empty">
+                <div class="sd-empty-icon">📚</div>
+                <strong>No courses available</strong>
+                <p>Contact your teacher or administrator for assistance.</p>
             </div>
 
         {% endif %}
@@ -1256,35 +1360,42 @@
     </section>
 
     <!-- QUICK ACTIONS -->
-    <section class="dashboard-card quick-section">
 
-        <div class="section-heading">
+    <section class="sd-section sd-card sd-panel">
+
+        <div class="sd-heading">
             <div>
                 <h2>Quick Actions</h2>
-                <p>Access important learning services.</p>
+                <p>Quick access to important learning services.</p>
             </div>
         </div>
 
-        <div class="quick-links">
+        <div class="sd-quick-links">
 
             <a href="{{ url_for('courses') }}">
                 📚 Explore Courses
             </a>
 
-            <a href="{{ url_for('subscribe') }}">
-                💳 Manage Subscription
+          
+
+            <a href="#my-requests">
+                📩 My Requests
             </a>
 
             
+            <a href="{{ url_for('student_certificate') }}">
+                🏆 My Certificate
+            </a>
 
         </div>
 
     </section>
 
-    <!-- LEARNING RECOMMENDATION -->
-    <section class="dashboard-card recommendation-section">
+    <!-- RECOMMENDATION -->
 
-        <div class="section-heading">
+    <section class="sd-section sd-card sd-recommendation">
+
+        <div class="sd-heading">
             <div>
                 <h2>💡 Smart Learning Recommendation</h2>
                 <p>Keep improving your learning performance.</p>
@@ -1293,20 +1404,17 @@
 
         <p>
             {{ recommendation|default(
-                "Continue with your available lessons. Complete each lesson and review its content to improve your learning progress."
+                "Continue with your available lessons. Complete each lesson and review its content to improve your learning progress.",
+                true
             ) }}
-        </p>
-
-        <p style="font-size:12px;color:#94a3b8;">
-            Recommendations will become personalized when the
-            learning-history and recommendation system is connected.
         </p>
 
     </section>
 
 </div>
 
-<!-- CHART.JS -->
+<!-- LEARNING CHART -->
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
@@ -1320,19 +1428,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const completedLessons = Number({{ completed|int }});
     const totalLessons = Number({{ total|int }});
+
     const remainingLessons = Math.max(
         totalLessons - completedLessons,
         0
     );
 
-    new Chart(canvas, {
+    if (window.studentLearningChart) {
+        window.studentLearningChart.destroy();
+    }
+
+    window.studentLearningChart = new Chart(canvas, {
 
         type: "doughnut",
 
         data: {
             labels: [
-                "Completed Lessons",
-                "Remaining Lessons"
+                "Completed",
+                "Remaining"
             ],
 
             datasets: [{
@@ -1344,26 +1457,32 @@ document.addEventListener("DOMContentLoaded", function () {
                 ],
 
                 borderWidth: 0,
-                hoverOffset: 7
+                hoverOffset: 5
             }]
         },
 
         options: {
             responsive: true,
             maintainAspectRatio: true,
-            cutout: "75%",
+            cutout: "76%",
 
             plugins: {
                 legend: {
                     position: "bottom",
+
                     labels: {
                         usePointStyle: true,
-                        padding: 18,
+                        padding: 15,
+
                         font: {
-                            size: 11,
+                            size: 10,
                             weight: "600"
                         }
                     }
+                },
+
+                tooltip: {
+                    enabled: true
                 }
             }
         }
@@ -1374,3 +1493,4 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 
 {% endblock %}
+

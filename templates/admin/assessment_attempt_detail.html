@@ -1,0 +1,320 @@
+
+{% extends "base.html" %}
+
+{% block title %}Attempt Review | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+.review-page {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.review-header {
+    background: linear-gradient(120deg,#3157d5,#7655dc);
+    color: white;
+    padding: 28px;
+    border-radius: 17px;
+    margin-bottom: 25px;
+}
+
+.review-card {
+    background: white;
+    border: 1px solid #e8edf5;
+    border-radius: 15px;
+    padding: 22px;
+    margin-bottom: 18px;
+}
+
+.answer-option {
+    padding: 12px 14px;
+    border-radius: 9px;
+    background: #f8fafc;
+    margin-top: 9px;
+}
+
+.answer-correct {
+    background: #dcfce7;
+    border: 1px solid #86efac;
+}
+
+.answer-wrong {
+    background: #fee2e2;
+    border: 1px solid #fecaca;
+}
+
+.answer-label {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #64748b;
+}
+</style>
+
+<div class="container py-4 review-page">
+
+    <div class="review-header">
+        <h2 class="fw-bold">Assessment Attempt Review</h2>
+        <p class="mb-0 opacity-75">
+            Detailed review of the student's submitted assessment.
+        </p>
+    </div>
+
+    <div class="review-card">
+
+        <h5 class="fw-bold mb-3">Student Information</h5>
+
+        <p>
+            <strong>Name:</strong>
+            {{ attempt.student.full_name }}
+        </p>
+
+        <p>
+            <strong>Email:</strong>
+            {{ attempt.student.email }}
+        </p>
+
+        <p>
+            <strong>Lesson:</strong>
+            {{ attempt.lesson.title }}
+        </p>
+
+        <p>
+            <strong>Assessment:</strong>
+            {{ quiz.title }}
+        </p>
+
+        <p>
+            <strong>Submitted:</strong>
+            {{ attempt.created_at.strftime("%d %B %Y, %H:%M") }}
+        </p>
+
+    </div>
+
+    <div class="row g-3 mb-3">
+
+        <div class="col-md-4">
+            <div class="review-card">
+                <span class="text-muted">Score</span>
+                <h3 class="fw-bold">
+                    {{ attempt.correct_answers }}/{{ attempt.total_questions }}
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="review-card">
+                <span class="text-muted">Percentage</span>
+                <h3 class="fw-bold">{{ percentage }}%</h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="review-card">
+                <span class="text-muted">Result</span>
+
+                {% if attempt.passed %}
+                    <h3 class="text-success">Passed</h3>
+                {% else %}
+                    <h3 class="text-danger">Failed</h3>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    <h4 class="fw-bold mb-3">Question Review</h4>
+
+    {% for item in answer_details %}
+
+    <div class="review-card">
+
+        <h5 class="fw-bold">
+            Question {{ loop.index }}:
+            {{ item.question.question_text }}
+        </h5>
+
+        <div class="answer-option">
+            A. {{ item.question.option_a }}
+        </div>
+
+        <div class="answer-option">
+            B. {{ item.question.option_b }}
+        </div>
+
+        <div class="answer-option">
+            C. {{ item.question.option_c }}
+        </div>
+
+        <div class="answer-option">
+            D. {{ item.question.option_d }}
+        </div>
+
+        <div class="mt-3">
+
+            <div class="answer-label">Student's Answer</div>
+
+            {% if item.submitted %}
+                <div class="answer-option {% if item.is_correct %}answer-correct{% else %}answer-wrong{% endif %}">
+                    {{ item.submitted }}
+                </div>
+            {% else %}
+                <div class="answer-option answer-wrong">
+                    No answer submitted
+                </div>
+            {% endif %}
+
+        </div>
+
+        <div class="mt-3">
+
+            <div class="answer-label">Correct Answer</div>
+
+            <div class="answer-option answer-correct">
+                {{ item.correct }}
+            </div>
+
+        </div>
+
+        {% if item.explanation %}
+        <div class="mt-3">
+            <div class="answer-label">Explanation</div>
+            <p class="mb-0">{{ item.explanation }}</p>
+        </div>
+        {% endif %}
+
+    </div>
+
+    {% endfor %}
+
+    <div class="review-card">
+
+        <h4 class="fw-bold mb-3">Student Attempt History</h4>
+
+        {% for history in student_history %}
+
+        <div class="d-flex justify-content-between align-items-center border-bottom py-3">
+
+            <div>
+                <strong>Attempt #{{ loop.revindex }}</strong>
+                <div class="small text-muted">
+                    {{ history.created_at.strftime("%d %b %Y %H:%M") }}
+                </div>
+            </div>
+
+            <div>
+                {{ history.correct_answers }}/{{ history.total_questions }}
+
+                {% if history.passed %}
+                    <span class="badge bg-success">Passed</span>
+                {% else %}
+                    <span class="badge bg-danger">Failed</span>
+                {% endif %}
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <p class="text-muted">No attempt history available.</p>
+
+        {% endfor %}
+
+    </div>
+
+    <a href="{{ url_for('assessment_attempts') }}"
+       class="btn btn-outline-primary">
+        <i class="fas fa-arrow-left me-2"></i>
+        Back to All Attempts
+    </a>
+
+</div>
+<!-- ADMINISTRATOR ASSESSMENT ACTIONS -->
+
+<div class="card shadow-sm border-0 mb-4">
+
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0">Assessment Management</h5>
+    </div>
+
+    <div class="card-body">
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+
+            <a
+                href="{{ url_for(
+                    'assessment_attempt_edit',
+                    attempt_id=attempt.id
+                ) }}"
+                class="btn btn-primary"
+            >
+                <i class="fas fa-edit"></i>
+                Edit Result
+            </a>
+
+        </div>
+
+        {% if not attempt.passed %}
+
+            <form
+                method="POST"
+                action="{{ url_for(
+                    'assessment_attempt_reset_allowance',
+                    attempt_id=attempt.id
+                ) }}"
+                onsubmit="return confirm(
+                    'Restore this student’s assessment attempt allowance? Previous attempts will remain in the history.'
+                );"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <div class="mb-3">
+
+                    <label
+                        for="reset_reason"
+                        class="form-label fw-semibold"
+                    >
+                        Reason for restoring allowance
+                    </label>
+
+                    <textarea
+                        name="reason"
+                        id="reset_reason"
+                        class="form-control"
+                        rows="3"
+                        minlength="5"
+                        required
+                        placeholder="Explain why this student needs another attempt..."
+                    ></textarea>
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn btn-warning"
+                >
+                    <i class="fas fa-redo"></i>
+                    Reset Attempt Allowance
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <div class="alert alert-success mb-0">
+                This student has passed the assessment.
+                Resetting the attempt allowance is unavailable.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

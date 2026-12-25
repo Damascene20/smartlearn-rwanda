@@ -3,326 +3,493 @@
 
 {% block title %}Registered Students | SmartLearn Rwanda{% endblock %}
 
-{% block content %}
-
+{% block extra_css %}
 <style>
-:root {
-    --rs-primary: #4361ee;
-    --rs-primary-dark: #3157d5;
-    --rs-purple: #7655dc;
-    --rs-dark: #172554;
-    --rs-text: #334155;
-    --rs-muted: #64748b;
-    --rs-border: #e8edf5;
-    --rs-bg: #f5f7fc;
-    --rs-white: #ffffff;
+/* =====================================================
+   SMARTLEARN RWANDA - REGISTERED STUDENTS ANALYTICS
+===================================================== */
+
+.registered-dashboard {
+    --blue: #3157d5;
+    --purple: #7655dc;
+    --navy: #101d3a;
+    --muted: #718096;
+    --border: #e8edf5;
+
+    display: grid;
+    grid-template-columns: 215px minmax(0,1fr);
+    gap: 20px;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 12px 0 35px;
+    color: #25324b;
 }
 
-.registered-page {
-    padding: 30px 0 55px;
-    color: var(--rs-text);
-}
+/* SIDEBAR */
 
-/* HERO */
-.registered-hero {
-    position: relative;
-    overflow: hidden;
-    padding: 35px;
-    border-radius: 24px;
+.registered-sidebar {
+    position: sticky;
+    top: 95px;
+    align-self: start;
+    min-height: 650px;
+    padding: 20px 13px;
+    border-radius: 15px;
+    background: linear-gradient(180deg,#101d3a,#142b55);
+    box-shadow: 0 8px 25px rgba(16,29,58,.15);
     color: white;
-    background: linear-gradient(120deg, #3157d5 0%, #5148c9 50%, #7655dc 100%);
-    box-shadow: 0 15px 35px rgba(67, 97, 238, .19);
-    margin-bottom: 28px;
 }
 
-.registered-hero::before,
-.registered-hero::after {
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px 20px;
+    margin-bottom: 15px;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+}
+
+.brand-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: linear-gradient(135deg,#4361ee,#7950e8);
+    font-size: 19px;
+}
+
+.sidebar-brand strong {
+    display: block;
+    color: white;
+    font-size: 12px;
+}
+
+.sidebar-brand small {
+    color: #a8b8d8;
+    font-size: 9px;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+}
+
+.sidebar-label {
+    display: block;
+    padding: 12px 10px 7px;
+    color: #8da2c8;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    margin-bottom: 5px;
+    border-radius: 8px;
+    color: #d2dcf0;
+    font-size: 11px;
+    font-weight: 650;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.sidebar-link i {
+    width: 17px;
+    font-size: 15px;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    color: white;
+    background: linear-gradient(100deg,#3157d5,#7655dc);
+}
+
+.sidebar-profile {
+    margin-top: 35px;
+    padding: 13px 11px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.08);
+}
+
+.sidebar-profile small {
+    color: #a8b8d8;
+    font-size: 10px;
+}
+
+.sidebar-profile strong {
+    display: block;
+    margin-top: 5px;
+    color: white;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+/* MAIN */
+
+.registered-main {
+    min-width: 0;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.dashboard-header h1 {
+    margin: 0;
+    color: #172554;
+    font-size: 25px;
+    font-weight: 850;
+    letter-spacing: -.7px;
+}
+
+.dashboard-header p {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.header-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: white;
+}
+
+.profile-icon {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: #edf1ff;
+    color: var(--blue);
+}
+
+.header-profile small {
+    display: block;
+    color: #8995a8;
+    font-size: 9px;
+}
+
+.header-profile strong {
+    display: block;
+    color: #25324b;
+    font-size: 11px;
+}
+
+/* KPI CARDS */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.stat-card {
+    position: relative;
+    min-height: 112px;
+    overflow: hidden;
+    padding: 15px;
+    border-radius: 12px;
+    color: white;
+    box-shadow: 0 5px 15px rgba(25,42,75,.09);
+}
+
+.stat-card::after {
     content: "";
     position: absolute;
+    width: 80px;
+    height: 80px;
+    right: -17px;
+    bottom: -28px;
+    border: 12px solid rgba(255,255,255,.13);
     border-radius: 50%;
-    background: rgba(255,255,255,.08);
-    pointer-events: none;
-}
-
-.registered-hero::before {
-    width: 240px;
-    height: 240px;
-    right: -65px;
-    top: -110px;
-}
-
-.registered-hero::after {
-    width: 150px;
-    height: 150px;
-    right: 150px;
-    bottom: -100px;
-}
-
-.hero-content {
-    position: relative;
-    z-index: 2;
-}
-
-.hero-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 13px;
-    border-radius: 30px;
-    background: rgba(255,255,255,.15);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .8px;
-    text-transform: uppercase;
-    margin-bottom: 17px;
-}
-
-.registered-hero h2 {
-    font-size: clamp(25px, 4vw, 34px);
-    font-weight: 800;
-    letter-spacing: -.8px;
-    margin-bottom: 10px;
-}
-
-.registered-hero p {
-    max-width: 620px;
-    color: rgba(255,255,255,.85);
-    font-size: 14px;
-    line-height: 1.7;
-    margin-bottom: 0;
-}
-
-.teacher-profile {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 17px;
-    background: rgba(255,255,255,.13);
-    border: 1px solid rgba(255,255,255,.18);
-    border-radius: 15px;
-    backdrop-filter: blur(10px);
-}
-
-.teacher-profile-icon {
-    width: 43px;
-    height: 43px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 13px;
-    background: white;
-    color: var(--rs-primary);
-    font-size: 18px;
-}
-
-.teacher-profile small {
-    display: block;
-    color: rgba(255,255,255,.75);
-    font-size: 10px;
-    margin-bottom: 3px;
-}
-
-.teacher-profile strong {
-    font-size: 13px;
-}
-
-.hero-actions {
-    margin-top: 25px;
-}
-
-.back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    color: white;
-    text-decoration: none;
-    border: 1px solid rgba(255,255,255,.4);
-    border-radius: 11px;
-    padding: 11px 17px;
-    font-size: 13px;
-    font-weight: 700;
-    transition: .25s ease;
-}
-
-.back-link:hover {
-    background: white;
-    color: var(--rs-primary);
-    transform: translateY(-2px);
-}
-
-/* STATISTICS */
-.registered-stat {
-    position: relative;
-    overflow: hidden;
-    background: var(--rs-white);
-    border: 1px solid var(--rs-border);
-    border-radius: 19px;
-    padding: 23px;
-    height: 100%;
-    transition: .25s ease;
-    box-shadow: 0 5px 18px rgba(15,23,42,.035);
-}
-
-.registered-stat:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 13px 28px rgba(15,23,42,.08);
 }
 
 .stat-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 18px;
+    gap: 8px;
+}
+
+.stat-top small {
+    color: rgba(255,255,255,.9);
+    font-size: 10px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .4px;
 }
 
 .stat-icon {
-    width: 48px;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 15px;
-    font-size: 20px;
+    width: 31px;
+    height: 31px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: rgba(255,255,255,.2);
+    font-size: 16px;
 }
 
-.stat-blue .stat-icon {
-    background: #eaf0ff;
-    color: #4361ee;
-}
-
-.stat-purple .stat-icon {
-    background: #f1ebff;
-    color: #7655dc;
-}
-
-.stat-green .stat-icon {
-    background: #e6f8ef;
-    color: #16a36a;
-}
-
-.stat-number {
-    font-size: 31px;
-    font-weight: 850;
-    color: var(--rs-dark);
-    line-height: 1.1;
-    letter-spacing: -1px;
-}
-
-.stat-description {
-    color: var(--rs-muted);
-    font-size: 12px;
-    font-weight: 600;
-    margin-top: 7px;
-}
-
-.stat-caption {
-    color: #94a3b8;
-    font-size: 11px;
-    margin-top: 13px;
-}
-
-/* MAIN CONTENT */
-.registered-card {
-    background: white;
-    border: 1px solid var(--rs-border);
-    border-radius: 21px;
-    padding: 26px;
-    box-shadow: 0 6px 24px rgba(15,23,42,.04);
-}
-
-.section-heading {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-}
-
-.section-icon {
-    width: 45px;
-    height: 45px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #edf1ff;
-    color: var(--rs-primary);
-    border-radius: 14px;
-    font-size: 18px;
-}
-
-.section-heading h5 {
-    font-size: 17px;
-    font-weight: 800;
-    color: var(--rs-dark);
-    margin: 0 0 4px;
-}
-
-.section-heading p {
-    color: var(--rs-muted);
-    font-size: 12px;
-    margin: 0;
-}
-
-/* SEARCH */
-.search-wrapper {
+.stat-card h2 {
     position: relative;
-    width: 100%;
-    max-width: 360px;
+    z-index: 1;
+    margin: 8px 0 0;
+    color: white;
+    font-size: 27px;
+    font-weight: 850;
 }
 
-.search-wrapper i {
-    position: absolute;
-    top: 50%;
-    left: 15px;
-    transform: translateY(-50%);
-    color: #94a3b8;
+.stat-card .caption {
+    position: relative;
+    z-index: 1;
+    display: block;
+    margin-top: 2px;
+    color: rgba(255,255,255,.83);
+    font-size: 9px;
 }
 
-.search-input {
-    width: 100%;
-    border: 1px solid var(--rs-border);
-    border-radius: 12px;
-    padding: 12px 15px 12px 43px;
-    outline: none;
-    font-size: 13px;
-    background: #fbfcff;
-    transition: .2s ease;
+.stat-blue { background: linear-gradient(130deg,#3157d5,#2878d7); }
+.stat-green { background: linear-gradient(130deg,#07865e,#22a879); }
+.stat-purple { background: linear-gradient(130deg,#7042d2,#9360e8); }
+.stat-yellow { background: linear-gradient(130deg,#d69b05,#efbd23); }
+.stat-cyan { background: linear-gradient(130deg,#087f9e,#17a6b9); }
+.stat-orange { background: linear-gradient(130deg,#dc641c,#ef8a35); }
+
+/* ANALYTICS */
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 18px;
 }
 
-.search-input:focus {
-    border-color: var(--rs-primary);
+.analytics-panel {
+    min-width: 0;
+    padding: 19px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
     background: white;
-    box-shadow: 0 0 0 4px rgba(67,97,238,.09);
+    box-shadow: 0 4px 16px rgba(25,42,75,.035);
 }
 
-/* TABLE */
-.table-container {
-    border: 1px solid var(--rs-border);
-    border-radius: 15px;
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.panel-heading h3 {
+    margin: 0;
+    color: #25324b;
+    font-size: 13px;
+    font-weight: 850;
+}
+
+.panel-heading small {
+    color: #8995a8;
+    font-size: 10px;
+}
+
+/* PROGRESS BARS */
+
+.analytics-row {
+    margin-bottom: 17px;
+}
+
+.analytics-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 7px;
+    color: #526078;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.analytics-info strong {
+    color: #25324b;
+}
+
+.analytics-track {
+    width: 100%;
+    height: 9px;
     overflow: hidden;
+    border-radius: 20px;
+    background: #edf0f6;
+}
+
+.analytics-fill {
+    height: 100%;
+    border-radius: 20px;
+}
+
+.fill-approved { background: #16a36a; }
+.fill-pending { background: #e4a11b; }
+.fill-rejected { background: #df515c; }
+.fill-progress { background: #3157d5; }
+.fill-completed { background: #15966a; }
+.fill-not-started { background: #d69b05; }
+
+/* SUMMARY */
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 9px;
+}
+
+.summary-box {
+    padding: 13px 8px;
+    border: 1px solid #edf0f5;
+    border-radius: 10px;
+    background: #fafbfe;
+    text-align: center;
+}
+
+.summary-box i {
+    display: block;
+    margin-bottom: 7px;
+    color: #4361ee;
+    font-size: 19px;
+}
+
+.summary-box strong {
+    display: block;
+    color: #25324b;
+    font-size: 20px;
+    font-weight: 850;
+}
+
+.summary-box small {
+    color: #8290a5;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+/* STUDENT TABLE */
+
+.students-panel {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: white;
+    box-shadow: 0 4px 16px rgba(25,42,75,.035);
+}
+
+.students-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.students-panel-header h3 {
+    margin: 0;
+    color: #25324b;
+    font-size: 14px;
+    font-weight: 850;
+}
+
+.students-panel-header p {
+    margin: 4px 0 0;
+    color: #8995a8;
+    font-size: 10px;
+}
+
+.search-filter {
+    display: grid;
+    grid-template-columns: minmax(180px,2fr) 1fr 1fr auto;
+    gap: 9px;
+    padding: 15px 20px;
+    background: #fbfcff;
+    border-bottom: 1px solid var(--border);
+}
+
+.filter-control {
+    width: 100%;
+    min-width: 0;
+    height: 39px;
+    padding: 8px 11px;
+    border: 1px solid #e1e7f0;
+    border-radius: 8px;
+    outline: none;
+    background: white;
+    color: #34415a;
+    font-size: 11px;
+}
+
+.filter-control:focus {
+    border-color: #4361ee;
+    box-shadow: 0 0 0 3px rgba(67,97,238,.09);
+}
+
+.search-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border: none;
+    border-radius: 8px;
+    background: #3157d5;
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.search-button:hover {
+    background: #2444b5;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
 }
 
 .registered-table {
-    min-width: 1050px;
-    margin-bottom: 0;
+    width: 100%;
+    min-width: 1150px;
+    border-collapse: collapse;
 }
 
 .registered-table thead th {
-    background: #f7f9fd;
-    color: #64748b;
-    font-size: 10px;
-    font-weight: 800;
+    padding: 13px 14px;
+    background: #f5f7fb;
+    color: #758198;
+    border-bottom: 1px solid var(--border);
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: .6px;
+    text-align: left;
     text-transform: uppercase;
-    letter-spacing: .7px;
-    padding: 17px 14px;
-    border-bottom: 1px solid var(--rs-border);
     white-space: nowrap;
 }
 
 .registered-table tbody td {
-    padding: 17px 14px;
+    padding: 13px 14px;
+    border-bottom: 1px solid #edf0f5;
+    color: #526078;
+    font-size: 11px;
     vertical-align: middle;
-    border-color: #f0f2f7;
-    font-size: 12px;
 }
 
 .registered-table tbody tr {
@@ -330,109 +497,115 @@
 }
 
 .registered-table tbody tr:hover {
-    background: #f9faff;
+    background: #f8faff;
+}
+
+.registered-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* STUDENT IDENTITY */
+
+.student-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 190px;
+}
+
+.student-avatar {
+    flex: 0 0 35px;
+    width: 35px;
+    height: 35px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: linear-gradient(135deg,#e2eaff,#eee5ff);
+    color: #3157d5;
+    font-size: 13px;
+    font-weight: 850;
+    text-transform: uppercase;
+}
+
+.student-name {
+    color: #25324b;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.student-email {
+    margin-top: 3px;
+    color: #8a96a9;
+    font-size: 10px;
 }
 
 .student-id {
     display: inline-block;
-    padding: 7px 10px;
+    padding: 6px 8px;
+    border-radius: 6px;
     background: #edf1ff;
-    color: var(--rs-primary);
-    border-radius: 8px;
-    font-size: 11px;
+    color: #3157d5;
+    font-size: 9px;
     font-weight: 800;
     white-space: nowrap;
 }
 
-.student-avatar {
-    width: 43px;
-    height: 43px;
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #e5edff, #eee7ff);
-    color: var(--rs-primary);
-    font-size: 16px;
-    font-weight: 850;
-    margin-right: 11px;
-}
-
-.student-name {
-    color: var(--rs-dark);
-    font-size: 12px;
-    font-weight: 800;
-    margin-bottom: 4px;
-}
-
-.student-email {
-    color: var(--rs-muted);
-    font-size: 11px;
-}
-
-.grade-badge {
+.grade-label {
     display: inline-block;
-    padding: 6px 10px;
+    padding: 6px 8px;
+    border-radius: 6px;
     background: #f1f5f9;
     color: #475569;
-    border-radius: 8px;
-    font-size: 11px;
-    font-weight: 700;
+    font-size: 9px;
+    font-weight: 750;
     white-space: nowrap;
 }
 
-.registration-date {
-    color: #475569;
-    font-size: 11px;
-    font-weight: 600;
-    white-space: nowrap;
-}
+/* TABLE PROGRESS */
 
-/* PROGRESS */
 .progress-info {
     display: flex;
     justify-content: space-between;
-    align-items: center;
     gap: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 
 .progress-percent {
-    color: var(--rs-dark);
-    font-size: 12px;
-    font-weight: 800;
+    color: #25324b;
+    font-size: 10px;
+    font-weight: 850;
 }
 
 .progress-count {
-    color: var(--rs-muted);
-    font-size: 10px;
+    color: #8995a8;
+    font-size: 9px;
 }
 
 .progress-track {
     width: 100%;
     height: 7px;
-    background: #edf0f6;
-    border-radius: 20px;
     overflow: hidden;
+    border-radius: 20px;
+    background: #edf0f6;
 }
 
 .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--rs-primary), var(--rs-purple));
     border-radius: 20px;
-    transition: width .5s ease;
+    background: linear-gradient(90deg,#3157d5,#7655dc);
 }
 
-/* STATUS */
+/* BADGES */
+
 .status-badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    border-radius: 30px;
-    padding: 7px 11px;
-    font-size: 10px;
+    gap: 5px;
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 9px;
     font-weight: 800;
+    text-transform: capitalize;
     white-space: nowrap;
 }
 
@@ -440,265 +613,557 @@
     content: "";
     width: 6px;
     height: 6px;
-    display: inline-block;
     border-radius: 50%;
+    background: currentColor;
+}
+
+.status-approved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-rejected {
+    background: #fee2e2;
+    color: #991b1b;
 }
 
 .status-completed {
-    color: #15803d;
     background: #dcfce7;
+    color: #166534;
 }
 
-.status-completed::before {
-    background: #16a34a;
-}
-
-.status-progress {
-    color: #1d4ed8;
+.status-in-progress {
     background: #dbeafe;
-}
-
-.status-progress::before {
-    background: #2563eb;
+    color: #1d4ed8;
 }
 
 .status-not-started {
-    color: #92400e;
     background: #fef3c7;
+    color: #92400e;
 }
 
-.status-not-started::before {
-    background: #d97706;
+.status-no-courses {
+    background: #f1f5f9;
+    color: #475569;
 }
 
 /* EMPTY STATE */
+
 .empty-state {
-    padding: 65px 20px;
+    padding: 45px 15px;
     text-align: center;
 }
 
-.empty-icon {
-    width: 85px;
-    height: 85px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 20px;
-    background: #edf1ff;
-    color: var(--rs-primary);
-    border-radius: 25px;
-    font-size: 32px;
+.empty-state i {
+    display: block;
+    margin-bottom: 10px;
+    color: #a8b4c8;
+    font-size: 35px;
 }
 
-.empty-state h5 {
-    color: var(--rs-dark);
-    font-weight: 800;
-}
-
-.empty-state p {
-    color: var(--rs-muted);
+.empty-state strong {
+    display: block;
+    color: #34415a;
     font-size: 13px;
 }
 
-/* FOOTER */
+.empty-state span {
+    color: #8995a8;
+    font-size: 10px;
+}
+
 .table-footer {
-    padding-top: 17px;
-    color: var(--rs-muted);
-    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    color: #8995a8;
+    font-size: 10px;
 }
 
 /* RESPONSIVE */
-@media(max-width: 768px) {
-    .registered-page {
-        padding-top: 18px;
+
+@media(max-width:1150px) {
+    .registered-dashboard {
+        grid-template-columns: 180px minmax(0,1fr);
+        gap: 13px;
     }
 
-    .registered-hero {
-        padding: 24px;
-        border-radius: 18px;
-    }
-
-    .teacher-profile {
-        margin-top: 20px;
-        width: 100%;
-    }
-
-    .registered-card {
-        padding: 17px;
-        border-radius: 17px;
-    }
-
-    .registered-stat {
-        padding: 18px;
-    }
-
-    .stat-number {
-        font-size: 27px;
-    }
-
-    .search-wrapper {
-        max-width: 100%;
+    .search-filter {
+        grid-template-columns: 1fr 1fr;
     }
 }
 
-@media(max-width: 480px) {
-    .registered-hero h2 {
-        font-size: 24px;
+@media(max-width:850px) {
+    .registered-dashboard {
+        grid-template-columns: 1fr;
     }
 
-    .hero-actions .back-link {
+    .registered-sidebar {
+        position: static;
+        min-height: auto;
+        padding: 12px;
+    }
+
+    .sidebar-brand {
+        padding-bottom: 12px;
+        margin-bottom: 10px;
+    }
+
+    .sidebar-label,
+    .sidebar-profile {
+        display: none;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .sidebar-link {
+        margin: 0;
+        padding: 9px 11px;
+    }
+
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:550px) {
+    .dashboard-header h1 {
+        font-size: 21px;
+    }
+
+    .header-profile {
         width: 100%;
-        justify-content: center;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 9px;
+    }
+
+    .stat-card {
+        min-height: 103px;
+        padding: 12px;
+    }
+
+    .stat-card h2 {
+        font-size: 23px;
+    }
+
+    .search-filter {
+        grid-template-columns: 1fr;
+        padding: 13px;
+    }
+
+    .students-panel-header {
+        padding: 15px;
+    }
+
+    .analytics-panel {
+        padding: 15px;
+    }
+
+    .summary-grid {
+        gap: 6px;
+    }
+
+    .summary-box {
+        padding: 11px 5px;
+    }
+
+    .sidebar-link {
+        font-size: 10px;
     }
 }
 </style>
+{% endblock %}
 
-<div class="container registered-page">
 
-    <!-- HERO SECTION -->
-    <div class="registered-hero">
-        <div class="hero-content">
+{% block content %}
 
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-4">
+{% set total_count = total_students|default(registered_students|length)|int %}
+{% set approved_count = active_students|default(0)|int %}
+{% set pending_count = pending_students|default(0)|int %}
+{% set rejected_count = rejected_students|default(0)|int %}
+{% set progress_count = students_in_progress|default(0)|int %}
+{% set completed_count = students_completed|default(0)|int %}
+{% set denominator = total_count if total_count > 0 else 1 %}
+
+<div class="registered-dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="registered-sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+
+            <div>
+                <strong>SmartLearn Rwanda</strong>
+                <small>Student Analytics</small>
+            </div>
+        </div>
+
+        <span class="sidebar-label">Student Management</span>
+
+        <nav class="sidebar-nav">
+
+            <a href="#overview" class="sidebar-link active">
+                <i class="bi bi-grid-1x2-fill"></i>
+                Overview
+            </a>
+
+            <a href="#learning-analytics" class="sidebar-link">
+                <i class="bi bi-graph-up"></i>
+                Learning Analytics
+            </a>
+
+            <a href="#account-analytics" class="sidebar-link">
+                <i class="bi bi-pie-chart"></i>
+                Account Status
+            </a>
+
+            <a href="#student-records" class="sidebar-link">
+                <i class="bi bi-people"></i>
+                Student Records
+            </a>
+
+            <a href="{{ url_for('teacher_my_teaching') }}"
+               class="sidebar-link">
+                <i class="bi bi-journal-bookmark"></i>
+                My Teaching
+            </a>
+
+        </nav>
+
+        <div class="sidebar-profile">
+            <small>Current Account</small>
+            <strong>{{ current_user.full_name or "Teacher" }}</strong>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN DASHBOARD -->
+
+    <main class="registered-main">
+
+        <!-- HEADER -->
+
+        <div class="dashboard-header" id="overview">
+
+            <div>
+                <h1>Student Analytics Dashboard</h1>
+                <p>
+                    Overview of student registrations, account approvals
+                    and learning progress.
+                </p>
+            </div>
+
+            <div class="header-profile">
+                <div class="profile-icon">
+                    <i class="bi bi-person-workspace"></i>
+                </div>
 
                 <div>
-                    <div class="hero-label">
-                        <i class="fas fa-graduation-cap"></i>
-                        SmartLearn Rwanda
+                    <small>Logged in as</small>
+                    <strong>{{ current_user.full_name or "Teacher" }}</strong>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- STATISTICS -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card stat-blue">
+                <div class="stat-top">
+                    <small>Total Students</small>
+                    <span class="stat-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </span>
+                </div>
+                <h2>{{ total_count }}</h2>
+                <span class="caption">Registered student accounts</span>
+            </div>
+
+            <div class="stat-card stat-green">
+                <div class="stat-top">
+                    <small>Approved Accounts</small>
+                    <span class="stat-icon">
+                        <i class="bi bi-patch-check-fill"></i>
+                    </span>
+                </div>
+                <h2>{{ approved_count }}</h2>
+                <span class="caption">Approved student accounts</span>
+            </div>
+
+            <div class="stat-card stat-yellow">
+                <div class="stat-top">
+                    <small>Pending Approval</small>
+                    <span class="stat-icon">
+                        <i class="bi bi-hourglass-split"></i>
+                    </span>
+                </div>
+                <h2>{{ pending_count }}</h2>
+                <span class="caption">Awaiting administrator review</span>
+            </div>
+
+            <div class="stat-card stat-orange">
+                <div class="stat-top">
+                    <small>Rejected Accounts</small>
+                    <span class="stat-icon">
+                        <i class="bi bi-person-x-fill"></i>
+                    </span>
+                </div>
+                <h2>{{ rejected_count }}</h2>
+                <span class="caption">Rejected registrations</span>
+            </div>
+
+            <div class="stat-card stat-purple">
+                <div class="stat-top">
+                    <small>In Progress</small>
+                    <span class="stat-icon">
+                        <i class="bi bi-book-half"></i>
+                    </span>
+                </div>
+                <h2>{{ progress_count }}</h2>
+                <span class="caption">Students actively learning</span>
+            </div>
+
+            <div class="stat-card stat-cyan">
+                <div class="stat-top">
+                    <small>Completed Learning</small>
+                    <span class="stat-icon">
+                        <i class="bi bi-award-fill"></i>
+                    </span>
+                </div>
+                <h2>{{ completed_count }}</h2>
+                <span class="caption">Students completing assigned lessons</span>
+            </div>
+
+        </section>
+
+
+        <!-- ANALYTICS -->
+
+        <section class="analytics-grid">
+
+            <!-- ACCOUNT ANALYTICS -->
+
+            <div class="analytics-panel" id="account-analytics">
+
+                <div class="panel-heading">
+                    <h3>Student Account Status</h3>
+                    <small>Registration overview</small>
+                </div>
+
+                <div class="analytics-row">
+
+                    <div class="analytics-info">
+                        <span>Approved Accounts</span>
+                        <strong>{{ approved_count }}</strong>
                     </div>
 
-                    <h2>Registered Students</h2>
+                    <div class="analytics-track">
+                        <div class="analytics-fill fill-approved"
+                             style="width: {{ (approved_count / denominator * 100)|round(2) }}%">
+                        </div>
+                    </div>
 
+                </div>
+
+                <div class="analytics-row">
+
+                    <div class="analytics-info">
+                        <span>Pending Approval</span>
+                        <strong>{{ pending_count }}</strong>
+                    </div>
+
+                    <div class="analytics-track">
+                        <div class="analytics-fill fill-pending"
+                             style="width: {{ (pending_count / denominator * 100)|round(2) }}%">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="analytics-row" style="margin-bottom:0;">
+
+                    <div class="analytics-info">
+                        <span>Rejected Accounts</span>
+                        <strong>{{ rejected_count }}</strong>
+                    </div>
+
+                    <div class="analytics-track">
+                        <div class="analytics-fill fill-rejected"
+                             style="width: {{ (rejected_count / denominator * 100)|round(2) }}%">
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- LEARNING ANALYTICS -->
+
+            <div class="analytics-panel" id="learning-analytics">
+
+                <div class="panel-heading">
+                    <h3>Learning Progress Overview</h3>
+                    <small>Student activity</small>
+                </div>
+
+                <div class="summary-grid">
+
+                    <div class="summary-box">
+                        <i class="bi bi-people-fill"></i>
+                        <strong>{{ total_count }}</strong>
+                        <small>TOTAL</small>
+                    </div>
+
+                    <div class="summary-box">
+                        <i class="bi bi-book-half"></i>
+                        <strong>{{ progress_count }}</strong>
+                        <small>IN PROGRESS</small>
+                    </div>
+
+                    <div class="summary-box">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <strong>{{ completed_count }}</strong>
+                        <small>COMPLETED</small>
+                    </div>
+
+                </div>
+
+                <div style="margin-top:20px;">
+
+                    <div class="analytics-row">
+
+                        <div class="analytics-info">
+                            <span>In Progress</span>
+                            <strong>{{ progress_count }}</strong>
+                        </div>
+
+                        <div class="analytics-track">
+                            <div class="analytics-fill fill-progress"
+                                 style="width: {{ (progress_count / denominator * 100)|round(2) }}%">
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="analytics-row" style="margin-bottom:0;">
+
+                        <div class="analytics-info">
+                            <span>Completed</span>
+                            <strong>{{ completed_count }}</strong>
+                        </div>
+
+                        <div class="analytics-track">
+                            <div class="analytics-fill fill-completed"
+                                 style="width: {{ (completed_count / denominator * 100)|round(2) }}%">
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- STUDENT RECORDS -->
+
+        <section class="students-panel" id="student-records">
+
+            <div class="students-panel-header">
+
+                <div>
+                    <h3>Registered Student Records</h3>
                     <p>
-                        Manage student identification records, view registration
-                        information and monitor learning progress.
+                        Student identification, account status and
+                        learning performance.
                     </p>
-
-                    <div class="hero-actions">
-                        <a href="{{ url_for('teacher_my_teaching') }}"
-                           class="back-link">
-                            <i class="fas fa-arrow-left"></i>
-                            Back to My Teaching
-                        </a>
-                    </div>
                 </div>
 
-                <div class="teacher-profile">
-                    <div class="teacher-profile-icon">
-                        <i class="fas fa-chalkboard-teacher"></i>
-                    </div>
-
-                    <div>
-                        <small>Teacher account</small>
-                        <strong>{{ current_user.full_name or "Teacher" }}</strong>
-                    </div>
-                </div>
+                <span class="header-profile">
+                    <i class="bi bi-people"></i>
+                    <strong>{{ registered_students|length }} Students</strong>
+                </span>
 
             </div>
-        </div>
-    </div>
 
-    <!-- STATISTICS -->
-    <div class="row g-3 mb-4">
 
-        <div class="col-md-4">
-            <div class="registered-stat stat-blue">
-                <div class="stat-top">
-                    <div class="stat-icon">
-                        <i class="fas fa-users"></i>
-                    </div>
-                    <i class="fas fa-chart-line text-primary opacity-50"></i>
-                </div>
+            <!-- SEARCH AND FILTER -->
 
-                <div class="stat-number">
-                    {{ total_students|default(registered_students|length) }}
-                </div>
+            <div class="search-filter">
 
-                <div class="stat-description">Total Registered Students</div>
-                <div class="stat-caption">Students registered on the platform</div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="registered-stat stat-purple">
-                <div class="stat-top">
-                    <div class="stat-icon">
-                        <i class="fas fa-book-open"></i>
-                    </div>
-                    <i class="fas fa-graduation-cap opacity-50"></i>
-                </div>
-
-                <div class="stat-number">
-                    {{ students_started|default(0) }}
-                </div>
-
-                <div class="stat-description">Students Started Learning</div>
-                <div class="stat-caption">Students with learning activity</div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="registered-stat stat-green">
-                <div class="stat-top">
-                    <div class="stat-icon">
-                        <i class="fas fa-check-circle"></i>
-                    </div>
-                    <i class="fas fa-award text-success opacity-50"></i>
-                </div>
-
-                <div class="stat-number">
-                    {{ students_completed|default(0) }}
-                </div>
-
-                <div class="stat-description">Completed Learning</div>
-                <div class="stat-caption">Students who completed all lessons</div>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- STUDENT RECORDS -->
-    <div class="registered-card">
-
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-
-            <div class="section-heading">
-                <div class="section-icon">
-                    <i class="fas fa-address-card"></i>
-                </div>
-
-                <div>
-                    <h5>Student Identification Records</h5>
-                    <p>Student details, registration and learning information.</p>
-                </div>
-            </div>
-
-            <div class="search-wrapper">
-                <i class="fas fa-search"></i>
                 <input type="search"
                        id="studentSearch"
-                       class="search-input"
-                       placeholder="Search students...">
+                       class="filter-control"
+                       placeholder="Search name, email or student ID...">
+
+                <select id="accountFilter" class="filter-control">
+                    <option value="">All Account Statuses</option>
+                    <option value="approved">Approved</option>
+                    <option value="pending">Pending</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+
+                <select id="learningFilter" class="filter-control">
+                    <option value="">All Learning Statuses</option>
+                    <option value="in progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                    <option value="not started">Not Started</option>
+                    <option value="no courses">No Courses</option>
+                </select>
+
+                <button type="button"
+                        id="clearFilters"
+                        class="search-button">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    Reset
+                </button>
+
             </div>
 
-        </div>
 
-        {% if registered_students %}
+            <!-- TABLE -->
 
-        <div class="table-container">
             <div class="table-responsive">
 
-                <table class="table registered-table" id="studentsTable">
+                <table class="registered-table" id="studentsTable">
 
                     <thead>
                         <tr>
                             <th>Student ID</th>
                             <th>Student Information</th>
-                            <th>Username</th>
-                            <th>Grade / Class</th>
-                            <th>Registration Date</th>
+                            <th>Grade</th>
+                            <th>Courses</th>
+                            <th>Lessons Completed</th>
                             <th>Learning Progress</th>
-                            <th>Status</th>
+                            <th>Account Status</th>
+                            <th>Learning Status</th>
+                            <th>Registration Date</th>
                         </tr>
                     </thead>
 
@@ -708,7 +1173,10 @@
 
                         {% set completed = student.completed_lessons|default(0)|int %}
                         {% set total = student.total_lessons|default(0)|int %}
-                        {% set progress = student.progress|default(0)|float %}
+                        {% set progress = student.progress_percentage|default(0)|float %}
+                        {% set account = (student.account_status or 'approved')|lower %}
+                        {% set learning = (student.learning_status or 'Not Started')|lower %}
+                        {% set progress_value = [progress, 100]|min %}
 
                         <tr>
 
@@ -719,74 +1187,85 @@
                             </td>
 
                             <td>
-                                <div class="d-flex align-items-center">
 
-                                    <span class="student-avatar">
+                                <div class="student-identity">
+
+                                    <div class="student-avatar">
                                         {{ (student.full_name or "S")[0]|upper }}
-                                    </span>
+                                    </div>
 
                                     <div>
                                         <div class="student-name">
-                                            {{ student.full_name or "Name not available" }}
+                                            {{ student.full_name or "Name unavailable" }}
                                         </div>
 
                                         <div class="student-email">
-                                            {{ student.email or "Email not available" }}
+                                            {{ student.email or "Email unavailable" }}
                                         </div>
                                     </div>
 
                                 </div>
+
                             </td>
 
                             <td>
-                                {{ student.username|default("Not provided", true) }}
-                            </td>
-
-                            <td>
-                                <span class="grade-badge">
-                                    {{ student.grade or "Not assigned" }}
+                                <span class="grade-label">
+                                    {{ student.grade or "N/A" }}
                                 </span>
                             </td>
 
                             <td>
-                                <span class="registration-date">
-                                    {% if student.created_at %}
-                                        {{ student.created_at.strftime("%d %b %Y") }}
-                                    {% else %}
-                                        Not available
-                                    {% endif %}
+                                <strong>{{ student.course_count|default(0) }}</strong>
+                            </td>
+
+                            <td>
+                                <strong>{{ completed }}</strong>
+                                <span style="color:#8995a8;">
+                                    / {{ total }}
                                 </span>
                             </td>
 
-                            <td style="min-width:155px;">
+                            <td style="min-width:145px;">
 
                                 <div class="progress-info">
                                     <span class="progress-percent">
-                                        {{ [progress, 100]|min|round(1) }}%
+                                        {{ progress_value|round(1) }}%
                                     </span>
 
                                     <span class="progress-count">
-                                        {{ completed }}/{{ total }} lessons
+                                        {{ completed }}/{{ total }}
                                     </span>
                                 </div>
 
                                 <div class="progress-track">
                                     <div class="progress-fill"
-                                         style="width: {{ [progress, 100]|min }}%;">
+                                         style="width: {{ progress_value }}%;">
                                     </div>
                                 </div>
 
                             </td>
 
                             <td>
-                                {% if total > 0 and completed >= total %}
+                                <span class="status-badge status-{{ account }}">
+                                    {{ account }}
+                                </span>
+                            </td>
+
+                            <td>
+
+                                {% if learning == 'completed' %}
                                     <span class="status-badge status-completed">
                                         Completed
                                     </span>
 
-                                {% elif completed > 0 %}
-                                    <span class="status-badge status-progress">
+                                {% elif learning == 'in progress' %}
+                                    <span class="status-badge status-in-progress">
                                         In Progress
+                                    </span>
+
+                                {% elif learning == 'no courses' %}
+                                    <span class="status-badge status-no-courses">
+                                        No Courses
                                     </span>
 
                                 {% else %}
@@ -794,8 +1273,34 @@
                                         Not Started
                                     </span>
                                 {% endif %}
+
                             </td>
 
+                            <td>
+                                {% if student.created_at %}
+                                    {{ student.created_at.strftime('%d %b %Y') }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="9" class="empty-state">
+
+                                <i class="bi bi-people"></i>
+
+                                <strong>No Registered Students Found</strong>
+
+                                <span>
+                                    Student records will appear here
+                                    when students register on the platform.
+                                </span>
+
+                            </td>
                         </tr>
 
                         {% endfor %}
@@ -805,76 +1310,88 @@
                 </table>
 
             </div>
-        </div>
 
-        <div class="table-footer d-flex justify-content-between flex-wrap gap-2">
-            <span>
-                <i class="fas fa-info-circle me-1"></i>
-                Student registration and learning overview.
-            </span>
+            <div class="table-footer">
 
-            <span id="visibleStudentCount">
-                {{ registered_students|length }} students displayed
-            </span>
-        </div>
+                <span>
+                    <i class="bi bi-shield-check"></i>
+                    SmartLearn Rwanda Student Information Management
+                </span>
 
-        {% else %}
+                <span id="visibleStudentCount">
+                    {{ registered_students|length }} students displayed
+                </span>
 
-        <div class="empty-state">
-
-            <div class="empty-icon">
-                <i class="fas fa-user-graduate"></i>
             </div>
 
-            <h5>No Registered Students Found</h5>
+        </section>
 
-            <p>
-                Student registration records will appear here
-                when students create their accounts.
-            </p>
-
-        </div>
-
-        {% endif %}
-
-    </div>
-
-    <div class="text-center mt-4">
-        <small class="text-muted">
-            <i class="fas fa-shield-alt me-1"></i>
-            SmartLearn Rwanda | Student Information Management
-        </small>
-    </div>
+    </main>
 
 </div>
+
+
+<!-- STUDENT SEARCH AND FILTER -->
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
     const searchInput = document.getElementById("studentSearch");
+    const accountFilter = document.getElementById("accountFilter");
+    const learningFilter = document.getElementById("learningFilter");
+    const clearButton = document.getElementById("clearFilters");
     const table = document.getElementById("studentsTable");
     const countDisplay = document.getElementById("visibleStudentCount");
 
-    if (!searchInput || !table) return;
+    if (!table) return;
 
     const rows = Array.from(table.querySelectorAll("tbody tr"));
 
     function filterStudents() {
 
-        const query = searchInput.value.toLowerCase().trim();
+        const search = searchInput.value.toLowerCase().trim();
+        const account = accountFilter.value.toLowerCase();
+        const learning = learningFilter.value.toLowerCase();
+
         let visibleCount = 0;
 
         rows.forEach(function (row) {
 
-            const matches = row.textContent
-                .toLowerCase()
-                .includes(query);
+            const text = row.textContent.toLowerCase();
 
-            row.style.display = matches ? "" : "none";
+            const accountBadge = row.querySelector(
+                "td:nth-child(7) .status-badge"
+            );
 
-            if (matches) {
+            const learningBadge = row.querySelector(
+                "td:nth-child(8) .status-badge"
+            );
+
+            const rowAccount = accountBadge
+                ? accountBadge.textContent.trim().toLowerCase()
+                : "";
+
+            const rowLearning = learningBadge
+                ? learningBadge.textContent.trim().toLowerCase()
+                : "";
+
+            const matchesSearch = text.includes(search);
+
+            const matchesAccount =
+                !account || rowAccount === account;
+
+            const matchesLearning =
+                !learning || rowLearning === learning;
+
+            const visible =
+                matchesSearch && matchesAccount && matchesLearning;
+
+            row.style.display = visible ? "" : "none";
+
+            if (visible) {
                 visibleCount++;
             }
+
         });
 
         if (countDisplay) {
@@ -884,6 +1401,18 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     searchInput.addEventListener("input", filterStudents);
+    accountFilter.addEventListener("change", filterStudents);
+    learningFilter.addEventListener("change", filterStudents);
+
+    clearButton.addEventListener("click", function () {
+
+        searchInput.value = "";
+        accountFilter.value = "";
+        learningFilter.value = "";
+
+        filterStudents();
+
+    });
 
 });
 </script>

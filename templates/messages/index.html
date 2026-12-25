@@ -1,0 +1,207 @@
+
+{% extends "base.html" %}
+
+{% block title %}Messages | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+.messages-page {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.messages-header {
+    background: linear-gradient(120deg, #4361ee, #7950e8);
+    color: white;
+    padding: 30px;
+    border-radius: 18px;
+    margin-bottom: 25px;
+}
+
+.messages-header h2 {
+    margin: 0 0 8px;
+    font-weight: 800;
+}
+
+.messages-header p {
+    margin: 0;
+    opacity: .9;
+}
+
+.messages-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 5px 25px rgba(0,0,0,.06);
+    overflow: hidden;
+}
+
+.messages-card-header {
+    padding: 20px;
+    border-bottom: 1px solid #edf0f5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.contact-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 20px;
+    border-bottom: 1px solid #f0f2f7;
+    text-decoration: none;
+    color: #172554;
+    transition: .2s;
+}
+
+.contact-item:hover {
+    background: #f5f7ff;
+    color: #4361ee;
+}
+
+.contact-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4361ee, #7950e8);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 800;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.contact-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.contact-name {
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.last-message {
+    color: #64748b;
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.unread-badge {
+    background: #4361ee;
+    color: white;
+    border-radius: 20px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.empty-messages {
+    text-align: center;
+    padding: 55px 20px;
+    color: #64748b;
+}
+
+.empty-messages i {
+    font-size: 45px;
+    color: #4361ee;
+    display: block;
+    margin-bottom: 15px;
+}
+
+@media(max-width:600px) {
+    .messages-page {
+        padding: 12px;
+    }
+
+    .messages-header {
+        padding: 22px;
+    }
+}
+</style>
+
+<div class="messages-page">
+
+    <div class="messages-header">
+        <h2>💬 Messages</h2>
+        <p>Communicate with teachers, students and other members of SmartLearn Rwanda.</p>
+    </div>
+
+    <div class="messages-card">
+
+        <div class="messages-card-header">
+            <h5 class="mb-0">Your Conversations</h5>
+
+            <span class="badge bg-primary">
+                {{ total_unread|default(0) }} Unread
+            </span>
+        </div>
+
+        {% if conversations %}
+
+            {% for conversation in conversations %}
+
+                <a class="contact-item"
+                   href="{{ url_for('message_thread', user_id=conversation.user.id) }}">
+
+                    <div class="contact-avatar">
+                        {{ conversation.name[:1]|upper }}
+                    </div>
+
+                    <div class="contact-details">
+
+                        <div class="contact-name">
+                            {{ conversation.name }}
+                        </div>
+
+                        <div class="last-message">
+
+                            {% if conversation.last_message %}
+
+                                {% if conversation.last_message.sender_id == current_user.id %}
+                                    You:
+                                {% endif %}
+
+                                {{ conversation.last_message.body }}
+
+                            {% else %}
+
+                                Start a new conversation
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    {% if conversation.unread_count > 0 %}
+                        <span class="unread-badge">
+                            {{ conversation.unread_count }}
+                        </span>
+                    {% endif %}
+
+                </a>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-messages">
+                <i class="bi bi-chat-dots"></i>
+                <h5>No users available</h5>
+                <p>There are currently no other registered users to contact.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

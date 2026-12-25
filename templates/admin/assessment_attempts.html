@@ -1,0 +1,2307 @@
+
+{% extends "base.html" %}
+
+{% block title %}Assessment Analytics | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+{# =========================================================
+   SAFE TEMPLATE DEFAULTS
+========================================================= #}
+{% set selected_course = selected_course|default('', true)|string %}
+{% set selected_lesson = selected_lesson|default('', true)|string %}
+{% set selected_quiz = selected_quiz|default('', true)|string %}
+{% set selected_status = selected_status|default('', true) %}
+{% set search = search|default('', true) %}
+
+{# =========================================================
+   SCORE DISTRIBUTION FOR CURRENT PAGE
+   Note: This distribution uses the attempts on this page.
+========================================================= #}
+{% set ns = namespace(
+    total_score=0,
+    total_questions=0,
+    average=0,
+    below=0,
+    average_band=0,
+    good=0,
+    excellent=0
+) %}
+
+{% for attempt in attempts %}
+    {% if attempt.total_questions and attempt.total_questions > 0 %}
+        {% set percentage =
+            (attempt.correct_answers|default(0)|float /
+            attempt.total_questions|float) * 100
+        %}
+
+        {% set ns.total_score = ns.total_score + percentage %}
+        {% set ns.total_questions = ns.total_questions + 1 %}
+
+        {% if percentage < 50 %}
+            {% set ns.below = ns.below + 1 %}
+        {% elif percentage < 70 %}
+            {% set ns.average_band = ns.average_band + 1 %}
+        {% elif percentage < 90 %}
+            {% set ns.good = ns.good + 1 %}
+        {% else %}
+            {% set ns.excellent = ns.excellent + 1 %}
+        {% endif %}
+    {% endif %}
+{% endfor %}
+
+{% if ns.total_questions > 0 %}
+    {% set ns.average = ns.total_score / ns.total_questions %}
+{% endif %}
+
+<style>
+/* =========================================================
+   SMARTLEARN RWANDA
+   PROFESSIONAL ASSESSMENT ANALYTICS
+   NAVY SIDEBAR + PURPLE ACCENT
+========================================================= */
+
+.assessment-page,
+.assessment-page * {
+    box-sizing: border-box;
+}
+
+.assessment-page {
+    --ap-navy: #17213b;
+    --ap-navy-light: #202d4b;
+    --ap-purple: #7950e8;
+    --ap-purple-dark: #6338d1;
+    --ap-purple-soft: #f0ebff;
+
+    --ap-bg: #f5f6fa;
+    --ap-white: #ffffff;
+    --ap-text: #29344b;
+    --ap-muted: #8590a3;
+    --ap-border: #e8eaf1;
+
+    --ap-green: #159b69;
+    --ap-green-soft: #e7f7ef;
+    --ap-red: #dc515d;
+    --ap-red-soft: #fff0f1;
+    --ap-orange: #d99a35;
+
+    min-height: 100vh;
+    padding: 22px;
+    background: var(--ap-bg);
+    color: var(--ap-text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.assessment-page a {
+    text-decoration: none;
+}
+
+.assessment-layout {
+    width: 100%;
+    max-width: 1900px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 235px minmax(0, 1fr);
+    gap: 23px;
+    align-items: start;
+}
+
+/* =========================================================
+   SIDEBAR
+========================================================= */
+
+.assessment-sidebar {
+    background: linear-gradient(
+        165deg,
+        #202d4b 0%,
+        #111a30 100%
+    );
+    color: #ffffff;
+    border-radius: 17px;
+    padding: 22px 15px;
+    min-height: 780px;
+    position: sticky;
+    top: 18px;
+    box-shadow: 0 12px 35px rgba(18, 27, 49, .14);
+}
+
+.ap-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 5px 7px 23px;
+    border-bottom: 1px solid rgba(255,255,255,.10);
+}
+
+.ap-brand-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #956cf4, #7045db);
+    color: white;
+    font-size: 19px;
+}
+
+.ap-brand h5 {
+    color: white;
+    font-size: 14px;
+    font-weight: 850;
+    letter-spacing: .7px;
+    margin: 0;
+}
+
+.ap-brand small {
+    display: block;
+    margin-top: 5px;
+    color: #aab5ce;
+    font-size: 9px;
+    letter-spacing: .8px;
+}
+
+.ap-nav-heading {
+    margin: 26px 10px 11px;
+    color: #8e9bb8;
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+}
+
+.ap-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ap-nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    color: #c5cde0;
+    font-size: 11px;
+    font-weight: 650;
+    border-radius: 9px;
+    transition: .2s ease;
+}
+
+.ap-nav a i {
+    width: 19px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.ap-nav a:hover {
+    background: rgba(255,255,255,.08);
+    color: white;
+}
+
+.ap-nav a.active {
+    color: white;
+    background: linear-gradient(100deg, #8058e9, #6841ce);
+    box-shadow: 0 6px 15px rgba(121,80,232,.25);
+}
+
+.ap-sidebar-info {
+    margin-top: 28px;
+    padding: 14px;
+    border-radius: 11px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.08);
+    color: #bdc8dd;
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+.ap-sidebar-info strong {
+    color: white;
+}
+
+/* =========================================================
+   MAIN CONTENT
+========================================================= */
+
+.assessment-main {
+    min-width: 0;
+}
+
+.ap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 23px;
+}
+
+.ap-title h2 {
+    color: #202a40;
+    font-size: 25px;
+    font-weight: 850;
+    margin: 0 0 6px;
+}
+
+.ap-title h2 i {
+    color: var(--ap-purple);
+    margin-right: 8px;
+}
+
+.ap-title p {
+    margin: 0;
+    color: var(--ap-muted);
+    font-size: 12px;
+}
+
+.ap-date {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 15px;
+    background: white;
+    border: 1px solid var(--ap-border);
+    border-radius: 10px;
+    color: #56627a;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.ap-date i {
+    color: var(--ap-purple);
+}
+
+/* =========================================================
+   SECTIONS
+========================================================= */
+
+.ap-section {
+    margin-bottom: 23px;
+}
+
+.ap-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 13px;
+}
+
+.ap-section-heading h5 {
+    color: #253047;
+    font-size: 14px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.ap-section-heading p {
+    color: var(--ap-muted);
+    font-size: 10px;
+    margin: 5px 0 0;
+}
+
+/* =========================================================
+   KPI CARDS
+========================================================= */
+
+.ap-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.ap-kpi {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    background: white;
+    border: 1px solid var(--ap-border);
+    border-radius: 13px;
+    padding: 17px 18px;
+    box-shadow: 0 3px 12px rgba(29, 40, 70, .035);
+    transition: transform .2s, box-shadow .2s;
+}
+
+.ap-kpi:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 22px rgba(29, 40, 70, .075);
+}
+
+.ap-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.ap-kpi-label {
+    color: #7c879b;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .45px;
+}
+
+.ap-kpi-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #f0ebff;
+    color: #7950e8;
+    font-size: 15px;
+}
+
+.ap-kpi.passed .ap-kpi-icon {
+    background: var(--ap-green-soft);
+    color: var(--ap-green);
+}
+
+.ap-kpi.failed .ap-kpi-icon {
+    background: var(--ap-red-soft);
+    color: var(--ap-red);
+}
+
+.ap-kpi.rate .ap-kpi-icon {
+    background: #eaf0ff;
+    color: #4169d8;
+}
+
+.ap-kpi.average .ap-kpi-icon {
+    background: #fff5e5;
+    color: var(--ap-orange);
+}
+
+.ap-kpi.exhausted .ap-kpi-icon {
+    background: var(--ap-red-soft);
+    color: var(--ap-red);
+}
+
+.ap-kpi-value {
+    color: #202a40;
+    font-size: 28px;
+    font-weight: 850;
+    line-height: 1.2;
+    margin-top: 15px;
+}
+
+.ap-kpi-subtitle {
+    color: #98a1b0;
+    font-size: 10px;
+    margin-top: 6px;
+}
+
+/* =========================================================
+   PANELS
+========================================================= */
+
+.ap-panel,
+.ap-filter-panel,
+.ap-records {
+    background: white;
+    border: 1px solid var(--ap-border);
+    border-radius: 13px;
+    padding: 20px;
+    box-shadow: 0 3px 12px rgba(29,40,70,.035);
+}
+
+.ap-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.ap-panel-heading h5 {
+    color: #28334a;
+    font-size: 13px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.ap-panel-heading p {
+    color: var(--ap-muted);
+    font-size: 10px;
+    margin: 5px 0 0;
+}
+
+.ap-panel-heading i {
+    color: var(--ap-purple);
+    margin-right: 6px;
+}
+
+/* =========================================================
+   CHARTS
+========================================================= */
+
+.ap-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.ap-chart-container {
+    height: 255px;
+    position: relative;
+}
+
+/* =========================================================
+   FILTERS
+========================================================= */
+
+.ap-filter-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #28334a;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 17px;
+}
+
+.ap-filter-title i {
+    color: var(--ap-purple);
+}
+
+.ap-filter-panel label {
+    display: block;
+    margin-bottom: 7px;
+    color: #69758a;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .45px;
+}
+
+.ap-filter-panel .form-control,
+.ap-filter-panel .form-select {
+    min-height: 41px;
+    border: 1px solid #e3e6ef;
+    border-radius: 8px;
+    font-size: 11px;
+    color: #39445a;
+    box-shadow: none;
+}
+
+.ap-filter-panel .form-control:focus,
+.ap-filter-panel .form-select:focus {
+    border-color: var(--ap-purple);
+    box-shadow: 0 0 0 3px rgba(121,80,232,.10);
+}
+
+.ap-btn-purple {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid var(--ap-purple);
+    background: var(--ap-purple);
+    color: white;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 800;
+    transition: .2s;
+}
+
+.ap-btn-purple:hover {
+    background: var(--ap-purple-dark);
+    border-color: var(--ap-purple-dark);
+    color: white;
+}
+
+.ap-btn-light {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 13px;
+    background: #f0ebff;
+    border: 1px solid #e0d6ff;
+    border-radius: 8px;
+    color: #7046d6;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.ap-btn-light:hover {
+    background: #e7deff;
+    color: #5831b9;
+}
+
+/* =========================================================
+   RECORDS HEADER
+========================================================= */
+
+.ap-records-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.ap-records-heading h5 {
+    color: #253047;
+    font-size: 14px;
+    font-weight: 850;
+    margin: 0;
+}
+
+.ap-records-heading p {
+    color: var(--ap-muted);
+    font-size: 10px;
+    margin: 5px 0 0;
+}
+
+.ap-record-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ap-purple-soft);
+    color: #7046d6;
+    padding: 8px 11px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* =========================================================
+   TABLE
+========================================================= */
+
+.ap-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #edf0f5;
+    border-radius: 9px;
+}
+
+.ap-table {
+    width: 100%;
+    min-width: 1200px;
+    margin: 0;
+    vertical-align: middle;
+}
+
+.ap-table thead th {
+    padding: 13px 11px;
+    background: #f6f5fb;
+    border-bottom: 1px solid #e9e7f1;
+    color: #647087;
+    font-size: 9px;
+    font-weight: 850;
+    text-transform: uppercase;
+    letter-spacing: .45px;
+    white-space: nowrap;
+}
+
+.ap-table tbody td {
+    padding: 14px 11px;
+    border-bottom: 1px solid #edf0f5;
+    color: #465169;
+    font-size: 10px;
+    vertical-align: middle;
+}
+
+.ap-table tbody tr {
+    transition: background .15s ease;
+}
+
+.ap-table tbody tr:hover {
+    background: #faf9ff;
+}
+
+.ap-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.ap-id {
+    display: inline-block;
+    padding: 6px 9px;
+    background: #f0ebff;
+    color: #7046d6;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 850;
+}
+
+.ap-student-name {
+    color: #28334a;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.ap-student-email {
+    color: #929bad;
+    font-size: 9px;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+}
+
+.ap-result {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+.ap-result.passed {
+    background: var(--ap-green-soft);
+    color: #14875c;
+}
+
+.ap-result.failed {
+    background: var(--ap-red-soft);
+    color: #d64b57;
+}
+
+/* =========================================================
+   ATTEMPT ALLOWANCE
+========================================================= */
+
+.ap-allowance {
+    min-width: 155px;
+    padding: 10px;
+    border: 1px solid #e9eaf1;
+    border-radius: 9px;
+    background: #fafbfe;
+}
+
+.ap-allowance-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 9px;
+    margin-bottom: 7px;
+    font-size: 9px;
+}
+
+.ap-allowance-line span {
+    color: #8791a3;
+}
+
+.ap-allowance-line strong {
+    color: #37435a;
+}
+
+.ap-allowance-status {
+    display: inline-block;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.ap-allowance-status.available {
+    background: #eaf0ff;
+    color: #4169c9;
+}
+
+.ap-allowance-status.exhausted {
+    background: var(--ap-red-soft);
+    color: #d64b57;
+}
+
+.ap-allowance-status.passed {
+    background: var(--ap-green-soft);
+    color: #14875c;
+}
+
+.ap-reset-history {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed #dfe2eb;
+    color: #7e899d;
+    font-size: 9px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   ACTIONS AND RESET FORM
+========================================================= */
+
+.ap-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ap-actions .btn {
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-size: 9px;
+    font-weight: 750;
+}
+
+.ap-reset-form {
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid #f1dfe3;
+    border-radius: 9px;
+    background: #fffafb;
+}
+
+.ap-reset-title {
+    margin-bottom: 8px;
+    color: #b34454;
+    font-size: 9px;
+    font-weight: 850;
+}
+
+.ap-reset-form .form-control {
+    min-height: 36px;
+    border: 1px solid #ecdfe2;
+    border-radius: 7px;
+    font-size: 10px;
+}
+
+.ap-reset-form .btn {
+    width: 100%;
+    border-radius: 7px;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 8px;
+}
+
+.ap-action-note {
+    margin-top: 8px;
+    color: #8993a5;
+    font-size: 9px;
+}
+
+.ap-action-note.success {
+    color: #16885c;
+}
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.ap-empty {
+    padding: 55px 15px !important;
+    text-align: center;
+    color: #8993a5 !important;
+}
+
+.ap-empty i {
+    display: block;
+    margin-bottom: 13px;
+    color: #b9b4d2;
+    font-size: 36px;
+}
+
+.ap-empty strong {
+    display: block;
+    margin-bottom: 7px;
+    color: #354057;
+    font-size: 14px;
+}
+
+/* =========================================================
+   PAGINATION
+========================================================= */
+
+.ap-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 17px;
+    margin-top: 17px;
+    border-top: 1px solid #eceef4;
+}
+
+.ap-pagination-info {
+    color: #8993a5;
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+.ap-pagination-info strong {
+    color: #354057;
+}
+
+.ap-pagination .pagination {
+    gap: 4px;
+}
+
+.ap-pagination .page-link {
+    border: 1px solid #e6e6ef;
+    border-radius: 7px;
+    color: #7046d6;
+    font-size: 10px;
+    padding: 8px 11px;
+    min-width: 34px;
+    text-align: center;
+}
+
+.ap-pagination .page-link:hover {
+    background: #f0ebff;
+    border-color: #d9ccff;
+    color: #5831b9;
+}
+
+.ap-pagination .page-item.active .page-link {
+    background: var(--ap-purple);
+    border-color: var(--ap-purple);
+    color: white;
+}
+
+.ap-pagination .page-item.disabled .page-link {
+    color: #b3bac7;
+    background: #f8f9fb;
+}
+
+/* =========================================================
+   FOOTER AND ALERTS
+========================================================= */
+
+.ap-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 5px 0 18px;
+    color: #929bad;
+    font-size: 10px;
+}
+
+.assessment-page .alert {
+    border-radius: 9px;
+    font-size: 11px;
+    border: none;
+}
+
+/* =========================================================
+   RESPONSIVE DESIGN
+========================================================= */
+
+@media (max-width: 1350px) {
+    .assessment-layout {
+        grid-template-columns: 215px minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .ap-kpi-grid {
+        gap: 10px;
+    }
+
+    .ap-kpi {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 1050px) {
+    .assessment-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .assessment-sidebar {
+        min-height: auto;
+        position: static;
+        padding: 16px;
+    }
+
+    .ap-sidebar-info,
+    .ap-nav-heading {
+        display: none;
+    }
+
+    .ap-brand {
+        padding-bottom: 13px;
+        margin-bottom: 13px;
+    }
+
+    .ap-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .ap-nav a {
+        flex: 1 1 160px;
+    }
+}
+
+@media (max-width: 760px) {
+    .assessment-page {
+        padding: 12px;
+    }
+
+    .ap-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ap-chart-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ap-header {
+        align-items: flex-start;
+    }
+
+    .ap-title h2 {
+        font-size: 21px;
+    }
+
+    .ap-panel,
+    .ap-filter-panel,
+    .ap-records {
+        padding: 15px;
+    }
+
+    .ap-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 450px) {
+    .ap-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ap-nav {
+        flex-direction: column;
+    }
+
+    .ap-nav a {
+        flex: auto;
+    }
+
+    .ap-date {
+        width: 100%;
+    }
+
+    .ap-records-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .ap-chart-container {
+        height: 225px;
+    }
+
+    .ap-pagination nav,
+    .ap-pagination .pagination {
+        max-width: 100%;
+        flex-wrap: wrap;
+    }
+}
+</style>
+
+<div class="assessment-page">
+<div class="assessment-layout">
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+    <aside class="assessment-sidebar">
+
+        <div class="ap-brand">
+            <div class="ap-brand-icon">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+
+            <div>
+                <h5>SMARTLEARN</h5>
+                <small>RWANDA | ADMINISTRATION</small>
+            </div>
+        </div>
+
+        <div class="ap-nav-heading">Main Navigation</div>
+
+        <nav class="ap-nav">
+
+            <a href="{{ url_for('assessment_dashboard') }}">
+                <i class="fas fa-th-large"></i>
+                <span>Assessment Overview</span>
+            </a>
+
+            <a href="{{ url_for('assessment_attempts') }}"
+               class="active"
+               aria-current="page">
+                <i class="fas fa-chart-line"></i>
+                <span>Assessment Attempts</span>
+            </a>
+
+            <a href="{{ url_for('assessment_dashboard') }}">
+                <i class="fas fa-file-alt"></i>
+                <span>Manage Assessments</span>
+            </a>
+
+        </nav>
+
+        <div class="ap-nav-heading">Administration</div>
+
+        <div class="ap-sidebar-info">
+
+            <strong>
+                <i class="fas fa-shield-alt me-1"></i>
+                Assessment Management
+            </strong>
+
+            <p class="mb-2 mt-2">
+                Monitor student performance, review assessment history,
+                and manage exhausted attempt allowances.
+            </p>
+
+            <hr style="border-color:rgba(255,255,255,.13)">
+
+            <strong>Assessment Policy</strong>
+            <br>
+            Standard allowance: 2 attempts.
+
+            <br>
+            Historical records are preserved after resets.
+
+        </div>
+
+    </aside>
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ====================================================== -->
+    <main class="assessment-main">
+
+        <!-- HEADER -->
+        <header class="ap-header">
+
+            <div class="ap-title">
+                <h2>
+                    <i class="fas fa-chart-pie"></i>
+                    Assessment Analytics
+                </h2>
+
+                <p>
+                    Monitor student performance and manage assessment attempts.
+                </p>
+            </div>
+
+            <div class="ap-date">
+                <i class="far fa-calendar-alt"></i>
+                {{ now.strftime('%d %B %Y') if now is defined else 'Assessment Dashboard' }}
+            </div>
+
+        </header>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+
+                    <div class="alert alert-{{ category }} alert-dismissible fade show"
+                         role="alert">
+
+                        {{ message }}
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Close">
+                        </button>
+
+                    </div>
+
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- =================================================
+             KPI CARDS
+        ================================================== -->
+        <section class="ap-section">
+
+            <div class="ap-section-heading">
+                <div>
+                    <h5>Performance Overview</h5>
+                    <p>
+                        Summary of assessment results based on current filters.
+                    </p>
+                </div>
+            </div>
+
+            <div class="ap-kpi-grid">
+
+                <!-- TOTAL ATTEMPTS -->
+                <div class="ap-kpi">
+
+                    <div class="ap-kpi-top">
+                        <span class="ap-kpi-label">Total Attempts</span>
+
+                        <span class="ap-kpi-icon">
+                            <i class="fas fa-clipboard-list"></i>
+                        </span>
+                    </div>
+
+                    <div class="ap-kpi-value">
+                        {{ total_attempts|default(0) }}
+                    </div>
+
+                    <div class="ap-kpi-subtitle">
+                        Matching assessment records
+                    </div>
+
+                </div>
+
+                <!-- PASSED -->
+                <div class="ap-kpi passed">
+
+                    <div class="ap-kpi-top">
+                        <span class="ap-kpi-label">Passed Attempts</span>
+
+                        <span class="ap-kpi-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </span>
+                    </div>
+
+                    <div class="ap-kpi-value">
+                        {{ passed_count|default(0) }}
+                    </div>
+
+                    <div class="ap-kpi-subtitle">
+                        Successful assessment attempts
+                    </div>
+
+                </div>
+
+                <!-- FAILED -->
+                <div class="ap-kpi failed">
+
+                    <div class="ap-kpi-top">
+                        <span class="ap-kpi-label">Failed Attempts</span>
+
+                        <span class="ap-kpi-icon">
+                            <i class="fas fa-times-circle"></i>
+                        </span>
+                    </div>
+
+                    <div class="ap-kpi-value">
+                        {{ failed_count|default(0) }}
+                    </div>
+
+                    <div class="ap-kpi-subtitle">
+                        Attempts below pass mark
+                    </div>
+
+                </div>
+
+                <!-- PASS RATE -->
+                <div class="ap-kpi rate">
+
+                    <div class="ap-kpi-top">
+                        <span class="ap-kpi-label">Pass Rate</span>
+
+                        <span class="ap-kpi-icon">
+                            <i class="fas fa-chart-pie"></i>
+                        </span>
+                    </div>
+
+                    <div class="ap-kpi-value">
+                        {{ "%.1f"|format(pass_percentage|default(0)) }}%
+                    </div>
+
+                    <div class="ap-kpi-subtitle">
+                        Based on matching records
+                    </div>
+
+                </div>
+
+                <!-- AVERAGE SCORE -->
+                <div class="ap-kpi average">
+
+                    <div class="ap-kpi-top">
+                        <span class="ap-kpi-label">Average Score</span>
+
+                        <span class="ap-kpi-icon">
+                            <i class="fas fa-star"></i>
+                        </span>
+                    </div>
+
+                    <div class="ap-kpi-value">
+                        {{ "%.1f"|format(ns.average) }}%
+                    </div>
+
+                    <div class="ap-kpi-subtitle">
+                        Current displayed page
+                    </div>
+
+                </div>
+
+                <!-- EXHAUSTED -->
+                <div class="ap-kpi exhausted">
+
+                    <div class="ap-kpi-top">
+                        <span class="ap-kpi-label">Exhausted Allowances</span>
+
+                        <span class="ap-kpi-icon">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                    </div>
+
+                    <div class="ap-kpi-value">
+                        {{ exhausted_count|default(0) }}
+                    </div>
+
+                    <div class="ap-kpi-subtitle">
+                        Requiring administrator review
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =================================================
+             CHARTS
+        ================================================== -->
+        <section class="ap-section">
+
+            <div class="ap-section-heading">
+                <div>
+                    <h5>Assessment Performance Analysis</h5>
+                    <p>
+                        Visual analysis of student assessment results.
+                    </p>
+                </div>
+            </div>
+
+            <div class="ap-chart-grid">
+
+                <!-- PASS AND FAIL -->
+                <div class="ap-panel">
+
+                    <div class="ap-panel-heading">
+                        <div>
+                            <h5>
+                                <i class="fas fa-chart-pie"></i>
+                                Pass and Fail Distribution
+                            </h5>
+
+                            <p>
+                                Based on matching assessment records.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="ap-chart-container">
+                        <canvas id="resultChart"></canvas>
+                    </div>
+
+                </div>
+
+                <!-- SCORE DISTRIBUTION -->
+                <div class="ap-panel">
+
+                    <div class="ap-panel-heading">
+                        <div>
+                            <h5>
+                                <i class="fas fa-chart-bar"></i>
+                                Student Score Distribution
+                            </h5>
+
+                            <p>
+                                Score ranges on the displayed page.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="ap-chart-container">
+                        <canvas id="scoreChart"></canvas>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =================================================
+             FILTERS
+        ================================================== -->
+        <section class="ap-section">
+
+            <div class="ap-filter-panel">
+
+                <div class="ap-filter-title">
+                    <i class="fas fa-sliders-h"></i>
+                    Search and Filter Assessment Records
+                </div>
+
+                <form method="GET"
+                      action="{{ url_for('assessment_attempts') }}">
+
+                    <div class="row g-3">
+
+                        <!-- SEARCH -->
+                        <div class="col-xl-3 col-md-6">
+
+                            <label for="ap-search">
+                                STUDENT NAME OR EMAIL
+                            </label>
+
+                            <input type="text"
+                                   id="ap-search"
+                                   name="search"
+                                   class="form-control"
+                                   placeholder="Search student..."
+                                   value="{{ search }}">
+
+                        </div>
+
+                        <!-- COURSE -->
+                        <div class="col-xl-2 col-md-6">
+
+                            <label for="ap-course">
+                                COURSE
+                            </label>
+
+                            <select name="course_id"
+                                    id="ap-course"
+                                    class="form-select">
+
+                                <option value="">All Courses</option>
+
+                                {% for course in courses %}
+                                    <option value="{{ course.id }}"
+                                        {% if selected_course == course.id|string %}
+                                            selected
+                                        {% endif %}>
+                                        {{ course.title }}
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <!-- LESSON -->
+                        <div class="col-xl-2 col-md-6">
+
+                            <label for="ap-lesson">
+                                LESSON
+                            </label>
+
+                            <select name="lesson_id"
+                                    id="ap-lesson"
+                                    class="form-select">
+
+                                <option value="">All Lessons</option>
+
+                                {% for lesson in lessons %}
+                                    <option value="{{ lesson.id }}"
+                                        {% if selected_lesson == lesson.id|string %}
+                                            selected
+                                        {% endif %}>
+                                        {{ lesson.title }}
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <!-- ASSESSMENT -->
+                        <div class="col-xl-2 col-md-6">
+
+                            <label for="ap-quiz">
+                                ASSESSMENT
+                            </label>
+
+                            <select name="quiz_id"
+                                    id="ap-quiz"
+                                    class="form-select">
+
+                                <option value="">All Assessments</option>
+
+                                {% for quiz in assessments %}
+                                    <option value="{{ quiz.id }}"
+                                        {% if selected_quiz == quiz.id|string %}
+                                            selected
+                                        {% endif %}>
+                                        {{ quiz.title }}
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <!-- STATUS -->
+                        <div class="col-xl-2 col-md-6">
+
+                            <label for="ap-status">
+                                RESULT STATUS
+                            </label>
+
+                            <select name="status"
+                                    id="ap-status"
+                                    class="form-select">
+
+                                <option value="">All Results</option>
+
+                                <option value="passed"
+                                    {% if selected_status == "passed" %}
+                                        selected
+                                    {% endif %}>
+                                    Passed
+                                </option>
+
+                                <option value="failed"
+                                    {% if selected_status == "failed" %}
+                                        selected
+                                    {% endif %}>
+                                    Failed
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- SEARCH BUTTON -->
+                        <div class="col-xl-1 col-md-6 d-flex align-items-end">
+
+                            <button type="submit"
+                                    class="ap-btn-purple w-100"
+                                    title="Apply filters"
+                                    aria-label="Apply filters">
+
+                                <i class="fas fa-search"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+                <!-- FILTER ACTIONS -->
+                <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
+
+                    <a href="{{ url_for('assessment_attempts') }}"
+                       class="btn btn-outline-secondary btn-sm">
+
+                        <i class="fas fa-redo me-1"></i>
+                        Clear Filters
+
+                    </a>
+
+                    <a href="{{ url_for(
+                        'assessment_attempts_export',
+                        search=search,
+                        course_id=selected_course,
+                        lesson_id=selected_lesson,
+                        quiz_id=selected_quiz,
+                        status=selected_status
+                    ) }}"
+                       class="ap-btn-light">
+
+                        <i class="fas fa-file-csv"></i>
+                        Export CSV
+
+                    </a>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =================================================
+             ASSESSMENT RECORDS
+        ================================================== -->
+        <section class="ap-section">
+
+            <div class="ap-records">
+
+                <div class="ap-records-heading">
+
+                    <div>
+                        <h5>
+                            <i class="fas fa-users me-2"
+                               style="color:#7950e8"></i>
+                            Student Assessment Records
+                        </h5>
+
+                        <p>
+                            Review student results, monitor attempt allowances
+                            and restore exhausted attempts.
+                        </p>
+                    </div>
+
+                    <span class="ap-record-count">
+                        <i class="fas fa-database"></i>
+                        {{ pagination.total }} Total Records
+                    </span>
+
+                </div>
+
+                <div class="ap-table-wrap">
+
+                    <table class="table ap-table">
+
+                        <thead>
+                            <tr>
+                                <th>Attempt</th>
+                                <th>Student</th>
+                                <th>Lesson</th>
+                                <th>Assessment</th>
+                                <th>Attempt Allowance</th>
+                                <th>Score</th>
+                                <th>Percentage</th>
+                                <th>Result</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                        {% for attempt in attempts %}
+
+                            {% set allowance_key =
+                                attempt.user_id|string ~ ':' ~ attempt.quiz_id|string
+                            %}
+
+                            {% set allowance =
+                                allowance_by_key.get(allowance_key, {})
+                            %}
+
+                            {% set latest_reset =
+                                allowance.get('latest_reset')
+                            %}
+
+                            <tr>
+
+                                <!-- ATTEMPT ID -->
+                                <td>
+                                    <span class="ap-id">
+                                        #{{ attempt.id }}
+                                    </span>
+                                </td>
+
+                                <!-- STUDENT -->
+                                <td>
+
+                                    <div class="ap-student-name">
+                                        {{ attempt.student.full_name
+                                           if attempt.student
+                                           else 'Student unavailable' }}
+                                    </div>
+
+                                    <div class="ap-student-email">
+                                        {{ attempt.student.email
+                                           if attempt.student
+                                           else 'Email unavailable' }}
+                                    </div>
+
+                                </td>
+
+                                <!-- LESSON -->
+                                <td>
+                                    <strong>
+                                        {{ attempt.lesson.title
+                                           if attempt.lesson
+                                           else 'Lesson unavailable' }}
+                                    </strong>
+                                </td>
+
+                                <!-- ASSESSMENT -->
+                                <td>
+                                    <strong>
+                                        Assessment #{{ attempt.quiz_id }}
+                                    </strong>
+
+                                    <div class="ap-student-email">
+                                        Assessment ID: {{ attempt.quiz_id }}
+                                    </div>
+                                </td>
+
+                                <!-- ALLOWANCE -->
+                                <td>
+
+                                    <div class="ap-allowance">
+
+                                        <div class="ap-allowance-line">
+                                            <span>Maximum</span>
+                                            <strong>
+                                                {{ allowance.get('maximum_attempts', 2) }}
+                                            </strong>
+                                        </div>
+
+                                        <div class="ap-allowance-line">
+                                            <span>Used</span>
+                                            <strong>
+                                                {{ allowance.get('attempts_used', 0) }}
+                                            </strong>
+                                        </div>
+
+                                        <div class="ap-allowance-line">
+                                            <span>Remaining</span>
+                                            <strong>
+                                                {{ allowance.get('attempts_remaining', 2) }}
+                                            </strong>
+                                        </div>
+
+                                        {% if allowance.get('already_passed', false) %}
+
+                                            <span class="ap-allowance-status passed">
+                                                <i class="fas fa-check-circle"></i>
+                                                Passed
+                                            </span>
+
+                                        {% elif allowance.get('attempts_exhausted', false) %}
+
+                                            <span class="ap-allowance-status exhausted">
+                                                <i class="fas fa-lock"></i>
+                                                Exhausted
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="ap-allowance-status available">
+                                                <i class="fas fa-clock"></i>
+                                                Available
+                                            </span>
+
+                                        {% endif %}
+
+                                        <!-- LAST RESET HISTORY -->
+                                        {% if latest_reset %}
+
+                                            <div class="ap-reset-history">
+
+                                                <strong>Last reset:</strong>
+
+                                                {{ latest_reset.created_at.strftime('%d %b %Y, %H:%M')
+                                                   if latest_reset.created_at
+                                                   else 'Date unavailable' }}
+
+                                                <br>
+
+                                                <strong>Administrator:</strong>
+
+                                                {{ latest_reset.administrator.full_name
+                                                   if latest_reset.administrator
+                                                   else 'Administrator unavailable' }}
+
+                                                <br>
+
+                                                <strong>Reason:</strong>
+                                                {{ latest_reset.reason }}
+
+                                            </div>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </td>
+
+                                <!-- SCORE -->
+                                <td>
+                                    <strong>
+                                        {{ attempt.correct_answers|default(0) }}/{{ attempt.total_questions|default(0) }}
+                                    </strong>
+                                </td>
+
+                                <!-- PERCENTAGE -->
+                                <td>
+
+                                    {% if attempt.total_questions and attempt.total_questions > 0 %}
+
+                                        <strong>
+                                            {{ "%.1f"|format(
+                                                attempt.correct_answers|default(0) /
+                                                attempt.total_questions * 100
+                                            ) }}%
+                                        </strong>
+
+                                    {% else %}
+
+                                        0%
+
+                                    {% endif %}
+
+                                </td>
+
+                                <!-- RESULT -->
+                                <td>
+
+                                    {% if attempt.passed %}
+
+                                        <span class="ap-result passed">
+                                            <i class="fas fa-check-circle"></i>
+                                            Passed
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="ap-result failed">
+                                            <i class="fas fa-times-circle"></i>
+                                            Failed
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <!-- DATE -->
+                                <td>
+
+                                    {% if attempt.created_at %}
+
+                                        <strong>
+                                            {{ attempt.created_at.strftime('%d %b %Y') }}
+                                        </strong>
+
+                                        <div class="ap-student-email">
+                                            {{ attempt.created_at.strftime('%H:%M') }}
+                                        </div>
+
+                                    {% else %}
+
+                                        <span class="text-muted">
+                                            Not available
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <!-- ACTIONS -->
+                                <td style="min-width:225px;">
+
+                                    <div class="ap-actions">
+
+                                        <a href="{{ url_for(
+                                            'assessment_attempt_detail',
+                                            attempt_id=attempt.id
+                                        ) }}"
+                                           class="btn btn-outline-primary">
+
+                                            <i class="fas fa-eye me-1"></i>
+                                            Review
+
+                                        </a>
+
+                                    </div>
+
+                                    <!-- RESTORE ALLOWANCE -->
+                                    {% if allowance.get('attempts_exhausted', false)
+                                          and not allowance.get('already_passed', false) %}
+
+                                        <div class="ap-reset-form">
+
+                                            <div class="ap-reset-title">
+                                                <i class="fas fa-unlock-alt me-1"></i>
+                                                RESTORE ATTEMPT ALLOWANCE
+                                            </div>
+
+                                            <form method="POST"
+                                                  action="{{ url_for(
+                                                      'assessment_attempt_reset_allowance',
+                                                      attempt_id=attempt.id
+                                                  ) }}"
+                                                  onsubmit="return confirm(
+                                                      'Restore the configured assessment allowance? Previous assessment records will remain preserved.'
+                                                  );">
+
+                                                <input type="hidden"
+                                                       name="csrf_token"
+                                                       value="{{ csrf_token() }}">
+
+                                                <input type="text"
+                                                       name="reason"
+                                                       class="form-control mb-2"
+                                                       placeholder="Administrator reason..."
+                                                       minlength="5"
+                                                       maxlength="500"
+                                                       required>
+
+                                                <button type="submit"
+                                                        class="btn btn-outline-danger">
+
+                                                    <i class="fas fa-unlock-alt me-1"></i>
+
+                                                    Restore
+                                                    {{ allowance.get('maximum_attempts', 2) }}
+                                                    Attempts
+
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+
+                                    {% elif allowance.get('already_passed', false) %}
+
+                                        <div class="ap-action-note success">
+                                            <i class="fas fa-check-circle me-1"></i>
+                                            Assessment already passed.
+                                        </div>
+
+                                    {% else %}
+
+                                        <div class="ap-action-note">
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            Attempts still available.
+                                        </div>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="10" class="ap-empty">
+
+                                    <i class="fas fa-folder-open"></i>
+
+                                    <strong>No Assessment Records Found</strong>
+
+                                    No records match the selected filters.
+
+                                    <div class="mt-3">
+
+                                        <a href="{{ url_for('assessment_attempts') }}"
+                                           class="ap-btn-purple">
+
+                                            <i class="fas fa-redo me-1"></i>
+                                            Clear Filters
+
+                                        </a>
+
+                                    </div>
+
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- =================================================
+                     PAGINATION
+                ================================================== -->
+                {% if pagination and pagination.pages > 0 %}
+
+                    <div class="ap-pagination">
+
+                        <div class="ap-pagination-info">
+
+                            Showing
+
+                            <strong>
+                                {{ (pagination.page - 1) * pagination.per_page + 1
+                                   if pagination.total > 0 else 0 }}
+                            </strong>
+
+                            to
+
+                            <strong>
+                                {{ (pagination.page - 1) * pagination.per_page + attempts|length }}
+                            </strong>
+
+                            of
+
+                            <strong>{{ pagination.total }}</strong>
+
+                            records
+
+                            <br>
+
+                            Page {{ pagination.page }} of {{ pagination.pages }}
+
+                            <span class="ms-1">
+                                · {{ pagination.per_page }} records per page
+                            </span>
+
+                        </div>
+
+                        {% if pagination.pages > 1 %}
+
+                            <nav aria-label="Assessment pagination">
+
+                                <ul class="pagination pagination-sm mb-0">
+
+                                    <!-- PREVIOUS -->
+                                    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+
+                                        {% if pagination.has_prev %}
+
+                                            <a class="page-link"
+                                               href="{{ url_for(
+                                                   'assessment_attempts',
+                                                   page=pagination.prev_num,
+                                                   search=search,
+                                                   course_id=selected_course,
+                                                   lesson_id=selected_lesson,
+                                                   quiz_id=selected_quiz,
+                                                   status=selected_status
+                                               ) }}">
+
+                                                <i class="fas fa-chevron-left me-1"></i>
+                                                Previous
+
+                                            </a>
+
+                                        {% else %}
+
+                                            <span class="page-link">
+                                                <i class="fas fa-chevron-left me-1"></i>
+                                                Previous
+                                            </span>
+
+                                        {% endif %}
+
+                                    </li>
+
+                                    <!-- PAGE NUMBERS -->
+                                    {% for page_number in pagination.iter_pages(
+                                        left_edge=1,
+                                        right_edge=1,
+                                        left_current=2,
+                                        right_current=2
+                                    ) %}
+
+                                        {% if page_number %}
+
+                                            <li class="page-item {% if page_number == pagination.page %}active{% endif %}">
+
+                                                <a class="page-link"
+                                                   href="{{ url_for(
+                                                       'assessment_attempts',
+                                                       page=page_number,
+                                                       search=search,
+                                                       course_id=selected_course,
+                                                       lesson_id=selected_lesson,
+                                                       quiz_id=selected_quiz,
+                                                       status=selected_status
+                                                   ) }}"
+                                                   {% if page_number == pagination.page %}
+                                                       aria-current="page"
+                                                   {% endif %}>
+
+                                                    {{ page_number }}
+
+                                                </a>
+
+                                            </li>
+
+                                        {% else %}
+
+                                            <li class="page-item disabled">
+                                                <span class="page-link">...</span>
+                                            </li>
+
+                                        {% endif %}
+
+                                    {% endfor %}
+
+                                    <!-- NEXT -->
+                                    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+
+                                        {% if pagination.has_next %}
+
+                                            <a class="page-link"
+                                               href="{{ url_for(
+                                                   'assessment_attempts',
+                                                   page=pagination.next_num,
+                                                   search=search,
+                                                   course_id=selected_course,
+                                                   lesson_id=selected_lesson,
+                                                   quiz_id=selected_quiz,
+                                                   status=selected_status
+                                               ) }}">
+
+                                                Next
+                                                <i class="fas fa-chevron-right ms-1"></i>
+
+                                            </a>
+
+                                        {% else %}
+
+                                            <span class="page-link">
+                                                Next
+                                                <i class="fas fa-chevron-right ms-1"></i>
+                                            </span>
+
+                                        {% endif %}
+
+                                    </li>
+
+                                </ul>
+
+                            </nav>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        <!-- BACK TO DASHBOARD -->
+        <div class="mb-4">
+
+            <a href="{{ url_for('assessment_dashboard') }}"
+               class="ap-btn-purple">
+
+                <i class="fas fa-arrow-left"></i>
+                Assessment Dashboard
+
+            </a>
+
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="ap-footer">
+
+            <div>
+                <i class="fas fa-graduation-cap me-1"></i>
+                SmartLearn Rwanda
+                &copy; {{ now.year if now is defined else '2026' }}
+            </div>
+
+            <div>
+                Assessment Analytics and Attempt Management
+            </div>
+
+        </footer>
+
+    </main>
+
+</div>
+</div>
+
+<!-- =========================================================
+     CHART.JS
+========================================================= -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    if (typeof Chart === "undefined") {
+        console.warn("Chart.js could not be loaded.");
+        return;
+    }
+
+    Chart.defaults.font.family =
+        'Inter, "Segoe UI", Arial, sans-serif';
+
+    Chart.defaults.color = "#8590a3";
+
+    /* =====================================================
+       PASS AND FAIL CHART
+    ====================================================== */
+
+    const resultCanvas = document.getElementById("resultChart");
+
+    if (resultCanvas) {
+
+        new Chart(resultCanvas, {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: ["Passed", "Failed"],
+
+                datasets: [{
+
+                    data: [
+                        {{ passed_count|default(0)|int }},
+                        {{ failed_count|default(0)|int }}
+                    ],
+
+                    backgroundColor: [
+                        "#7950e8",
+                        "#e45b69"
+                    ],
+
+                    borderColor: "#ffffff",
+                    borderWidth: 5,
+                    hoverOffset: 8
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "70%",
+
+                plugins: {
+
+                    legend: {
+
+                        position: "bottom",
+
+                        labels: {
+
+                            usePointStyle: true,
+                            padding: 22,
+
+                            font: {
+                                size: 11,
+                                weight: "bold"
+                            }
+
+                        }
+
+                    },
+
+                    tooltip: {
+
+                        callbacks: {
+
+                            label: function(context) {
+
+                                return context.label + ": " + context.raw;
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+    /* =====================================================
+       SCORE DISTRIBUTION CHART
+    ====================================================== */
+
+    const scoreCanvas = document.getElementById("scoreChart");
+
+    if (scoreCanvas) {
+
+        new Chart(scoreCanvas, {
+
+            type: "bar",
+
+            data: {
+
+                labels: [
+                    "Below 50%",
+                    "50–69%",
+                    "70–89%",
+                    "90–100%"
+                ],
+
+                datasets: [{
+
+                    label: "Number of Attempts",
+
+                    data: [
+                        {{ ns.below }},
+                        {{ ns.average_band }},
+                        {{ ns.good }},
+                        {{ ns.excellent }}
+                    ],
+
+                    backgroundColor: [
+                        "#e45b69",
+                        "#e5ad48",
+                        "#8c68e9",
+                        "#5731b9"
+                    ],
+
+                    borderRadius: 7,
+                    maxBarThickness: 48
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+                            precision: 0
+                        },
+
+                        grid: {
+                            color: "#edf0f5"
+                        }
+
+                    },
+
+                    x: {
+
+                        grid: {
+                            display: false
+                        }
+
+                    }
+
+                },
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+
+                        callbacks: {
+
+                            label: function(context) {
+
+                                return "Attempts: " + context.raw;
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+});
+</script>
+
+{% endblock %}

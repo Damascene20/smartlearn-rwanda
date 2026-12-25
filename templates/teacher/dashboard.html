@@ -6,284 +6,286 @@
 {% block content %}
 
 {% set courses = courses|default([], true) %}
+{% set recent_progress = recent_progress|default([], true) %}
+{% set teacher_support_requests = teacher_support_requests|default([], true) %}
+{% set video_meetings = video_meetings|default([], true) %}
+
 {% set total_courses = total_courses|default(courses|length, true)|int %}
 {% set total_lessons = total_lessons|default(0, true)|int %}
 {% set total_students = total_students|default(0, true)|int %}
 {% set completed_lessons = completed_lessons|default(0, true)|int %}
-{% set recent_progress = recent_progress|default([], true) %}
+
+{% set total_questions = total_questions|default(0, true)|int %}
+{% set pending_questions = pending_questions|default(0, true)|int %}
+{% set answered_questions = answered_questions|default(0, true)|int %}
+
+{% set total_meetings = total_meetings|default(0, true)|int %}
+{% set pending_meetings = pending_meetings|default(0, true)|int %}
 
 <style>
 :root {
-    --td-primary: #4361ee;
-    --td-primary-dark: #3046c5;
-    --td-purple: #7655dc;
-    --td-dark: #172554;
-    --td-text: #334155;
-    --td-muted: #64748b;
-    --td-border: #e8edf5;
-    --td-surface: #ffffff;
-    --td-background: #f5f7fc;
-    --td-success: #059669;
-    --td-radius: 20px;
-    --td-shadow: 0 12px 35px rgba(30, 41, 99, .065);
+    --teacher-primary: #4f46e5;
+    --teacher-primary-dark: #3730a3;
+    --teacher-purple: #7c3aed;
+    --teacher-cyan: #0891b2;
+    --teacher-bg: #f5f7ff;
+    --teacher-surface: #ffffff;
+    --teacher-text: #1e293b;
+    --teacher-muted: #64748b;
+    --teacher-border: #e8eaf4;
+    --teacher-success: #059669;
+    --teacher-danger: #dc2626;
+    --teacher-warning: #d97706;
+    --teacher-sidebar: #171b3d;
+    --teacher-radius: 16px;
+    --teacher-shadow: 0 5px 22px rgba(31, 41, 90, .055);
 }
 
-.teacher-dashboard {
-    width: 100%;
-    max-width: 1550px;
-    margin: auto;
-    padding: 30px 24px 65px;
-    color: var(--td-text);
-    font-family: Inter, "Segoe UI", Arial, sans-serif;
-}
-
-/* GLOBAL */
-
-.teacher-dashboard * {
+.teacher-app,
+.teacher-app * {
     box-sizing: border-box;
 }
 
-.teacher-dashboard a {
+.teacher-app {
+    display: flex;
+    min-height: 850px;
+    margin: 0 auto;
+    max-width: 1700px;
+    background: var(--teacher-bg);
+    color: var(--teacher-text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+/* SIDEBAR */
+
+.teacher-sidebar {
+    width: 245px;
+    flex-shrink: 0;
+    padding: 25px 16px;
+    background: var(--teacher-sidebar);
+    color: #fff;
+}
+
+.teacher-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 4px 10px 28px;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+}
+
+.teacher-brand-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    font-size: 21px;
+}
+
+.teacher-brand strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 850;
+}
+
+.teacher-brand small {
+    display: block;
+    margin-top: 4px;
+    color: #a5b4fc;
+    font-size: 10px;
+}
+
+.teacher-menu-label {
+    margin: 28px 10px 12px;
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.teacher-nav {
+    display: grid;
+    gap: 6px;
+}
+
+.teacher-nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 13px;
+    border-radius: 10px;
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 650;
     text-decoration: none;
+    transition: .2s ease;
 }
 
-.teacher-dashboard button,
-.teacher-dashboard a {
-    -webkit-tap-highlight-color: transparent;
+.teacher-nav a:hover,
+.teacher-nav a.active {
+    background: linear-gradient(110deg, #4f46e5, #7c3aed);
+    color: #fff;
 }
 
-/* HEADER */
+.teacher-nav-icon {
+    width: 20px;
+    text-align: center;
+    font-size: 16px;
+}
 
-.td-hero {
+.teacher-sidebar-footer {
+    margin-top: 40px;
+    padding: 15px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 13px;
+    background: rgba(255,255,255,.055);
+}
+
+.teacher-sidebar-footer strong {
+    display: block;
+    color: #fff;
+    font-size: 12px;
+}
+
+.teacher-sidebar-footer p {
+    margin: 7px 0 0;
+    color: #a5b4fc;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* MAIN AREA */
+
+.teacher-main {
+    flex: 1;
+    min-width: 0;
+    padding: 25px 28px 45px;
+}
+
+.teacher-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.teacher-welcome h1 {
+    margin: 0;
+    color: #172554;
+    font-size: 25px;
+    font-weight: 850;
+    letter-spacing: -.7px;
+}
+
+.teacher-welcome p {
+    margin: 6px 0 0;
+    color: var(--teacher-muted);
+    font-size: 12px;
+}
+
+.teacher-profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 13px;
+    border: 1px solid var(--teacher-border);
+    border-radius: 13px;
+    background: #fff;
+}
+
+.teacher-profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: #eef2ff;
+    color: #4f46e5;
+    font-size: 18px;
+}
+
+.teacher-profile strong {
+    display: block;
+    color: #1e293b;
+    font-size: 12px;
+}
+
+.teacher-profile small {
+    display: block;
+    margin-top: 4px;
+    color: var(--teacher-muted);
+    font-size: 10px;
+}
+
+/* WELCOME BANNER */
+
+.teacher-banner {
     position: relative;
-    isolation: isolate;
     overflow: hidden;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 28px;
-    min-height: 245px;
-    padding: 42px;
-    margin-bottom: 28px;
-    border-radius: 27px;
-    color: #fff;
+    gap: 20px;
+    padding: 25px 29px;
+    margin-bottom: 21px;
+    border-radius: 18px;
     background:
-        radial-gradient(circle at 90% 10%, rgba(56,189,248,.25), transparent 25%),
-        radial-gradient(circle at 70% 110%, rgba(167,139,250,.28), transparent 35%),
-        linear-gradient(120deg, #111b43 0%, #292d78 50%, #5145d8 100%);
-    box-shadow: 0 20px 55px rgba(49,46,129,.17);
+        radial-gradient(circle at 90% 10%, rgba(255,255,255,.2), transparent 25%),
+        linear-gradient(115deg, #3730a3, #4f46e5 55%, #7c3aed);
+    color: #fff;
 }
 
-.td-hero::before,
-.td-hero::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    border-radius: 50%;
-    border: 1px solid rgba(255,255,255,.13);
-}
-
-.td-hero::before {
-    width: 310px;
-    height: 310px;
-    right: 8%;
-    top: -170px;
-    box-shadow:
-        0 0 0 35px rgba(255,255,255,.025),
-        0 0 0 70px rgba(255,255,255,.02);
-}
-
-.td-hero::after {
-    width: 180px;
-    height: 180px;
-    right: 30%;
-    bottom: -140px;
-}
-
-.td-hero-content {
-    position: relative;
-    z-index: 1;
-    max-width: 750px;
-}
-
-.td-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 13px;
-    margin-bottom: 16px;
-    border: 1px solid rgba(255,255,255,.2);
-    border-radius: 30px;
-    background: rgba(255,255,255,.10);
-    color: #e0e7ff;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-}
-
-.td-hero h1 {
+.teacher-banner h2 {
     margin: 0;
     color: #fff;
-    font-size: clamp(30px, 4vw, 43px);
-    font-weight: 850;
-    letter-spacing: -1.5px;
-    line-height: 1.2;
-}
-
-.td-hero p {
-    max-width: 700px;
-    margin: 14px 0 0;
-    color: #dbeafe;
-    font-size: 15px;
-    line-height: 1.9;
-}
-
-.td-hero-side {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 205px;
-    min-height: 145px;
-    padding: 23px;
-    border: 1px solid rgba(255,255,255,.23);
-    border-radius: 22px;
-    background: rgba(255,255,255,.11);
-    backdrop-filter: blur(14px);
-    text-align: center;
-}
-
-.td-hero-side-icon {
-    display: block;
-    margin-bottom: 8px;
-    font-size: 35px;
-}
-
-.td-hero-side strong {
-    display: block;
-    color: #fff;
-    font-size: 17px;
+    font-size: 21px;
     font-weight: 850;
 }
 
-.td-hero-side small {
-    display: block;
-    margin-top: 6px;
-    color: #dbeafe;
+.teacher-banner p {
+    max-width: 650px;
+    margin: 8px 0 0;
+    color: #e0e7ff;
     font-size: 12px;
+    line-height: 1.8;
+}
+
+.teacher-banner-icon {
+    font-size: 48px;
+    opacity: .9;
 }
 
 /* STATISTICS */
 
-.td-stats {
+.teacher-stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
-    margin-bottom: 28px;
-}
-
-.td-stat-card {
-    position: relative;
-    overflow: hidden;
-    padding: 23px;
-    min-height: 160px;
-    border: 1px solid var(--td-border);
-    border-radius: var(--td-radius);
-    background: var(--td-surface);
-    box-shadow: 0 6px 24px rgba(15,23,42,.035);
-    transition: transform .25s ease, box-shadow .25s ease;
-}
-
-.td-stat-card:hover {
-    transform: translateY(-5px);
-    box-shadow: var(--td-shadow);
-}
-
-.td-stat-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.td-stat-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 49px;
-    height: 49px;
-    border-radius: 15px;
-    font-size: 23px;
-}
-
-.td-stat-label {
-    display: block;
-    margin-top: 17px;
-    color: var(--td-muted);
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: .65px;
-    text-transform: uppercase;
-}
-
-.td-stat-card h2 {
-    margin: 5px 0 0;
-    color: var(--td-dark);
-    font-size: 34px;
-    font-weight: 850;
-    letter-spacing: -1px;
-}
-
-.td-stat-purple .td-stat-icon {
-    color: #7c3aed;
-    background: #f3e8ff;
-}
-
-.td-stat-blue .td-stat-icon {
-    color: #2563eb;
-    background: #eff6ff;
-}
-
-.td-stat-green .td-stat-icon {
-    color: #059669;
-    background: #ecfdf5;
-}
-
-.td-stat-orange .td-stat-icon {
-    color: #d97706;
-    background: #fffbeb;
-}
-
-/* MAIN SECTION */
-
-.td-section {
-    padding: 28px;
-    margin-bottom: 25px;
-    border: 1px solid var(--td-border);
-    border-radius: 22px;
-    background: var(--td-surface);
-    box-shadow: var(--td-shadow);
-}
-
-.td-section-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: 14px;
-    margin-bottom: 24px;
+    margin-bottom: 22px;
 }
 
-.td-section-title {
+.teacher-stat {
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 13px;
+    min-width: 0;
+    padding: 17px;
+    border: 1px solid var(--teacher-border);
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: var(--teacher-shadow);
 }
 
-.td-section-title-icon {
+.teacher-stat-icon {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -291,950 +293,1661 @@
     height: 43px;
     flex-shrink: 0;
     border-radius: 13px;
-    background: #eef2ff;
-    font-size: 20px;
+    font-size: 19px;
 }
 
-.td-section-title h2 {
-    margin: 0;
-    color: var(--td-dark);
-    font-size: 20px;
+.stat-indigo { background: #eef2ff; }
+.stat-purple { background: #f3e8ff; }
+.stat-cyan { background: #ecfeff; }
+.stat-green { background: #ecfdf5; }
+
+.teacher-stat small {
+    display: block;
+    color: var(--teacher-muted);
+    font-size: 10px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+}
+
+.teacher-stat strong {
+    display: block;
+    margin-top: 5px;
+    color: #172554;
+    font-size: 25px;
     font-weight: 850;
-    letter-spacing: -.4px;
 }
 
-.td-section-subtitle {
+/* CONTENT GRID */
+
+.teacher-overview-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(230px, .8fr);
+    gap: 17px;
+    margin-bottom: 21px;
+}
+
+.teacher-panel {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--teacher-border);
+    border-radius: var(--teacher-radius);
+    background: #fff;
+    box-shadow: var(--teacher-shadow);
+}
+
+.teacher-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.teacher-panel-heading h2 {
+    margin: 0;
+    color: #172554;
+    font-size: 15px;
+    font-weight: 850;
+}
+
+.teacher-panel-heading p {
     margin: 5px 0 0;
-    color: var(--td-muted);
-    font-size: 12px;
+    color: var(--teacher-muted);
+    font-size: 11px;
 }
 
-.td-count {
+.teacher-pill {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 34px;
-    padding: 7px 13px;
-    border: 1px solid #dbe4ff;
+    padding: 6px 10px;
     border-radius: 30px;
     background: #eef2ff;
     color: #4338ca;
-    font-size: 12px;
+    font-size: 10px;
     font-weight: 850;
+    white-space: nowrap;
 }
 
-/* QUICK ACTIONS */
-
-.td-quick-grid {
+.teacher-attention-list {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 15px;
+    gap: 11px;
 }
 
-.td-quick-card {
-    position: relative;
+.teacher-attention-item {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 14px;
-    min-height: 105px;
-    padding: 19px;
-    border: 1px solid #e4e9f5;
-    border-radius: 17px;
-    background: linear-gradient(135deg, #fbfcff, #f6f5ff);
-    color: var(--td-dark);
-    transition: .25s ease;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #edf0f8;
+    border-radius: 11px;
+    background: #fafbff;
 }
 
-.td-quick-card:hover {
-    transform: translateY(-4px);
-    border-color: #a5b4fc;
-    background: #fff;
-    box-shadow: 0 12px 25px rgba(67,97,238,.09);
-    color: var(--td-primary);
+.teacher-attention-item strong {
+    display: block;
+    color: #334155;
+    font-size: 12px;
 }
 
-.td-quick-icon {
+.teacher-attention-item small {
+    display: block;
+    margin-top: 4px;
+    color: var(--teacher-muted);
+    font-size: 10px;
+}
+
+.teacher-attention-number {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 48px;
-    height: 48px;
-    flex-shrink: 0;
-    border-radius: 15px;
-    background: #e9edff;
-    font-size: 22px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
+    border-radius: 10px;
+    background: #eef2ff;
+    color: #4338ca;
+    font-size: 13px;
+    font-weight: 850;
 }
 
-.td-quick-card strong {
+.teacher-shortcuts {
+    display: grid;
+    gap: 9px;
+}
+
+.teacher-shortcut {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px;
+    border: 1px solid #edf0f8;
+    border-radius: 11px;
+    color: #334155;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 750;
+    transition: .2s ease;
+}
+
+.teacher-shortcut:hover {
+    border-color: #c7d2fe;
+    background: #f5f3ff;
+    color: var(--teacher-primary);
+}
+
+.teacher-shortcut span:first-child {
+    font-size: 17px;
+}
+
+/* COLLAPSIBLE SECTIONS */
+
+.teacher-details {
+    margin-bottom: 15px;
+    border: 1px solid var(--teacher-border);
+    border-radius: var(--teacher-radius);
+    background: #fff;
+    box-shadow: var(--teacher-shadow);
+    scroll-margin-top: 20px;
+}
+
+.teacher-details summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 19px 21px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.teacher-details summary::-webkit-details-marker {
+    display: none;
+}
+
+.teacher-summary-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.teacher-summary-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: #eef2ff;
+    font-size: 18px;
+}
+
+.teacher-summary-text strong {
     display: block;
-    color: inherit;
+    color: #172554;
     font-size: 14px;
     font-weight: 850;
-    line-height: 1.4;
 }
 
-.td-quick-card small {
+.teacher-summary-text small {
     display: block;
-    margin-top: 5px;
-    color: var(--td-muted);
-    font-size: 11px;
-    line-height: 1.5;
+    margin-top: 4px;
+    color: var(--teacher-muted);
+    font-size: 10px;
 }
 
-/* COURSES */
+.teacher-chevron {
+    color: #64748b;
+    font-size: 18px;
+    transition: transform .2s ease;
+}
 
-.td-course-grid {
+.teacher-details[open] .teacher-chevron {
+    transform: rotate(180deg);
+}
+
+.teacher-details-content {
+    padding: 0 21px 21px;
+    border-top: 1px solid #f0f1f8;
+}
+
+/* TABLES */
+
+.teacher-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.teacher-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.teacher-table th {
+    padding: 12px;
+    background: #f8faff;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 850;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.teacher-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #edf0f6;
+    color: #334155;
+    vertical-align: middle;
+}
+
+.teacher-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.teacher-table td strong {
+    color: #172554;
+}
+
+.teacher-table a {
+    color: #4f46e5;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.teacher-table a:hover {
+    text-decoration: underline;
+}
+
+/* BUTTONS */
+
+.teacher-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: linear-gradient(110deg, #4f46e5, #7c3aed);
+    color: #fff !important;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.teacher-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(79,70,229,.2);
+}
+
+.teacher-btn-light {
+    border: 1px solid #dbe4ff;
+    background: #eef2ff;
+    color: #4338ca !important;
+}
+
+.teacher-btn-danger {
+    background: #fee2e2;
+    color: #b91c1c !important;
+}
+
+.teacher-btn-success {
+    background: #059669;
+    color: #fff !important;
+}
+
+.teacher-btn-small {
+    min-height: 30px;
+    padding: 6px 9px;
+    font-size: 10px;
+}
+
+/* COURSE GRID */
+
+.teacher-course-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
+    gap: 13px;
 }
 
-.td-course-card {
+.teacher-course-card {
     overflow: hidden;
-    border: 1px solid var(--td-border);
-    border-radius: 19px;
+    border: 1px solid #e9ebf5;
+    border-radius: 13px;
     background: #fff;
-    transition: .25s ease;
+    transition: .2s ease;
 }
 
-.td-course-card:hover {
-    transform: translateY(-5px);
+.teacher-course-card:hover {
+    transform: translateY(-3px);
     border-color: #c7d2fe;
-    box-shadow: 0 16px 35px rgba(49,46,129,.10);
+    box-shadow: 0 9px 22px rgba(49,46,129,.08);
 }
 
-.td-course-cover {
-    position: relative;
+.teacher-course-image {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 170px;
+    height: 115px;
     overflow: hidden;
+    background: linear-gradient(130deg, #3730a3, #4f46e5, #9333ea);
     color: #fff;
-    background:
-        radial-gradient(circle at 85% 15%, rgba(34,211,238,.35), transparent 30%),
-        linear-gradient(135deg, #20275f, #4338ca, #7655dc);
+    font-size: 36px;
 }
 
-.td-course-cover img {
+.teacher-course-image img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.td-course-cover-icon {
-    font-size: 55px;
+.teacher-course-body {
+    padding: 14px;
 }
 
-.td-course-cover-label {
-    position: absolute;
-    top: 13px;
-    left: 13px;
-    padding: 7px 11px;
-    border: 1px solid rgba(255,255,255,.25);
-    border-radius: 30px;
-    background: rgba(15,23,42,.35);
-    color: #fff;
+.teacher-course-body h3 {
+    margin: 0 0 9px;
+    color: #172554;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.teacher-course-body p {
+    margin: 5px 0;
+    color: var(--teacher-muted);
     font-size: 10px;
-    font-weight: 850;
-    text-transform: uppercase;
-    backdrop-filter: blur(8px);
 }
 
-.td-course-body {
-    padding: 21px;
-}
-
-.td-course-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
-    margin-bottom: 12px;
-    border-radius: 30px;
-    background: #ecfdf5;
-    color: #047857;
-    font-size: 10px;
-    font-weight: 850;
-    text-transform: uppercase;
-}
-
-.td-course-body h3 {
-    margin: 0 0 13px;
-    color: var(--td-dark);
-    font-size: 18px;
-    font-weight: 850;
-    line-height: 1.45;
-    overflow-wrap: anywhere;
-}
-
-.td-course-meta {
-    display: grid;
-    gap: 9px;
-    margin-bottom: 13px;
-}
-
-.td-course-meta p {
+.teacher-course-actions {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    margin: 0;
-    color: var(--td-muted);
-    font-size: 12px;
-}
-
-.td-course-meta strong {
-    color: #334155;
-    font-weight: 750;
-    text-align: right;
-}
-
-.td-course-description {
-    margin: 12px 0 0;
-    color: var(--td-muted);
-    font-size: 12px;
-    line-height: 1.8;
-    overflow-wrap: anywhere;
-}
-
-.td-course-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 9px;
-    margin-top: 19px;
-}
-
-.td-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    min-height: 42px;
-    padding: 10px 13px;
-    border: 1px solid transparent;
-    border-radius: 11px;
-    background: linear-gradient(110deg, var(--td-primary), var(--td-purple));
-    color: #fff !important;
-    font-size: 12px;
-    font-weight: 850;
-    cursor: pointer;
-    transition: .2s ease;
-}
-
-.td-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 7px 17px rgba(67,97,238,.2);
-}
-
-.td-btn-secondary {
-    border-color: #dbe4ff;
-    background: #eef2ff;
-    color: #4338ca !important;
-}
-
-.td-btn-secondary:hover {
-    background: #4338ca;
-    color: #fff !important;
-}
-
-.td-btn-danger {
-    border-color: #fecaca;
-    background: #fef2f2;
-    color: #b91c1c !important;
-}
-
-.td-btn-danger:hover {
-    background: #dc2626;
-    color: #fff !important;
-}
-
-.td-course-delete {
-    grid-column: 1 / -1;
-    width: 100%;
-}
-
-/* ACTIVITY */
-
-.td-activity-list {
-    display: grid;
-    gap: 12px;
-}
-
-.td-activity-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 15px;
-    padding: 17px 19px;
-    border: 1px solid var(--td-border);
-    border-radius: 15px;
-    background: #fbfcff;
-    transition: .2s ease;
+    gap: 7px;
+    margin-top: 13px;
 }
 
-.td-activity-item:hover {
-    border-color: #c7d2fe;
-    background: #f8faff;
+.teacher-course-actions form {
+    margin: 0;
 }
 
-.td-activity-person {
-    display: flex;
-    align-items: center;
+/* SUPPORT CARDS */
+
+.teacher-support-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 13px;
+    padding-top: 16px;
+}
+
+.teacher-support-card {
     min-width: 0;
+    padding: 16px;
+    border: 1px solid #e9ebf5;
+    border-radius: 13px;
+    background: #fbfcff;
 }
 
-.td-avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 43px;
-    height: 43px;
-    flex-shrink: 0;
-    border-radius: 14px;
-    background: #e9edff;
-    color: #4338ca;
-    font-size: 18px;
+.teacher-support-card h3 {
+    margin: 12px 0;
+    color: #172554;
+    font-size: 13px;
 }
 
-.td-activity-info {
-    min-width: 0;
-}
-
-.td-activity-info h3 {
-    margin: 0 0 5px;
-    color: var(--td-dark);
-    font-size: 14px;
-    font-weight: 850;
+.teacher-support-meta {
+    display: grid;
+    gap: 6px;
+    color: var(--teacher-muted);
+    font-size: 11px;
     overflow-wrap: anywhere;
 }
 
-.td-activity-info p {
-    margin: 4px 0;
-    color: var(--td-muted);
-    font-size: 12px;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-}
-
-.td-activity-info strong {
+.teacher-support-meta strong {
     color: #334155;
 }
 
-.td-status-completed {
+.teacher-question {
+    padding: 12px;
+    margin-top: 12px;
+    border-left: 3px solid #6366f1;
+    border-radius: 8px;
+    background: #eef2ff;
+    color: #334155;
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.teacher-answer {
+    padding: 12px;
+    margin-top: 11px;
+    border: 1px solid #bbf7d0;
+    border-radius: 9px;
+    background: #f0fdf4;
+    color: #166534;
+    font-size: 11px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.teacher-answer strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.teacher-status {
     display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 12px;
+    padding: 6px 9px;
     border-radius: 30px;
+    background: #fff7ed;
+    color: #c2410c;
+    font-size: 9px;
+    font-weight: 850;
+    text-transform: uppercase;
+}
+
+.teacher-status.answered,
+.teacher-status.approved,
+.teacher-status.completed {
     background: #dcfce7;
     color: #047857;
+}
+
+.teacher-status.rejected,
+.teacher-status.cancelled {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+/* FORMS */
+
+.teacher-form {
+    display: grid;
+    gap: 9px;
+    margin-top: 13px;
+}
+
+.teacher-form label {
+    color: #334155;
     font-size: 11px;
-    font-weight: 850;
-    white-space: nowrap;
+    font-weight: 750;
 }
 
-/* EMPTY STATE */
-
-.td-empty {
-    padding: 45px 20px;
-    border: 1px dashed #cbd5e1;
-    border-radius: 18px;
-    background: #f8fafc;
-    text-align: center;
+.teacher-form input,
+.teacher-form textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid #dbe2ef;
+    border-radius: 9px;
+    background: #fff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
 }
 
-.td-empty-icon {
-    margin-bottom: 13px;
-    font-size: 45px;
+.teacher-form textarea {
+    min-height: 95px;
+    resize: vertical;
 }
 
-.td-empty h3 {
-    margin: 0 0 9px;
-    color: var(--td-dark);
-    font-size: 19px;
-    font-weight: 850;
+.teacher-form input:focus,
+.teacher-form textarea:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99,102,241,.1);
 }
 
-.td-empty p {
-    max-width: 550px;
-    margin: 0 auto 19px;
-    color: var(--td-muted);
-    font-size: 13px;
-    line-height: 1.8;
-}
-
-/* RECOMMENDATIONS */
-
-.td-tip {
+.teacher-form-actions {
     display: flex;
-    align-items: flex-start;
-    gap: 15px;
-    padding: 23px;
-    border: 1px solid #dbe4ff;
-    border-left: 5px solid var(--td-primary);
-    border-radius: 16px;
-    background: linear-gradient(120deg, #eff6ff, #f5f3ff);
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
-.td-tip-icon {
-    font-size: 26px;
+.teacher-form-actions button {
+    flex: 1;
 }
 
-.td-tip p {
-    margin: 0;
+/* EMPTY STATES */
+
+.teacher-empty {
+    padding: 30px 15px;
+    color: var(--teacher-muted);
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.teacher-empty span {
+    display: block;
+    margin-bottom: 9px;
+    font-size: 31px;
+}
+
+.teacher-empty strong {
+    display: block;
+    margin-bottom: 5px;
     color: #334155;
     font-size: 13px;
-    line-height: 1.9;
+}
+
+/* RECENT ACTIVITY */
+
+.teacher-activity-list {
+    display: grid;
+    gap: 10px;
+    padding-top: 15px;
+}
+
+.teacher-activity {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #edf0f6;
+    border-radius: 10px;
+}
+
+.teacher-activity strong {
+    display: block;
+    color: #172554;
+    font-size: 12px;
+}
+
+.teacher-activity small {
+    display: block;
+    margin-top: 5px;
+    color: var(--teacher-muted);
+    font-size: 10px;
+    line-height: 1.6;
 }
 
 /* RESPONSIVE */
 
 @media (max-width: 1150px) {
-    .td-stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .teacher-sidebar {
+        width: 210px;
     }
 
-    .td-quick-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .teacher-main {
+        padding: 22px 19px;
     }
 
-    .td-course-grid {
+    .teacher-course-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-@media (max-width: 720px) {
-    .teacher-dashboard {
-        padding: 17px 12px 40px;
+@media (max-width: 900px) {
+    .teacher-app {
+        display: block;
+        overflow: visible;
     }
 
-    .td-hero {
-        padding: 27px 21px;
-        border-radius: 21px;
-    }
-
-    .td-hero-side {
+    .teacher-sidebar {
         width: 100%;
-        min-height: 115px;
+        padding: 13px;
     }
 
-    .td-section {
-        padding: 21px 16px;
-        border-radius: 18px;
+    .teacher-brand {
+        padding: 5px 8px 13px;
     }
 
-    .td-section-title h2 {
-        font-size: 17px;
+    .teacher-menu-label,
+    .teacher-sidebar-footer {
+        display: none;
     }
 
-    .td-course-grid {
-        grid-template-columns: 1fr;
+    .teacher-nav {
+        display: flex;
+        gap: 7px;
+        margin-top: 12px;
+        overflow-x: auto;
+        padding-bottom: 5px;
     }
 
-    .td-activity-item {
-        align-items: flex-start;
-    }
-}
-
-@media (max-width: 450px) {
-    .td-stats {
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-    }
-
-    .td-stat-card {
-        min-height: 135px;
-        padding: 15px;
-    }
-
-    .td-stat-card h2 {
-        font-size: 27px;
-    }
-
-    .td-stat-label {
+    .teacher-nav a {
+        flex-shrink: 0;
+        padding: 10px;
         font-size: 10px;
     }
 
-    .td-quick-grid {
+    .teacher-overview-grid {
         grid-template-columns: 1fr;
-    }
-
-    .td-course-actions {
-        grid-template-columns: 1fr;
-    }
-
-    .td-course-delete {
-        grid-column: auto;
-    }
-
-    .td-section-header {
-        align-items: flex-start;
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .teacher-dashboard *,
-    .teacher-dashboard *::before,
-    .teacher-dashboard *::after {
-        transition-duration: .01ms !important;
-        animation-duration: .01ms !important;
+@media (max-width: 650px) {
+    .teacher-main {
+        padding: 17px 12px 35px;
+    }
+
+    .teacher-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .teacher-stat {
+        padding: 12px;
+        gap: 9px;
+    }
+
+    .teacher-stat-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+    }
+
+    .teacher-stat strong {
+        font-size: 21px;
+    }
+
+    .teacher-stat small {
+        font-size: 9px;
+    }
+
+    .teacher-banner {
+        padding: 20px;
+    }
+
+    .teacher-banner h2 {
+        font-size: 18px;
+    }
+
+    .teacher-banner-icon {
+        font-size: 34px;
+    }
+
+    .teacher-support-grid,
+    .teacher-course-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .teacher-welcome h1 {
+        font-size: 21px;
+    }
+
+    .teacher-profile {
+        width: 100%;
+    }
+
+    .teacher-details summary {
+        padding: 14px;
+    }
+
+    .teacher-details-content {
+        padding: 0 13px 15px;
+    }
+
+    .teacher-panel {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 380px) {
+    .teacher-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .teacher-form-actions {
+        flex-direction: column;
     }
 }
 </style>
 
-<div class="teacher-dashboard">
 
-    <!-- HERO HEADER -->
+<div class="teacher-app">
 
-    <section class="td-hero">
+    <!-- SIDEBAR -->
 
-        <div class="td-hero-content">
+    <aside class="teacher-sidebar">
 
-            <span class="td-eyebrow">
-                ✦ SMARTLEARN TEACHING PORTAL
-            </span>
-
-            <h1>Teacher Dashboard</h1>
-
-            <p>
-                Welcome,
-                {{ current_user.full_name|default(current_user.fullname|default('Teacher', true), true) }}!
-                Manage learning courses, organize lessons, monitor student
-                progress and communicate with the administration.
-            </p>
-
-        </div>
-
-        <div class="td-hero-side">
+        <div class="teacher-brand">
+            <div class="teacher-brand-icon">🎓</div>
             <div>
-                <span class="td-hero-side-icon">👨‍🏫</span>
-                <strong>Teaching Workspace</strong>
-                <small>SmartLearn Rwanda</small>
+                <strong>SmartLearn</strong>
+                <small>RWANDA LEARNING PLATFORM</small>
             </div>
         </div>
 
-    </section>
+        <div class="teacher-menu-label">Workspace</div>
+
+        <nav class="teacher-nav">
+
+            <a href="#teacher-home" class="active">
+                <span class="teacher-nav-icon">⌂</span>
+                Dashboard
+            </a>
+
+            <a href="#teacher-courses">
+                <span class="teacher-nav-icon">📚</span>
+                My Courses
+            </a>
+
+            <a href="#teacher-questions">
+                <span class="teacher-nav-icon">❓</span>
+                Student Questions
+            </a>
+
+            <a href="#teacher-meetings">
+                <span class="teacher-nav-icon">🎥</span>
+                Video Meetings
+            </a>
+
+            <a href="/messages">
+                <span class="teacher-nav-icon">💬</span>
+                Messages
+            </a>
+
+            <a href="{{ url_for('teacher_my_teaching') }}">
+                <span class="teacher-nav-icon">📊</span>
+                My Teaching
+            </a>
+
+        </nav>
+
+        <div class="teacher-sidebar-footer">
+            <strong>Teaching Excellence</strong>
+            <p>Support learners, organize lessons and monitor learning progress.</p>
+        </div>
+
+    </aside>
 
 
-    <!-- STATISTICS -->
+    <!-- MAIN CONTENT -->
 
-    <section class="td-stats">
+    <main class="teacher-main" id="teacher-home">
 
-        <article class="td-stat-card td-stat-purple">
-            <div class="td-stat-top">
-                <div class="td-stat-icon">📚</div>
+        <!-- TOP BAR -->
+
+        <header class="teacher-topbar">
+
+            <div class="teacher-welcome">
+                <h1>Teacher Dashboard</h1>
+                <p>Welcome back! Here is your teaching overview.</p>
             </div>
-            <span class="td-stat-label">Available Courses</span>
-            <h2>{{ total_courses }}</h2>
-        </article>
 
-        <article class="td-stat-card td-stat-blue">
-            <div class="td-stat-top">
-                <div class="td-stat-icon">📖</div>
-            </div>
-            <span class="td-stat-label">Total Lessons</span>
-            <h2>{{ total_lessons }}</h2>
-        </article>
-
-        <article class="td-stat-card td-stat-green">
-            <div class="td-stat-top">
-                <div class="td-stat-icon">🎓</div>
-            </div>
-            <span class="td-stat-label">Registered Students</span>
-            <h2>{{ total_students }}</h2>
-        </article>
-
-        <article class="td-stat-card td-stat-orange">
-            <div class="td-stat-top">
-                <div class="td-stat-icon">✓</div>
-            </div>
-            <span class="td-stat-label">Completed Lessons</span>
-            <h2>{{ completed_lessons }}</h2>
-        </article>
-
-    </section>
-
-
-    <!-- QUICK ACTIONS -->
-
-    <section class="td-section">
-
-        <div class="td-section-header">
-
-            <div class="td-section-title">
-                <span class="td-section-title-icon">⚡</span>
+            <div class="teacher-profile">
+                <div class="teacher-profile-avatar">👨‍🏫</div>
                 <div>
-                    <h2>Quick Actions</h2>
-                    <p class="td-section-subtitle">
-                        Access your teaching tools
-                    </p>
+                    <strong>{{ current_user.full_name|default('Teacher', true) }}</strong>
+                    <small>Teacher Account</small>
                 </div>
             </div>
 
-        </div>
-
-        <div class="td-quick-grid">
-
-            <a href="{{ url_for('new_course') }}" class="td-quick-card">
-                <span class="td-quick-icon">➕</span>
-                <span>
-                    <strong>Create New Course</strong>
-                    <small>Prepare a new learning course</small>
-                </span>
-            </a>
-
-            <a href="{{ url_for('manage_courses') }}" class="td-quick-card">
-                <span class="td-quick-icon">📚</span>
-                <span>
-                    <strong>Manage Courses</strong>
-                    <small>View and organize course content</small>
-                </span>
-            </a>
-
-            <a href="/messages" class="td-quick-card">
-                <span class="td-quick-icon">💬</span>
-                <span>
-                    <strong>Admin Messages</strong>
-                    <small>Communicate with administrators</small>
-                </span>
-            </a>
-
-            <a href="{{ url_for('teacher_my_teaching') }}" class="td-quick-card">
-                <span class="td-quick-icon">📊</span>
-                <span>
-                    <strong>My Teaching</strong>
-                    <small>Review teaching information</small>
-                </span>
-            </a>
-
-        </div>
-
-    </section>
+        </header>
 
 
-    <!-- COURSE MANAGEMENT -->
+        <!-- WELCOME BANNER -->
 
-    <section class="td-section">
+        <section class="teacher-banner">
 
-        <div class="td-section-header">
-
-            <div class="td-section-title">
-                <span class="td-section-title-icon">📚</span>
-                <div>
-                    <h2>Course Management</h2>
-                    <p class="td-section-subtitle">
-                        Manage your available learning materials
-                    </p>
-                </div>
+            <div>
+                <h2>Welcome to your teaching workspace!</h2>
+                <p>
+                    Manage your courses, support students, review learning
+                    progress and organize online academic meetings from one place.
+                </p>
             </div>
 
-            <span class="td-count">
-                {{ courses|length }} Courses
-            </span>
+            <div class="teacher-banner-icon">🚀</div>
 
-        </div>
+        </section>
 
-        {% if courses %}
 
-            <div class="td-course-grid">
+        <!-- STATISTICS -->
 
-                {% for course in courses %}
+        <section class="teacher-stats">
 
-                    <article class="td-course-card">
+            <article class="teacher-stat">
+                <div class="teacher-stat-icon stat-indigo">📚</div>
+                <div>
+                    <small>Courses</small>
+                    <strong>{{ total_courses }}</strong>
+                </div>
+            </article>
 
-                        <div class="td-course-cover">
+            <article class="teacher-stat">
+                <div class="teacher-stat-icon stat-purple">📖</div>
+                <div>
+                    <small>Lessons</small>
+                    <strong>{{ total_lessons }}</strong>
+                </div>
+            </article>
 
-                            {% if course.image %}
-                                <img
-                                    src="{{ course.image }}"
-                                    alt="{{ course.title }}"
-                                    loading="lazy"
-                                >
-                            {% else %}
-                                <span class="td-course-cover-icon">📘</span>
-                            {% endif %}
+            <article class="teacher-stat">
+                <div class="teacher-stat-icon stat-cyan">🎓</div>
+                <div>
+                    <small>Students</small>
+                    <strong>{{ total_students }}</strong>
+                </div>
+            </article>
 
-                            <span class="td-course-cover-label">
-                                SmartLearn Course
-                            </span>
+            <article class="teacher-stat">
+                <div class="teacher-stat-icon stat-green">✓</div>
+                <div>
+                    <small>Completed Lessons</small>
+                    <strong>{{ completed_lessons }}</strong>
+                </div>
+            </article>
 
+        </section>
+
+
+        <!-- OVERVIEW -->
+
+        <section class="teacher-overview-grid">
+
+            <div class="teacher-panel">
+
+                <div class="teacher-panel-heading">
+                    <div>
+                        <h2>Needs Your Attention</h2>
+                        <p>Pending student requests</p>
+                    </div>
+                    <span class="teacher-pill">Overview</span>
+                </div>
+
+                <div class="teacher-attention-list">
+
+                    <div class="teacher-attention-item">
+                        <div>
+                            <strong>Student Questions</strong>
+                            <small>Questions waiting for your response</small>
                         </div>
+                        <span class="teacher-attention-number">
+                            {{ pending_questions }}
+                        </span>
+                    </div>
 
-                        <div class="td-course-body">
+                    <div class="teacher-attention-item">
+                        <div>
+                            <strong>Video Meeting Requests</strong>
+                            <small>Requests waiting for approval</small>
+                        </div>
+                        <span class="teacher-attention-number">
+                            {{ pending_meetings }}
+                        </span>
+                    </div>
 
-                            <span class="td-course-status">
-                                ● Published
-                            </span>
+                    <div class="teacher-attention-item">
+                        <div>
+                            <strong>Answered Questions</strong>
+                            <small>Questions you have already answered</small>
+                        </div>
+                        <span class="teacher-attention-number">
+                            {{ answered_questions }}
+                        </span>
+                    </div>
 
-                            <h3>{{ course.title }}</h3>
+                </div>
 
-                            <div class="td-course-meta">
+            </div>
 
-                                <p>
-                                    <span>Subject</span>
-                                    <strong>
-                                        {{ course.subject or "Not specified" }}
-                                    </strong>
-                                </p>
 
-                                <p>
-                                    <span>Grade</span>
-                                    <strong>
-                                        {{ course.grade or "Not specified" }}
-                                    </strong>
-                                </p>
+            <div class="teacher-panel">
 
-                                <p>
-                                    <span>Language</span>
-                                    <strong>
-                                        {{ (course.language or 'en')|upper }}
-                                    </strong>
-                                </p>
+                <div class="teacher-panel-heading">
+                    <div>
+                        <h2>Quick Actions</h2>
+                        <p>Frequently used tools</p>
+                    </div>
+                </div>
 
-                                <p>
-                                    <span>Lessons</span>
-                                    <strong>
-                                        {{ course.lessons|default([], true)|length }}
-                                    </strong>
-                                </p>
+                <div class="teacher-shortcuts">
 
-                            </div>
+                    <a href="{{ url_for('new_course') }}" class="teacher-shortcut">
+                        <span>➕</span>
+                        Create New Course
+                    </a>
 
-                            {% if course.description %}
-                                <p class="td-course-description">
-                                    {{ course.description|truncate(120) }}
-                                </p>
-                            {% endif %}
+                    <a href="{{ url_for('manage_courses') }}" class="teacher-shortcut">
+                        <span>📚</span>
+                        Manage Courses
+                    </a>
 
-                            <div class="td-course-actions">
+                    
 
-                                <a
-                                    href="{{ url_for('course_detail', course_id=course.id) }}"
-                                    class="td-btn"
-                                >
-                                    Open Course →
-                                </a>
+                    <a href="{{ url_for('teacher_my_teaching') }}" class="teacher-shortcut">
+                        <span>📊</span>
+                        Teaching Reports
+                    </a>
 
-                                <a
-                                    href="{{ url_for('edit_course', course_id=course.id) }}"
-                                    class="td-btn td-btn-secondary"
-                                >
-                                    ✏️ Edit
-                                </a>
+                </div>
 
-                                <form
-                                    method="POST"
-                                    action="{{ url_for('delete_course', course_id=course.id) }}"
-                                    class="td-course-delete"
-                                    onsubmit="return confirm('Are you sure you want to delete this course? Please check its lessons and learning records before continuing.');"
-                                >
+            </div>
 
-                                    {% if csrf_token is defined %}
-                                        <input
-                                            type="hidden"
-                                            name="csrf_token"
-                                            value="{{ csrf_token() }}"
-                                        >
+        </section>
+
+
+        <!-- COURSES -->
+
+        <details class="teacher-details" id="teacher-courses">
+
+            <summary>
+                <div class="teacher-summary-left">
+                    <div class="teacher-summary-icon">📚</div>
+                    <div class="teacher-summary-text">
+                        <strong>Course Management</strong>
+                        <small>View, create, edit and manage your courses</small>
+                    </div>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <span class="teacher-pill">{{ courses|length }} Courses</span>
+                    <span class="teacher-chevron">⌄</span>
+                </div>
+            </summary>
+
+            <div class="teacher-details-content">
+
+                <div style="display:flex;justify-content:flex-end;margin-bottom:15px;">
+                    <a href="{{ url_for('new_course') }}" class="teacher-btn">
+                        + Create Course
+                    </a>
+                </div>
+
+                {% if courses %}
+
+                    <div class="teacher-course-grid">
+
+                        {% for course in courses %}
+
+                            <article class="teacher-course-card">
+
+                                <div class="teacher-course-image">
+
+                                    {% if course.image %}
+                                        <img src="{{ course.image }}"
+                                             alt="{{ course.title }}"
+                                             loading="lazy">
+                                    {% else %}
+                                        📘
                                     {% endif %}
 
-                                    <button
-                                        type="submit"
-                                        class="td-btn td-btn-danger"
-                                        style="width:100%;"
-                                    >
-                                        🗑️ Delete Course
-                                    </button>
+                                </div>
 
-                                </form>
+                                <div class="teacher-course-body">
 
+                                    <h3>{{ course.title }}</h3>
+
+                                    <p>
+                                        <strong>Subject:</strong>
+                                        {{ course.subject or 'Not specified' }}
+                                    </p>
+
+                                    <p>
+                                        <strong>Grade:</strong>
+                                        {{ course.grade or 'Not specified' }}
+                                    </p>
+
+                                    <p>
+                                        <strong>Language:</strong>
+                                        {{ (course.language or 'en')|upper }}
+                                    </p>
+
+                                    <p>
+                                        <strong>Lessons:</strong>
+                                        {{ course.lessons|length if course.lessons is defined else 0 }}
+                                    </p>
+
+                                    <div class="teacher-course-actions">
+
+                                        <a href="{{ url_for('course_detail', course_id=course.id) }}"
+                                           class="teacher-btn teacher-btn-small">
+                                            Open
+                                        </a>
+
+                                        <a href="{{ url_for('edit_course', course_id=course.id) }}"
+                                           class="teacher-btn teacher-btn-light teacher-btn-small">
+                                            Edit
+                                        </a>
+
+                                        <form method="POST"
+                                              action="{{ url_for('delete_course', course_id=course.id) }}"
+                                              onsubmit="return confirm('Are you sure you want to delete this course?');">
+
+                                            {% if csrf_token is defined %}
+                                                <input type="hidden"
+                                                       name="csrf_token"
+                                                       value="{{ csrf_token() }}">
+                                            {% endif %}
+
+                                            <button type="submit"
+                                                    class="teacher-btn teacher-btn-danger teacher-btn-small">
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="teacher-empty">
+                        <span>📚</span>
+                        <strong>No Published Courses</strong>
+                        Create a course to start organizing learning materials.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </details>
+
+
+        <!-- STUDENT QUESTIONS -->
+
+        <details class="teacher-details" id="teacher-questions">
+
+            <summary>
+                <div class="teacher-summary-left">
+                    <div class="teacher-summary-icon">❓</div>
+                    <div class="teacher-summary-text">
+                        <strong>Student Questions</strong>
+                        <small>Read and answer students' academic questions</small>
+                    </div>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <span class="teacher-pill">{{ pending_questions }} Pending</span>
+                    <span class="teacher-chevron">⌄</span>
+                </div>
+            </summary>
+
+            <div class="teacher-details-content">
+
+                <div class="teacher-support-grid">
+
+                    {% for question in teacher_support_requests %}
+
+                        <article class="teacher-support-card">
+
+                            <span class="teacher-status {% if question.teacher_response %}answered{% endif %}">
+                                {% if question.teacher_response %}
+                                    Answered
+                                {% else %}
+                                    {{ question.status|default('pending', true) }}
+                                {% endif %}
+                            </span>
+
+                            <h3>Student Question</h3>
+
+                            <div class="teacher-support-meta">
+                                <div>
+                                    <strong>Student:</strong>
+                                    {{ question.student_name|default('Student', true) }}
+                                </div>
+
+                                <div>
+                                    <strong>Email:</strong>
+                                    {{ question.student_email|default('Not available', true) }}
+                                </div>
+
+                                <div>
+                                    <strong>Course:</strong>
+                                    {{ question.course_title|default('Not available', true) }}
+                                </div>
+
+                                <div>
+                                    <strong>Lesson:</strong>
+                                    {{ question.lesson_title|default('Not available', true) }}
+                                </div>
                             </div>
+
+                            <div class="teacher-question">
+                                {{ question.question|default('', true) }}
+                            </div>
+
+                            {% if question.teacher_response %}
+                                <div class="teacher-answer">
+                                    <strong>Previous Answer</strong>
+                                    {{ question.teacher_response }}
+                                </div>
+                            {% endif %}
+
+                            <form method="POST"
+                                  action="{{ url_for('teacher_reply_support', request_id=question.id) }}"
+                                  class="teacher-form">
+
+                                {% if csrf_token is defined %}
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+                                {% endif %}
+
+                                <label for="teacher-answer-{{ question.id }}">
+                                    Your Answer
+                                </label>
+
+                                <textarea id="teacher-answer-{{ question.id }}"
+                                          name="teacher_response"
+                                          placeholder="Write your explanation here..."
+                                          required>{{ question.teacher_response|default('', true) }}</textarea>
+
+                                <button type="submit" class="teacher-btn">
+                                    Send Answer
+                                </button>
+
+                            </form>
+
+                        </article>
+
+                    {% else %}
+
+                        <div class="teacher-empty" style="grid-column:1/-1;">
+                            <span>💬</span>
+                            <strong>No Student Questions</strong>
+                            Student questions will appear here when submitted.
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </details>
+
+
+        
+<!-- VIDEO MEETINGS -->
+<details class="teacher-details" id="teacher-meetings">
+
+    <summary>
+        <div class="teacher-summary-left">
+            <div class="teacher-summary-icon">🎥</div>
+
+            <div class="teacher-summary-text">
+                <strong>Video Meeting Requests</strong>
+                <small>Review requests, schedule meetings and share Google Meet links</small>
+            </div>
+        </div>
+
+        <div class="teacher-meeting-summary">
+            <span class="teacher-pill">
+                {{ pending_meetings|default(0, true) }} Pending
+            </span>
+            <span class="teacher-chevron">⌄</span>
+        </div>
+    </summary>
+
+    <div class="teacher-details-content">
+
+        <div class="teacher-support-grid">
+
+            {% for meeting in video_meetings|default([], true) %}
+
+                {% set meeting_status = meeting.status|default('pending', true)|lower %}
+
+                <article class="teacher-support-card teacher-meeting-card">
+
+                    <!-- MEETING STATUS -->
+                    <div class="teacher-meeting-card-header">
+                        <div>
+                            <span class="teacher-meeting-label">VIDEO CONFERENCE</span>
+                            <h3>Meeting Request #{{ meeting.id }}</h3>
+                        </div>
+
+                        <span class="teacher-status {{ meeting_status }}">
+                            {{ meeting_status|capitalize }}
+                        </span>
+                    </div>
+
+                    <!-- STUDENT INFORMATION -->
+                    <div class="teacher-support-meta">
+
+                        <div>
+                            <strong>Student:</strong>
+                            {{ meeting.student_name|default('Student', true) }}
+                        </div>
+
+                        <div>
+                            <strong>Email:</strong>
+                            {{ meeting.student_email|default('Not available', true) }}
+                        </div>
+
+                        <div>
+                            <strong>Scheduled date:</strong>
+
+                            {% if meeting.scheduled_at %}
+                                {{ meeting.scheduled_at.strftime('%d %b %Y, %H:%M') }}
+                            {% else %}
+                                Not specified
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                    <!-- EXISTING GOOGLE MEET LINK -->
+                    {% if meeting.meet_url %}
+
+                        <div class="teacher-answer teacher-meet-approved">
+
+                            <strong>✓ Google Meet link saved</strong>
+
+                            <a href="{{ meeting.meet_url }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                Join Google Meet ↗
+                            </a>
+
+                            <small>
+                                This link has been saved for this meeting request.
+                            </small>
 
                         </div>
 
-                    </article>
+                    {% endif %}
 
-                {% endfor %}
+                    <!-- TEACHER ACTIONS -->
+                    {% if meeting_status not in ['rejected', 'cancelled', 'completed'] %}
 
-            </div>
+                        <form method="POST"
+                              action="{{ url_for('update_video_meeting', meeting_id=meeting.id) }}"
+                              class="teacher-form teacher-meeting-form">
 
-        {% else %}
+                            {% if csrf_token is defined %}
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+                            {% endif %}
 
-            <div class="td-empty">
-                <div class="td-empty-icon">📚</div>
+                            <div class="teacher-meet-form-heading">
+                                <strong>
+                                    {% if meeting_status == 'approved' %}
+                                        Update Meeting Details
+                                    {% else %}
+                                        Approve Meeting Request
+                                    {% endif %}
+                                </strong>
 
-                <h3>No Published Courses Available</h3>
+                                <small>
+                                    Paste the complete Google Meet URL copied from Google Meet.
+                                </small>
+                            </div>
 
-                <p>
-                    There are currently no published courses available.
-                    Create a new course and prepare learning materials
-                    for SmartLearn Rwanda students.
-                </p>
+                            <!-- GOOGLE MEET URL -->
+                            <label for="meet-url-{{ meeting.id }}">
+                                Google Meet Link
+                            </label>
 
-                <a href="{{ url_for('new_course') }}" class="td-btn">
-                    ➕ Create Your First Course
-                </a>
-            </div>
+                            <input
+                                type="url"
+                                id="meet-url-{{ meeting.id }}"
+                                name="meet_url"
+                                value="{{ meeting.meet_url|default('', true) }}"
+                                placeholder="https://meet.google.com/abc-defg-hij"
+                                pattern="https://meet\.google\.com/(.+)"
+                                title="Enter a Google Meet link beginning with https://meet.google.com/"
+                                required
+                            >
 
-        {% endif %}
+                            <small class="teacher-meet-help">
+                                Example format:
+                                https://meet.google.com/abc-defg-hij
+                            </small>
 
-    </section>
+                            <!-- MEETING DATE -->
+                            <label for="meeting-date-{{ meeting.id }}">
+                                Meeting Date and Time
+                                <span>(Optional)</span>
+                            </label>
 
+                            <input
+                                type="datetime-local"
+                                id="meeting-date-{{ meeting.id }}"
+                                name="scheduled_at"
+                                value="{{ meeting.scheduled_at.strftime('%Y-%m-%dT%H:%M') if meeting.scheduled_at else '' }}"
+                            >
 
-    <!-- RECENT STUDENT ACTIVITY -->
+                            <!-- ACTION BUTTONS -->
+                            <div class="teacher-form-actions">
 
-    <section class="td-section">
+                                <button
+                                    type="submit"
+                                    name="status"
+                                    value="approved"
+                                    class="teacher-btn teacher-btn-success">
+                                    ✓ {{ 'Update and Approve' if meeting_status == 'approved' else 'Approve Meeting' }}
+                                </button>
 
-        <div class="td-section-header">
+                                <button
+                                    type="submit"
+                                    name="status"
+                                    value="rejected"
+                                    class="teacher-btn teacher-btn-danger"
+                                    formnovalidate
+                                    onclick="return confirm('Are you sure you want to reject this meeting request?');">
+                                    ✕ Reject
+                                </button>
 
-            <div class="td-section-title">
-                <span class="td-section-title-icon">📈</span>
-                <div>
-                    <h2>Recent Student Learning Activity</h2>
-                    <p class="td-section-subtitle">
-                        Latest completed lessons recorded on the platform
-                    </p>
+                            </div>
+
+                        </form>
+
+                    {% elif meeting_status == 'rejected' %}
+
+                        <div class="teacher-meet-notice teacher-meet-rejected">
+                            This meeting request has been rejected.
+                        </div>
+
+                    {% elif meeting_status == 'completed' %}
+
+                        <div class="teacher-meet-notice">
+                            This meeting has been completed.
+                        </div>
+
+                    {% elif meeting_status == 'cancelled' %}
+
+                        <div class="teacher-meet-notice">
+                            This meeting request has been cancelled.
+                        </div>
+
+                    {% endif %}
+
+                </article>
+
+            {% else %}
+
+                <div class="teacher-empty" style="grid-column:1/-1;">
+                    <span>🎥</span>
+                    <strong>No Video Meeting Requests</strong>
+                    <p>Student meeting requests will appear here.</p>
                 </div>
-            </div>
 
-            <span class="td-count">
-                {{ recent_progress|length }} Records
-            </span>
+            {% endfor %}
 
         </div>
 
-        {% if recent_progress %}
+    </div>
 
-            <div class="td-activity-list">
+</details>
 
-                {% for record in recent_progress %}
+<style>
+/* MODERN GOOGLE MEET SECTION */
 
-                    <article class="td-activity-item">
+.teacher-meeting-summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
 
-                        <div class="td-activity-person">
+.teacher-meeting-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 20px;
+    background: #ffffff;
+    box-shadow: 0 5px 18px rgba(30, 41, 59, 0.05);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
 
-                            <div class="td-avatar">🎓</div>
+.teacher-meeting-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(79, 70, 229, 0.10);
+}
 
-                            <div class="td-activity-info">
+.teacher-meeting-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
 
-                                <h3>
-                                    {{ record.student_name|default('Student', true) }}
-                                </h3>
+.teacher-meeting-card-header h3 {
+    margin: 5px 0 0;
+    color: #172554;
+    font-size: 17px;
+}
 
-                                <p>
-                                    <strong>Lesson:</strong>
-                                    {{ record.lesson_title|default('Lesson information unavailable', true) }}
-                                </p>
+.teacher-meeting-label {
+    color: #6366f1;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
 
-                                <p>
-                                    <strong>Course:</strong>
-                                    {{ record.course_title|default('Course information unavailable', true) }}
-                                </p>
+.teacher-meeting-form {
+    margin-top: 18px;
+    padding: 17px;
+    background: #f8faff;
+    border: 1px solid #e0e7ff;
+    border-radius: 13px;
+}
 
+.teacher-meet-form-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+
+.teacher-meet-form-heading strong {
+    color: #312e81;
+    font-size: 15px;
+}
+
+.teacher-meet-form-heading small,
+.teacher-meet-help {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.teacher-meeting-form label {
+    display: block;
+    margin: 12px 0 7px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.teacher-meeting-form label span {
+    color: #94a3b8;
+    font-weight: 400;
+}
+
+.teacher-meeting-form input {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #172554;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+.teacher-meeting-form input:focus {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, .12);
+}
+
+.teacher-meet-help {
+    display: block;
+    margin-top: 6px;
+    overflow-wrap: anywhere;
+}
+
+.teacher-meet-approved {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 15px;
+    padding: 14px;
+    border: 1px solid #a7f3d0;
+    border-radius: 11px;
+    background: #ecfdf5;
+}
+
+.teacher-meet-approved strong {
+    color: #047857;
+}
+
+.teacher-meet-approved a {
+    width: fit-content;
+    color: #2563eb;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.teacher-meet-approved a:hover {
+    text-decoration: underline;
+}
+
+.teacher-meet-approved small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.teacher-meet-notice {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 13px;
+}
+
+.teacher-meet-rejected {
+    background: #fff1f2;
+    color: #be123c;
+}
+
+@media (max-width: 600px) {
+    .teacher-meeting-card {
+        padding: 14px;
+    }
+
+    .teacher-meeting-card-header {
+        align-items: flex-start;
+    }
+
+    .teacher-meeting-form {
+        padding: 12px;
+    }
+
+    .teacher-form-actions {
+        flex-wrap: wrap;
+    }
+
+    .teacher-form-actions button {
+        flex: 1;
+    }
+}
+</style>
+
+
+
+        <!-- RECENT ACTIVITY -->
+
+        <details class="teacher-details" id="teacher-activity">
+
+            <summary>
+                <div class="teacher-summary-left">
+                    <div class="teacher-summary-icon">📈</div>
+                    <div class="teacher-summary-text">
+                        <strong>Recent Student Activity</strong>
+                        <small>Review recently completed lessons</small>
+                    </div>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <span class="teacher-pill">{{ recent_progress|length }} Records</span>
+                    <span class="teacher-chevron">⌄</span>
+                </div>
+            </summary>
+
+            <div class="teacher-details-content">
+
+                <div class="teacher-activity-list">
+
+                    {% for record in recent_progress %}
+
+                        <div class="teacher-activity">
+
+                            <div>
+                                <strong>{{ record.student_name|default('Student', true) }}</strong>
+
+                                <small>
+                                    {{ record.lesson_title|default('Lesson', true) }}
+                                    ·
+                                    {{ record.course_title|default('Course', true) }}
+                                </small>
+
+                                {% if record.completed_at %}
+                                    <small>
+                                        {{ record.completed_at.strftime('%d %b %Y, %H:%M') }}
+                                    </small>
+                                {% endif %}
                             </div>
+
+                            <span class="teacher-status completed">Completed</span>
 
                         </div>
 
-                        <span class="td-status-completed">
-                            ✓ Completed
-                        </span>
+                    {% else %}
 
-                    </article>
+                        <div class="teacher-empty">
+                            <span>📊</span>
+                            <strong>No Recent Activity</strong>
+                            Student learning progress will appear here.
+                        </div>
 
-                {% endfor %}
+                    {% endfor %}
+
+                </div>
 
             </div>
 
-        {% else %}
-
-            <div class="td-empty">
-                <div class="td-empty-icon">📊</div>
-
-                <h3>No Recent Learning Activity</h3>
-
-                <p>
-                    Student learning records will appear here when students
-                    begin completing lessons on SmartLearn Rwanda.
-                </p>
-            </div>
-
-        {% endif %}
-
-    </section>
+        </details>
 
 
-    <!-- ADMIN COMMUNICATION -->
+        <!-- COMMUNICATION -->
 
-    <section class="td-section">
+        <section class="teacher-panel" style="margin-top:17px;">
 
-        <div class="td-section-header">
-
-            <div class="td-section-title">
-                <span class="td-section-title-icon">💬</span>
+            <div class="teacher-panel-heading">
                 <div>
                     <h2>Communication Centre</h2>
-                    <p class="td-section-subtitle">
-                        Private teacher and administrator communication
-                    </p>
+                    <p>Stay connected with the administration.</p>
                 </div>
             </div>
 
-        </div>
-
-        <div class="td-quick-grid">
-
-            <a href="/messages" class="td-quick-card">
-                <span class="td-quick-icon">✉️</span>
-                <span>
-                    <strong>Private Messages</strong>
-                    <small>Send and receive administrative messages</small>
-                </span>
+            <a href="/messages" class="teacher-btn">
+                💬 Open Private Messages
             </a>
 
-        </div>
-
-        <div style="margin-top:17px;color:#64748b;font-size:12px;line-height:1.8;">
-            This messaging area is intended for private communication
-            between teachers and authorized administrators.
-        </div>
-
-    </section>
+        </section>
 
 
-    <!-- TEACHING RECOMMENDATIONS -->
+        <footer style="padding:22px 5px 5px;text-align:center;color:#94a3b8;font-size:10px;">
+            SmartLearn Rwanda · Teacher Workspace
+        </footer>
 
-    <section class="td-section">
-
-        <div class="td-section-header">
-
-            <div class="td-section-title">
-                <span class="td-section-title-icon">💡</span>
-                <div>
-                    <h2>Teaching Recommendations</h2>
-                    <p class="td-section-subtitle">
-                        Suggestions for effective online teaching
-                    </p>
-                </div>
-            </div>
-
-        </div>
-
-        <div class="td-tip">
-
-            <span class="td-tip-icon">🌟</span>
-
-            <p>
-                Keep your courses organized, provide clear lesson materials,
-                review student learning progress and update your teaching
-                content regularly. Use the private messaging centre to
-                communicate with the administration whenever necessary.
-            </p>
-
-        </div>
-
-    </section>
+    </main>
 
 </div>
 

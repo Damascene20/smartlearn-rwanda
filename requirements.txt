@@ -1,36 +1,11 @@
-
-# ==========================================
-# SmartLearn Rwanda - Python Dependencies
-# ==========================================
-
-# Flask application and extensions
 Flask
 Flask-SQLAlchemy
 Flask-Login
 Flask-WTF
 Flask-Migrate
 Flask-Bcrypt
-Werkzeug
-
-# Database
-SQLAlchemy
-psycopg[binary]
-
-# Environment configuration
 python-dotenv
-
-# HTTP requests and AI integration
-requests
-openai
-
-# PDF certificates and reports
-reportlab
-
-# Email validation
 email-validator
-
-# Production web server
 gunicorn
-
-# Image processing and validation
-Pillow
+psycopg[binary]
+openai

@@ -1,0 +1,1631 @@
+
+{% extends "base.html" %}
+
+{% block title %}Assessment Analytics | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================
+   SMARTLEARN - ASSESSMENT ANALYTICS
+   Inspired by the E-Commerce Dashboard
+========================================= */
+
+.assessment-dashboard {
+    --navy: #071b42;
+    --navy-light: #102b5c;
+    --blue: #1765c1;
+    --blue-light: #eaf2ff;
+    --green: #18864b;
+    --purple: #7950c8;
+    --orange: #e69b18;
+    --teal: #078b91;
+    --red: #df5549;
+    --text: #24344b;
+    --muted: #7b8798;
+    --border: #e8edf3;
+    --background: #f4f6fa;
+
+    background: var(--background);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 18px;
+}
+
+.ad-layout {
+    max-width: 1700px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 215px minmax(0, 1fr);
+    gap: 15px;
+}
+
+/* SIDEBAR */
+
+.ad-sidebar {
+    background: linear-gradient(180deg, #09234e, #061735);
+    color: white;
+    border-radius: 12px;
+    padding: 17px 11px;
+    min-height: 850px;
+    display: flex;
+    flex-direction: column;
+}
+
+.ad-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 8px 20px;
+    border-bottom: 1px solid rgba(255,255,255,.13);
+    margin-bottom: 18px;
+}
+
+.ad-brand-icon {
+    width: 39px;
+    height: 39px;
+    background: rgba(255,255,255,.13);
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    font-size: 19px;
+}
+
+.ad-brand strong {
+    display: block;
+    font-size: 12px;
+    letter-spacing: .4px;
+}
+
+.ad-brand small {
+    color: #a9c0df;
+    font-size: 9px;
+}
+
+.ad-side-label {
+    color: #8da9d0;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 10px 10px 7px;
+    text-transform: uppercase;
+}
+
+.ad-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ad-nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 10px;
+    color: #c6d4e8;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 650;
+    border-radius: 7px;
+    transition: .2s;
+}
+
+.ad-nav a i {
+    width: 17px;
+    text-align: center;
+}
+
+.ad-nav a:hover,
+.ad-nav a.active {
+    background: #1765c1;
+    color: white;
+}
+
+.ad-sidebar-info {
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 9px;
+    padding: 12px;
+    margin-top: 25px;
+    font-size: 10px;
+    color: #c2d3e9;
+    line-height: 1.7;
+}
+
+.ad-sidebar-info strong {
+    color: white;
+}
+
+.ad-sidebar-footer {
+    margin-top: auto;
+    padding: 20px 9px 5px;
+    font-size: 9px;
+    color: #9eb3d0;
+}
+
+/* MAIN */
+
+.ad-main {
+    min-width: 0;
+}
+
+.ad-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 17px;
+}
+
+.ad-heading h2 {
+    font-size: clamp(19px, 2.5vw, 25px);
+    font-weight: 900;
+    color: #142944;
+    margin: 0;
+    letter-spacing: -.4px;
+}
+
+.ad-heading p {
+    color: var(--muted);
+    font-size: 11px;
+    margin: 5px 0 0;
+}
+
+.ad-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.ad-date {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 7px;
+    font-size: 10px;
+    color: #516176;
+    font-weight: 650;
+}
+
+.ad-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: 7px;
+    padding: 9px 13px;
+    text-decoration: none !important;
+    font-size: 10px;
+    font-weight: 800;
+    border: 1px solid transparent;
+    transition: .2s;
+}
+
+.ad-button-primary {
+    background: #1765c1;
+    color: white !important;
+}
+
+.ad-button-primary:hover {
+    background: #0c4e9c;
+    color: white !important;
+}
+
+.ad-button-light {
+    background: white;
+    border-color: var(--border);
+    color: #40516a !important;
+}
+
+.ad-button-light:hover {
+    background: #eef3fa;
+}
+
+/* KPI CARDS */
+
+.ad-kpis {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.ad-kpi {
+    padding: 14px 13px;
+    border-radius: 9px;
+    color: white;
+    min-width: 0;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 3px 9px rgba(0,0,0,.07);
+    transition: .2s;
+}
+
+.ad-kpi:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 16px rgba(0,0,0,.12);
+}
+
+.ad-kpi::after {
+    content: "";
+    position: absolute;
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    right: -25px;
+    top: -28px;
+    background: rgba(255,255,255,.12);
+}
+
+.ad-kpi-blue { background: linear-gradient(120deg,#1765c1,#287fdb); }
+.ad-kpi-green { background: linear-gradient(120deg,#17804b,#25a566); }
+.ad-kpi-orange { background: linear-gradient(120deg,#db9210,#efb72c); }
+.ad-kpi-purple { background: linear-gradient(120deg,#7041b6,#9566d5); }
+.ad-kpi-teal { background: linear-gradient(120deg,#087f88,#10a6a6); }
+.ad-kpi-red { background: linear-gradient(120deg,#cf5149,#e87557); }
+
+.ad-kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+    position: relative;
+    z-index: 1;
+}
+
+.ad-kpi-label {
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: uppercase;
+    opacity: .92;
+    letter-spacing: .3px;
+}
+
+.ad-kpi-icon {
+    font-size: 19px;
+    opacity: .85;
+}
+
+.ad-kpi-value {
+    font-size: clamp(19px, 2vw, 26px);
+    font-weight: 900;
+    margin-top: 12px;
+    position: relative;
+    z-index: 1;
+    overflow-wrap: anywhere;
+}
+
+.ad-kpi-sub {
+    font-size: 9px;
+    opacity: .85;
+    margin-top: 3px;
+    position: relative;
+    z-index: 1;
+}
+
+/* PANELS AND CHARTS */
+
+.ad-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 1.2fr;
+    gap: 12px;
+    margin-bottom: 13px;
+}
+
+.ad-panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    min-width: 0;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(20,40,70,.025);
+}
+
+.ad-panel-header {
+    padding: 13px 14px;
+    border-bottom: 1px solid #edf0f5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.ad-panel-header h5 {
+    font-size: 10px;
+    font-weight: 900;
+    color: #253b58;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+    margin: 0;
+}
+
+.ad-panel-header small {
+    color: #8b97a8;
+    font-size: 9px;
+}
+
+.ad-panel-body {
+    padding: 13px;
+}
+
+.ad-chart {
+    position: relative;
+    height: 215px;
+    width: 100%;
+}
+
+.ad-chart.tall {
+    height: 235px;
+}
+
+.ad-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 10px;
+    font-size: 9px;
+    color: #68788b;
+}
+
+.ad-legend-dot {
+    width: 8px;
+    height: 8px;
+    display: inline-block;
+    border-radius: 50%;
+    margin-right: 4px;
+}
+
+/* STATUS OVERVIEW */
+
+.ad-status-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.ad-status-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+}
+
+.ad-status-name {
+    color: #64748b;
+    font-weight: 650;
+}
+
+.ad-status-value {
+    color: #263d59;
+    font-weight: 900;
+}
+
+.ad-progress {
+    height: 7px;
+    background: #edf1f6;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 6px;
+}
+
+.ad-progress span {
+    display: block;
+    height: 100%;
+    border-radius: 20px;
+}
+
+.ad-status-footer {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.ad-status-box {
+    padding: 11px;
+    border-radius: 7px;
+    background: #f4f7fb;
+}
+
+.ad-status-box strong {
+    display: block;
+    font-size: 18px;
+    color: #243c5c;
+}
+
+.ad-status-box small {
+    color: #8290a2;
+    font-size: 9px;
+}
+
+/* TABLES */
+
+.ad-table-panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    overflow: hidden;
+    margin-bottom: 13px;
+    box-shadow: 0 2px 8px rgba(20,40,70,.025);
+}
+
+.ad-table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.ad-table-header h5 {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 900;
+    color: #263b58;
+    text-transform: uppercase;
+}
+
+.ad-table-header p {
+    margin: 4px 0 0;
+    color: #8995a5;
+    font-size: 9px;
+}
+
+.ad-search {
+    width: 240px;
+    max-width: 100%;
+    border: 1px solid #dfe6ef;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 10px;
+    outline: none;
+}
+
+.ad-search:focus {
+    border-color: #1765c1;
+    box-shadow: 0 0 0 3px rgba(23,101,193,.09);
+}
+
+.ad-table-wrap {
+    overflow-x: auto;
+}
+
+.ad-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    margin: 0;
+}
+
+.ad-table th {
+    background: #f4f7fb;
+    color: #68788c;
+    text-transform: uppercase;
+    font-size: 9px;
+    letter-spacing: .4px;
+    font-weight: 900;
+    padding: 12px 13px;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.ad-table td {
+    padding: 12px 13px;
+    font-size: 10px;
+    color: #526176;
+    border-bottom: 1px solid #edf0f5;
+    vertical-align: middle;
+}
+
+.ad-table tr:last-child td {
+    border-bottom: none;
+}
+
+.ad-table tbody tr:hover {
+    background: #f7faff;
+}
+
+.ad-table strong {
+    color: #253b58;
+}
+
+.ad-badge {
+    display: inline-block;
+    padding: 5px 8px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+.ad-ready {
+    background: #e0f5e8;
+    color: #18804a;
+}
+
+.ad-incomplete {
+    background: #fff3d7;
+    color: #a36b0a;
+}
+
+.ad-passed {
+    background: #e0f5e8;
+    color: #18804a;
+}
+
+.ad-failed {
+    background: #fee9e6;
+    color: #c23f37;
+}
+
+.ad-review {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #eaf2ff;
+    color: #1765c1 !important;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 9px;
+    font-weight: 850;
+    text-decoration: none !important;
+}
+
+.ad-review:hover {
+    background: #1765c1;
+    color: white !important;
+}
+
+.ad-empty {
+    text-align: center;
+    padding: 35px 15px !important;
+    color: #8b97a8 !important;
+}
+
+.ad-empty i {
+    display: block;
+    font-size: 28px;
+    margin-bottom: 9px;
+}
+
+/* NOTICE */
+
+.ad-notice {
+    background: #eaf2ff;
+    border: 1px solid #cbdcf6;
+    border-left: 4px solid #1765c1;
+    border-radius: 7px;
+    padding: 12px 15px;
+    margin-bottom: 14px;
+    color: #315780;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+/* FOOTER */
+
+.ad-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    color: #8995a5;
+    font-size: 9px;
+    padding: 10px 2px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1350px) {
+    .ad-kpis {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .ad-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 900px) {
+    .ad-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .ad-sidebar {
+        min-height: auto;
+    }
+
+    .ad-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .ad-nav a {
+        padding: 9px;
+    }
+
+    .ad-sidebar-info,
+    .ad-sidebar-footer {
+        display: none;
+    }
+}
+
+@media(max-width: 650px) {
+    .assessment-dashboard {
+        padding: 9px;
+    }
+
+    .ad-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ad-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ad-topbar {
+        align-items: flex-start;
+    }
+
+    .ad-top-actions {
+        width: 100%;
+    }
+
+    .ad-date {
+        flex: 1;
+    }
+
+    .ad-table-header {
+        align-items: flex-start;
+    }
+
+    .ad-search {
+        width: 100%;
+    }
+}
+
+@media(max-width: 380px) {
+    .ad-kpis {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+
+{% set pass_rate = (passed_attempts / total_attempts * 100) if total_attempts else 0 %}
+{% set fail_rate = (failed_attempts / total_attempts * 100) if total_attempts else 0 %}
+{% set readiness_rate = (ready_assessments / total_assessments * 100) if total_assessments else 0 %}
+
+
+<div class="assessment-dashboard">
+
+<div class="ad-layout">
+
+    <!-- =================================
+         SIDEBAR
+    ================================== -->
+
+    <aside class="ad-sidebar">
+
+        <div class="ad-brand">
+            <div class="ad-brand-icon">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+
+            <div>
+                <strong>SMARTLEARN RWANDA</strong>
+                <small>ACADEMIC ANALYTICS</small>
+            </div>
+        </div>
+
+        <div class="ad-side-label">Main Menu</div>
+
+        <nav class="ad-nav">
+
+            <a href="{{ url_for('admin_dashboard') }}">
+                <i class="fas fa-home"></i>
+                Overview
+            </a>
+
+            <a href="{{ url_for('assessment_dashboard') }}" class="active">
+                <i class="fas fa-chart-line"></i>
+                Assessments
+            </a>
+
+            
+            <a href="{{ url_for('assessment_attempts') }}">
+                <i class="fas fa-users"></i>
+                Student Attempts
+            </a>
+
+        </nav>
+
+        <div class="ad-side-label">Management</div>
+
+        <nav class="ad-nav">
+
+            <a href="{{ url_for('assessment_dashboard') }}">
+                <i class="fas fa-clipboard-list"></i>
+                Assessment Records
+            </a>
+
+            <a href="{{ url_for('admin_dashboard') }}">
+                <i class="fas fa-cog"></i>
+                Administration
+            </a>
+
+        </nav>
+
+        <div class="ad-sidebar-info">
+            <strong><i class="fas fa-info-circle me-1"></i> Assessment Rules</strong>
+            <br>
+            Minimum questions: 10
+            <br>
+            Questions per attempt: 10
+            <br>
+            Pass mark: 70%
+            <br>
+            Student retries: Unlimited
+        </div>
+
+        <div class="ad-sidebar-footer">
+            <i class="fas fa-shield-alt me-1"></i>
+            SmartLearn Rwanda
+            <br>
+            Academic Management System
+        </div>
+
+    </aside>
+
+
+    <!-- =================================
+         MAIN DASHBOARD
+    ================================== -->
+
+    <main class="ad-main">
+
+        <!-- TOP HEADER -->
+
+        <div class="ad-topbar">
+
+            <div class="ad-heading">
+                <h2>
+                    <i class="fas fa-chart-pie me-2"></i>
+                    ASSESSMENT ANALYTICS DASHBOARD
+                </h2>
+
+                <p>
+                    Overview of assessment quality, student results and academic performance.
+                </p>
+            </div>
+
+            <div class="ad-top-actions">
+
+                <span class="ad-date">
+                    <i class="far fa-calendar-alt me-1"></i>
+                    Academic Assessment Overview
+                </span>
+
+                <a href="{{ url_for('assessment_attempts') }}"
+                   class="ad-button ad-button-light">
+                    <i class="fas fa-history"></i>
+                    View Attempts
+                </a>
+
+                
+
+            </div>
+
+        </div>
+
+
+        <!-- INFORMATION -->
+
+        <div class="ad-notice">
+            <strong><i class="fas fa-info-circle me-1"></i> Assessment requirements:</strong>
+            Each lesson should have a linked assessment with at least 10 questions.
+            Students receive 10 randomized questions per attempt and need at least 70% to pass.
+            Unlimited retries are allowed.
+        </div>
+
+
+        <!-- =================================
+             KPI CARDS
+        ================================== -->
+
+        <section class="ad-kpis">
+
+            <div class="ad-kpi ad-kpi-blue">
+                <div class="ad-kpi-top">
+                    <span class="ad-kpi-label">Total Courses</span>
+                    <i class="fas fa-book-open ad-kpi-icon"></i>
+                </div>
+                <div class="ad-kpi-value">{{ total_courses|default(0) }}</div>
+                <div class="ad-kpi-sub">Courses in the platform</div>
+            </div>
+
+            <div class="ad-kpi ad-kpi-green">
+                <div class="ad-kpi-top">
+                    <span class="ad-kpi-label">Total Lessons</span>
+                    <i class="fas fa-book ad-kpi-icon"></i>
+                </div>
+                <div class="ad-kpi-value">{{ total_lessons|default(0) }}</div>
+                <div class="ad-kpi-sub">Learning content units</div>
+            </div>
+
+            <div class="ad-kpi ad-kpi-orange">
+                <div class="ad-kpi-top">
+                    <span class="ad-kpi-label">Assessments</span>
+                    <i class="fas fa-clipboard-check ad-kpi-icon"></i>
+                </div>
+                <div class="ad-kpi-value">{{ total_assessments|default(0) }}</div>
+                <div class="ad-kpi-sub">Created assessments</div>
+            </div>
+
+            <div class="ad-kpi ad-kpi-purple">
+                <div class="ad-kpi-top">
+                    <span class="ad-kpi-label">Total Questions</span>
+                    <i class="fas fa-question-circle ad-kpi-icon"></i>
+                </div>
+                <div class="ad-kpi-value">{{ total_questions|default(0) }}</div>
+                <div class="ad-kpi-sub">Questions in assessment bank</div>
+            </div>
+
+            <div class="ad-kpi ad-kpi-teal">
+                <div class="ad-kpi-top">
+                    <span class="ad-kpi-label">Student Attempts</span>
+                    <i class="fas fa-users ad-kpi-icon"></i>
+                </div>
+                <div class="ad-kpi-value">{{ total_attempts|default(0) }}</div>
+                <div class="ad-kpi-sub">Recorded assessment attempts</div>
+            </div>
+
+            <div class="ad-kpi ad-kpi-red">
+                <div class="ad-kpi-top">
+                    <span class="ad-kpi-label">Pass Rate</span>
+                    <i class="fas fa-percentage ad-kpi-icon"></i>
+                </div>
+                <div class="ad-kpi-value">{{ "%.1f"|format(pass_rate) }}%</div>
+                <div class="ad-kpi-sub">Successful attempts</div>
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             ANALYTICS CHARTS
+        ================================== -->
+
+        <section class="ad-grid">
+
+            <!-- PASS / FAIL -->
+
+            <div class="ad-panel">
+
+                <div class="ad-panel-header">
+                    <h5>Pass and Fail Distribution</h5>
+                    <small>Student results</small>
+                </div>
+
+                <div class="ad-panel-body">
+
+                    <div class="ad-chart">
+                        <canvas id="passFailChart"></canvas>
+                    </div>
+
+                    <div class="ad-chart-legend">
+                        <span>
+                            <i class="ad-legend-dot" style="background:#18864b;"></i>
+                            Passed: {{ passed_attempts }}
+                        </span>
+
+                        <span>
+                            <i class="ad-legend-dot" style="background:#df5549;"></i>
+                            Failed: {{ failed_attempts }}
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- READINESS -->
+
+            <div class="ad-panel">
+
+                <div class="ad-panel-header">
+                    <h5>Assessment Readiness</h5>
+                    <small>Question requirements</small>
+                </div>
+
+                <div class="ad-panel-body">
+
+                    <div class="ad-chart">
+                        <canvas id="readinessChart"></canvas>
+                    </div>
+
+                    <div class="ad-chart-legend">
+                        <span>
+                            <i class="ad-legend-dot" style="background:#18864b;"></i>
+                            Ready: {{ ready_assessments }}
+                        </span>
+
+                        <span>
+                            <i class="ad-legend-dot" style="background:#e69b18;"></i>
+                            Incomplete: {{ incomplete_assessments }}
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- QUESTION COUNTS -->
+
+            <div class="ad-panel">
+
+                <div class="ad-panel-header">
+                    <h5>Assessment Question Counts</h5>
+                    <small>Created assessments</small>
+                </div>
+
+                <div class="ad-panel-body">
+
+                    <div class="ad-chart">
+                        <canvas id="questionChart"></canvas>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             PERFORMANCE OVERVIEW
+        ================================== -->
+
+        <section class="ad-grid">
+
+            <div class="ad-panel">
+
+                <div class="ad-panel-header">
+                    <h5>Assessment Performance</h5>
+                    <small>Overall statistics</small>
+                </div>
+
+                <div class="ad-panel-body">
+
+                    <div class="ad-status-list">
+
+                        <div>
+                            <div class="ad-status-item">
+                                <span class="ad-status-name">Pass Rate</span>
+                                <span class="ad-status-value">
+                                    {{ "%.1f"|format(pass_rate) }}%
+                                </span>
+                            </div>
+
+                            <div class="ad-progress">
+                                <span style="width:{{ [pass_rate, 100]|min }}%;background:#18864b;"></span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="ad-status-item">
+                                <span class="ad-status-name">Fail Rate</span>
+                                <span class="ad-status-value">
+                                    {{ "%.1f"|format(fail_rate) }}%
+                                </span>
+                            </div>
+
+                            <div class="ad-progress">
+                                <span style="width:{{ [fail_rate, 100]|min }}%;background:#df5549;"></span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="ad-status-item">
+                                <span class="ad-status-name">Assessment Readiness</span>
+                                <span class="ad-status-value">
+                                    {{ "%.1f"|format(readiness_rate) }}%
+                                </span>
+                            </div>
+
+                            <div class="ad-progress">
+                                <span style="width:{{ [readiness_rate, 100]|min }}%;background:#1765c1;"></span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="ad-status-footer">
+
+                        <div class="ad-status-box">
+                            <strong>{{ incomplete_assessments }}</strong>
+                            <small>Incomplete Assessments</small>
+                        </div>
+
+                        <div class="ad-status-box">
+                            <strong>{{ lessons_without_assessments }}</strong>
+                            <small>Lessons Without Assessments</small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ASSESSMENT HEALTH -->
+
+            <div class="ad-panel">
+
+                <div class="ad-panel-header">
+                    <h5>Assessment Bank Overview</h5>
+                    <small>Learning resources</small>
+                </div>
+
+                <div class="ad-panel-body">
+
+                    <div class="ad-status-list">
+
+                        <div class="ad-status-item">
+                            <span class="ad-status-name">
+                                <i class="fas fa-book me-2 text-primary"></i>
+                                Total courses
+                            </span>
+                            <span class="ad-status-value">{{ total_courses }}</span>
+                        </div>
+
+                        <div class="ad-status-item">
+                            <span class="ad-status-name">
+                                <i class="fas fa-file-alt me-2 text-success"></i>
+                                Total lessons
+                            </span>
+                            <span class="ad-status-value">{{ total_lessons }}</span>
+                        </div>
+
+                        <div class="ad-status-item">
+                            <span class="ad-status-name">
+                                <i class="fas fa-clipboard-check me-2 text-warning"></i>
+                                Total assessments
+                            </span>
+                            <span class="ad-status-value">{{ total_assessments }}</span>
+                        </div>
+
+                        <div class="ad-status-item">
+                            <span class="ad-status-name">
+                                <i class="fas fa-question-circle me-2 text-info"></i>
+                                Question bank
+                            </span>
+                            <span class="ad-status-value">{{ total_questions }}</span>
+                        </div>
+
+                    </div>
+
+                    
+
+                </div>
+
+            </div>
+
+
+            <!-- QUICK ACTIONS -->
+
+            <div class="ad-panel">
+
+                <div class="ad-panel-header">
+                    <h5>Quick Actions</h5>
+                    <small>Management shortcuts</small>
+                </div>
+
+                <div class="ad-panel-body">
+
+                    <div class="d-flex flex-column gap-2">
+
+                       
+
+                        <a href="{{ url_for('assessment_attempts') }}"
+                           class="ad-button ad-button-light">
+                            <i class="fas fa-users"></i>
+                            Manage Student Attempts
+                        </a>
+
+                        <a href="{{ url_for('admin_dashboard') }}"
+                           class="ad-button ad-button-light">
+                            <i class="fas fa-home"></i>
+                            Main Admin Dashboard
+                        </a>
+
+                    </div>
+
+                    
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             CREATED ASSESSMENTS
+        ================================== -->
+
+        <section class="ad-table-panel">
+
+            <div class="ad-table-header">
+
+                <div>
+                    <h5>
+                        <i class="fas fa-clipboard-list me-2 text-primary"></i>
+                        CREATED ASSESSMENTS
+                    </h5>
+
+                    <p>Manage assessment questions and lesson connections.</p>
+                </div>
+
+                <input type="search"
+                       id="assessmentSearch"
+                       class="ad-search"
+                       placeholder="Search assessments...">
+
+            </div>
+
+            <div class="ad-table-wrap">
+
+                <table class="ad-table" id="assessmentTable">
+
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Assessment</th>
+                            <th>Course</th>
+                            <th>Lesson</th>
+                            <th>Questions</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in assessment_rows %}
+
+                        {% set quiz = row[0] %}
+                        {% set lesson = row[1] %}
+                        {% set course = row[2] %}
+                        {% set question_count = row[3] %}
+
+                        <tr>
+
+                            <td>{{ loop.index }}</td>
+
+                            <td>
+                                <strong>{{ quiz.title }}</strong>
+                                <div class="text-muted mt-1">ID: {{ quiz.id }}</div>
+                            </td>
+
+                            <td>{{ course.title }}</td>
+
+                            <td>
+                                <strong>{{ lesson.title }}</strong>
+                                <div class="text-muted mt-1">
+                                    Lesson {{ lesson.order_number }}
+                                </div>
+                            </td>
+
+                            <td>
+                                <strong>{{ question_count }}</strong>
+                                <span class="text-muted">/ 10</span>
+                            </td>
+
+                            <td>
+                                {% if question_count >= 10 %}
+                                    <span class="ad-badge ad-ready">
+                                        <i class="fas fa-check-circle"></i> Ready
+                                    </span>
+                                {% else %}
+                                    <span class="ad-badge ad-incomplete">
+                                        <i class="fas fa-exclamation-circle"></i> Incomplete
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a href="{{ url_for('assessment_manage', quiz_id=quiz.id) }}"
+                                   class="ad-review">
+                                    <i class="fas fa-cog"></i>
+                                    Manage
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7" class="ad-empty">
+                                <i class="fas fa-clipboard-list"></i>
+                                <strong>No assessments created yet.</strong>
+                                <div class="mt-2">
+                                    Create an assessment and connect it to a lesson.
+                                </div>
+
+                                <a href="{{ url_for('assessment_manage') }}"
+                                   class="ad-button ad-button-primary mt-3">
+                                    <i class="fas fa-plus"></i>
+                                    Create Assessment
+                                </a>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             RECENT STUDENT ATTEMPTS
+        ================================== -->
+
+        <section class="ad-table-panel">
+
+            <div class="ad-table-header">
+
+                <div>
+                    <h5>
+                        <i class="fas fa-history me-2 text-primary"></i>
+                        RECENT STUDENT ATTEMPTS
+                    </h5>
+
+                    <p>Latest recorded assessment results.</p>
+                </div>
+
+                <a href="{{ url_for('assessment_attempts') }}"
+                   class="ad-button ad-button-primary">
+                    View All Attempts
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+            <div class="ad-table-wrap">
+
+                <table class="ad-table">
+
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Student</th>
+                            <th>Lesson</th>
+                            <th>Score</th>
+                            <th>Result</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for attempt in recent_attempts %}
+
+                        <tr>
+
+                            <td>{{ loop.index }}</td>
+
+                            <td>
+                                {% if attempt.student %}
+                                    <strong>
+                                        {{ attempt.student.full_name|default(attempt.student.email, true) }}
+                                    </strong>
+
+                                    <div class="text-muted mt-1">
+                                        {{ attempt.student.email }}
+                                    </div>
+                                {% else %}
+                                    Student #{{ attempt.user_id }}
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if attempt.lesson %}
+                                    {{ attempt.lesson.title }}
+                                {% else %}
+                                    Lesson #{{ attempt.lesson_id }}
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <strong>
+                                    {{ attempt.score|default(0) }}/{{ attempt.total_questions|default(0) }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {% if attempt.passed %}
+                                    <span class="ad-badge ad-passed">
+                                        <i class="fas fa-check-circle"></i>
+                                        Passed
+                                    </span>
+                                {% else %}
+                                    <span class="ad-badge ad-failed">
+                                        <i class="fas fa-times-circle"></i>
+                                        Failed
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if attempt.created_at %}
+                                    {{ attempt.created_at.strftime('%d %b %Y, %H:%M') }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="6" class="ad-empty">
+                                <i class="fas fa-inbox"></i>
+                                No student attempts recorded yet.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer class="ad-footer">
+            <span>
+                <i class="fas fa-shield-alt me-1"></i>
+                SmartLearn Rwanda Academic Management
+            </span>
+
+            <span>
+                Assessment Analytics Dashboard
+            </span>
+        </footer>
+
+    </main>
+
+</div>
+</div>
+
+
+<!-- CHART.JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    if (typeof Chart === "undefined") {
+        console.warn("Chart.js could not be loaded.");
+        return;
+    }
+
+    Chart.defaults.font.family = "Arial, sans-serif";
+    Chart.defaults.color = "#718096";
+
+    /* PASS AND FAIL CHART */
+
+    const passFailCanvas = document.getElementById("passFailChart");
+
+    if (passFailCanvas) {
+
+        new Chart(passFailCanvas, {
+            type: "doughnut",
+
+            data: {
+                labels: ["Passed", "Failed"],
+
+                datasets: [{
+                    data: [
+                        {{ passed_attempts|int }},
+                        {{ failed_attempts|int }}
+                    ],
+
+                    backgroundColor: [
+                        "#18864b",
+                        "#df5549"
+                    ],
+
+                    borderColor: "#ffffff",
+                    borderWidth: 3,
+                    hoverOffset: 7
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "66%",
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+    }
+
+
+    /* ASSESSMENT READINESS */
+
+    const readinessCanvas = document.getElementById("readinessChart");
+
+    if (readinessCanvas) {
+
+        new Chart(readinessCanvas, {
+            type: "doughnut",
+
+            data: {
+                labels: ["Ready", "Incomplete"],
+
+                datasets: [{
+                    data: [
+                        {{ ready_assessments|int }},
+                        {{ incomplete_assessments|int }}
+                    ],
+
+                    backgroundColor: [
+                        "#18864b",
+                        "#e69b18"
+                    ],
+
+                    borderColor: "#ffffff",
+                    borderWidth: 3,
+                    hoverOffset: 7
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "66%",
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+    }
+
+
+    /* QUESTION COUNTS BY ASSESSMENT */
+
+    const questionCanvas = document.getElementById("questionChart");
+
+    if (questionCanvas) {
+
+        const assessmentLabels = [
+            {% for row in assessment_rows[:8] %}
+                {{ row[0].title|tojson }}{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+
+        const questionCounts = [
+            {% for row in assessment_rows[:8] %}
+                {{ row[3]|int }}{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+
+        new Chart(questionCanvas, {
+            type: "bar",
+
+            data: {
+                labels: assessmentLabels,
+
+                datasets: [{
+                    label: "Questions",
+
+                    data: questionCounts,
+
+                    backgroundColor: "#2877ca",
+                    borderRadius: 5,
+                    maxBarThickness: 35
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                indexAxis: "y",
+
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        },
+                        grid: {
+                            color: "#edf1f6"
+                        }
+                    },
+
+                    y: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                size: 9
+                            }
+                        }
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+    }
+
+
+    /* ASSESSMENT TABLE SEARCH */
+
+    const searchInput = document.getElementById("assessmentSearch");
+    const assessmentTable = document.getElementById("assessmentTable");
+
+    if (searchInput && assessmentTable) {
+
+        searchInput.addEventListener("input", function () {
+
+            const searchValue = this.value.toLowerCase().trim();
+
+            assessmentTable.querySelectorAll("tbody tr").forEach(function (row) {
+
+                const rowText = row.innerText.toLowerCase();
+
+                row.style.display = rowText.includes(searchValue) ? "" : "none";
+
+            });
+
+        });
+
+    }
+
+});
+</script>
+
+{% endblock %}

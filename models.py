@@ -1,5 +1,6 @@
 
 from datetime import datetime
+
 from uuid import uuid4
 from flask import current_app
 from decimal import Decimal
@@ -10,11 +11,6 @@ from werkzeug.security import (
 
 from flask_login import UserMixin
 from extensions import db, login_manager
-
-
-# =====================================================
-# USER MODEL
-# =====================================================
 
 
 class User(UserMixin, db.Model):
@@ -41,11 +37,31 @@ class User(UserMixin, db.Model):
         nullable=False
     )
 
+    # =========================================
+    # USER ROLE
+    # =========================================
+
     role = db.Column(
         db.String(20),
         default="student",
         nullable=False
     )
+
+    # =========================================
+    # ACCOUNT APPROVAL MANAGEMENT
+    # =========================================
+
+    account_status = db.Column(
+        db.String(20),
+        nullable=False,
+        default="pending",
+        server_default="approved",
+        index=True
+    )
+
+    # =========================================
+    # STUDENT CLASS AND LANGUAGE
+    # =========================================
 
     grade = db.Column(
         db.String(10),
@@ -77,11 +93,11 @@ class User(UserMixin, db.Model):
     # =========================================
 
     wallet_balance = db.Column(
-    db.Numeric(12, 2),
-    nullable=False,
-    default=Decimal("500.00"),
-    server_default="500.00"
-)
+        db.Numeric(12, 2),
+        nullable=False,
+        default=Decimal("500.00"),
+        server_default="500.00"
+    )
 
     # =========================================
     # STUDENT SUBSCRIPTIONS
@@ -142,6 +158,14 @@ class User(UserMixin, db.Model):
         )
 
     # =========================================
+    # ACCOUNT STATUS DISPLAY
+    # =========================================
+
+    @property
+    def is_approved(self):
+        return self.account_status == "approved"
+
+    # =========================================
     # SUBSCRIPTION ACCESS
     # =========================================
 
@@ -165,14 +189,13 @@ class User(UserMixin, db.Model):
         return f"{self.wallet_balance or 0:,.0f} RWF"
 
 
+# =============================================
+# FLASK-LOGIN USER LOADER
+# =============================================
+
 @login_manager.user_loader
 def load_user(user_id):
     return db.session.get(User, int(user_id))
-
-
-# =====================================================
-# COURSE MODEL
-# =====================================================
 
 
 class Course(db.Model):
@@ -337,6 +360,231 @@ class Lesson(db.Model):
 # =====================================================
 # SUBSCRIPTION MODEL
 # =====================================================
+
+# =====================================================
+# STUDENT-TEACHER SUPPORT REQUESTS
+# =====================================================
+
+class TeacherSupportRequest(db.Model):
+    __tablename__ = "teacher_support_requests"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    student_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False,
+        index=True
+    )
+
+    teacher_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False,
+        index=True
+    )
+
+    lesson_id = db.Column(
+        db.Integer,
+        db.ForeignKey("lessons.id"),
+        nullable=True,
+        index=True
+    )
+
+    question = db.Column(
+        db.Text,
+        nullable=False
+    )
+
+    teacher_response = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    status = db.Column(
+        db.String(30),
+        default="pending",
+        nullable=False,
+        index=True
+    )
+    # pending, answered, closed
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    updated_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
+        nullable=False
+    )
+
+    student = db.relationship(
+        "User",
+        foreign_keys=[student_id],
+        backref=db.backref(
+            "teacher_support_requests",
+            lazy=True
+        )
+    )
+
+    teacher = db.relationship(
+        "User",
+        foreign_keys=[teacher_id],
+        backref=db.backref(
+            "received_support_requests",
+            lazy=True
+        )
+    )
+
+    lesson = db.relationship(
+        "Lesson",
+        backref=db.backref(
+            "support_requests",
+            lazy=True
+        )
+    )
+
+
+# =====================================================
+# GOOGLE MEET VIDEO SUPPORT
+# =====================================================
+class SmartMessage(db.Model):
+    __tablename__ = "smart_messages"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    sender_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False,
+        index=True
+    )
+
+    recipient_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False,
+        index=True
+    )
+
+    body = db.Column(db.Text, nullable=False)
+
+    is_read = db.Column(
+        db.Boolean,
+        default=False,
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False,
+        index=True
+    )
+
+    sender = db.relationship(
+        "User",
+        foreign_keys=[sender_id]
+    )
+
+    recipient = db.relationship(
+        "User",
+        foreign_keys=[recipient_id]
+    )
+
+    def __repr__(self):
+        return f"<SmartMessage {self.id}>"
+class VideoMeeting(db.Model):
+    __tablename__ = "video_meetings"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    support_request_id = db.Column(
+        db.Integer,
+        db.ForeignKey("teacher_support_requests.id"),
+        nullable=True,
+        index=True
+    )
+
+    student_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False,
+        index=True
+    )
+
+    teacher_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False,
+        index=True
+    )
+
+    scheduled_at = db.Column(
+        db.DateTime,
+        nullable=True
+    )
+
+    meet_url = db.Column(
+        db.String(500),
+        nullable=True
+    )
+
+    status = db.Column(
+        db.String(30),
+        default="pending",
+        nullable=False,
+        index=True
+    )
+    # pending, approved, rejected, completed, cancelled
+
+    teacher_note = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    updated_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
+        nullable=False
+    )
+
+    support_request = db.relationship(
+        "TeacherSupportRequest",
+        backref=db.backref(
+            "video_meetings",
+            lazy=True
+        )
+    )
+
+    student = db.relationship(
+        "User",
+        foreign_keys=[student_id],
+        backref=db.backref(
+            "requested_video_meetings",
+            lazy=True
+        )
+    )
+
+    teacher = db.relationship(
+        "User",
+        foreign_keys=[teacher_id],
+        backref=db.backref(
+            "teacher_video_meetings",
+            lazy=True
+        )
+    )
 
 class Subscription(db.Model):
     __tablename__ = "subscriptions"
@@ -1103,10 +1351,14 @@ class LessonStudy(db.Model):
 # AUTOMATIC LESSON QUIZ
 # =====================================================
 
+
 class LessonQuiz(db.Model):
     __tablename__ = "lesson_quizzes"
 
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
 
     lesson_id = db.Column(
         db.Integer,
@@ -1119,6 +1371,16 @@ class LessonQuiz(db.Model):
         db.String(200),
         nullable=False,
         default="Lesson Assessment"
+    )
+
+    # Maximum number of attempts allowed for this quiz.
+    # Default: 2 attempts.
+    # Teachers and administrators can change this value.
+    maximum_attempts = db.Column(
+        db.Integer,
+        nullable=False,
+        default=2,
+        server_default="2"
     )
 
     created_at = db.Column(
@@ -1252,7 +1514,169 @@ class QuizAttempt(db.Model):
 # PRIVATE MESSAGING MODEL
 # ADMINISTRATOR <-> TEACHER
 # ============================================================
+# =====================================================
+# QUIZ ATTEMPT ALLOWANCE RESET HISTORY
+# =====================================================
 
+class QuizAttemptReset(db.Model):
+    __tablename__ = "quiz_attempt_resets"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False,
+        index=True
+    )
+
+    quiz_id = db.Column(
+        db.Integer,
+        db.ForeignKey("lesson_quizzes.id"),
+        nullable=False,
+        index=True
+    )
+
+    # Attempts with IDs up to this value are historical.
+    last_attempt_id = db.Column(
+        db.Integer,
+        nullable=False,
+        default=0
+    )
+
+    reason = db.Column(
+        db.Text,
+        nullable=False
+    )
+
+    reset_by = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    student = db.relationship(
+        "User",
+        foreign_keys=[user_id]
+    )
+
+    administrator = db.relationship(
+        "User",
+        foreign_keys=[reset_by]
+    )
+
+    quiz = db.relationship(
+        "LessonQuiz"
+    )
+
+    __table_args__ = (
+        db.Index(
+            "idx_quiz_reset_student_quiz",
+            "user_id",
+            "quiz_id"
+        ),
+    )
+
+# =====================================================
+# STUDENT CASH-OUT WITHDRAWALS
+# =====================================================
+
+class StudentWithdrawal(db.Model):
+    __tablename__ = "student_withdrawals"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    student_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False,
+        index=True
+    )
+
+    amount = db.Column(
+        db.Numeric(12, 2),
+        nullable=False
+    )
+
+    payment_method = db.Column(
+        db.String(50),
+        nullable=False
+    )
+
+    account_details = db.Column(
+        db.String(150),
+        nullable=False
+    )
+
+    status = db.Column(
+        db.String(20),
+        nullable=False,
+        default="pending",
+        index=True
+    )
+
+    request_note = db.Column(db.Text, nullable=True)
+    admin_note = db.Column(db.Text, nullable=True)
+
+    payout_reference = db.Column(
+        db.String(150),
+        nullable=True
+    )
+
+    reviewed_by_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=True
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    updated_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
+        nullable=False
+    )
+
+    reviewed_at = db.Column(db.DateTime, nullable=True)
+    paid_at = db.Column(db.DateTime, nullable=True)
+
+    student = db.relationship(
+        "User",
+        foreign_keys=[student_id],
+        backref=db.backref(
+            "student_withdrawals",
+            lazy=True
+        )
+    )
+
+    reviewed_by = db.relationship(
+        "User",
+        foreign_keys=[reviewed_by_id]
+    )
+
+    def __repr__(self):
+        return (
+            f"<StudentWithdrawal "
+            f"id={self.id} "
+            f"student_id={self.student_id} "
+            f"amount={self.amount} "
+            f"status={self.status}>"
+        )
+    
 class Message(db.Model):
 
     __tablename__ = "messages"

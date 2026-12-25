@@ -1,0 +1,306 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Assessment | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+:root {
+    --ae-primary: #4361ee;
+    --ae-purple: #7950e8;
+    --ae-dark: #172554;
+    --ae-text: #334155;
+    --ae-muted: #64748b;
+    --ae-border: #e2e8f0;
+}
+
+.ae-page {
+    padding: 28px 0 50px;
+}
+
+.ae-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.ae-header h2 {
+    color: var(--ae-dark);
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.ae-header p {
+    color: var(--ae-muted);
+    margin: 0;
+}
+
+.ae-back {
+    background: #eef2ff;
+    color: var(--ae-primary) !important;
+    padding: 10px 15px;
+    border-radius: 9px;
+    text-decoration: none !important;
+    font-weight: 700;
+}
+
+.ae-card {
+    max-width: 850px;
+    margin: auto;
+    background: white;
+    border: 1px solid var(--ae-border);
+    border-radius: 17px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(15, 23, 42, .05);
+}
+
+.ae-card-header {
+    padding: 23px 26px;
+    background: linear-gradient(135deg, var(--ae-primary), var(--ae-purple));
+    color: white;
+}
+
+.ae-card-header h4 {
+    font-weight: 800;
+    margin: 0 0 6px;
+}
+
+.ae-card-header p {
+    margin: 0;
+    opacity: .9;
+    font-size: 13px;
+}
+
+.ae-card-body {
+    padding: 28px;
+}
+
+.ae-label {
+    display: block;
+    color: var(--ae-dark);
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.ae-control {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid var(--ae-border);
+    border-radius: 10px;
+    color: var(--ae-text);
+    background: white;
+    outline: none;
+    transition: .2s;
+}
+
+.ae-control:focus {
+    border-color: var(--ae-primary);
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, .1);
+}
+
+.ae-help {
+    display: block;
+    color: var(--ae-muted);
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.ae-field {
+    margin-bottom: 23px;
+}
+
+.ae-lesson-info {
+    padding: 16px;
+    border-radius: 11px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
+    margin-bottom: 23px;
+    font-size: 13px;
+}
+
+.ae-lesson-info strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.ae-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--ae-border);
+}
+
+.ae-btn {
+    min-height: 45px;
+    padding: 11px 19px;
+    border: none;
+    border-radius: 10px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none !important;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.ae-btn-primary {
+    color: white !important;
+    background: linear-gradient(135deg, var(--ae-primary), var(--ae-purple));
+}
+
+.ae-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(67, 97, 238, .2);
+}
+
+.ae-btn-secondary {
+    background: #f1f5f9;
+    color: var(--ae-text) !important;
+}
+
+@media(max-width: 600px) {
+    .ae-card-body {
+        padding: 19px;
+    }
+
+    .ae-actions {
+        flex-direction: column-reverse;
+    }
+
+    .ae-actions .ae-btn {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="container ae-page">
+
+    <!-- PAGE HEADER -->
+    <div class="ae-header">
+        <div>
+            <h2>
+                <i class="bi bi-pencil-square"></i>
+                Edit Assessment
+            </h2>
+            <p>Update the assessment information.</p>
+        </div>
+
+        <a href="{{ url_for('assessment_manage', quiz_id=quiz.id) }}"
+           class="ae-back">
+            <i class="bi bi-arrow-left"></i>
+            Back to Assessment
+        </a>
+    </div>
+
+    <!-- EDIT CARD -->
+    <div class="ae-card">
+
+        <div class="ae-card-header">
+            <h4>
+                <i class="bi bi-clipboard-check"></i>
+                Assessment Details
+            </h4>
+            <p>Change the title of this assessment below.</p>
+        </div>
+
+        <div class="ae-card-body">
+
+            <!-- LINKED LESSON -->
+            <div class="ae-lesson-info">
+                <strong>
+                    <i class="bi bi-journal-bookmark"></i>
+                    Linked Lesson
+                </strong>
+
+                {{ lesson.title }}
+
+                <div class="mt-1">
+                    <small>Assessment ID: {{ quiz.id }}</small>
+                </div>
+            </div>
+
+            <!-- FORM -->
+            <form method="POST"
+                  action="{{ url_for('assessment_edit', quiz_id=quiz.id) }}"
+                  id="editAssessmentForm">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="ae-field">
+                    <label for="title" class="ae-label">
+                        Assessment Title <span class="text-danger">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        class="ae-control"
+                        value="{{ quiz.title }}"
+                        placeholder="Enter assessment title"
+                        minlength="3"
+                        maxlength="150"
+                        required
+                    >
+
+                    <small class="ae-help">
+                        Use a clear title that describes the assessment.
+                    </small>
+                </div>
+
+                <!-- ACTION BUTTONS -->
+                <div class="ae-actions">
+
+                    <a href="{{ url_for('assessment_manage', quiz_id=quiz.id) }}"
+                       class="ae-btn ae-btn-secondary">
+                        <i class="bi bi-x-circle"></i>
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="ae-btn ae-btn-primary">
+                        <i class="bi bi-save"></i>
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("editAssessmentForm");
+    const title = document.getElementById("title");
+
+    form.addEventListener("submit", function (event) {
+
+        if (title.value.trim().length < 3) {
+            event.preventDefault();
+            alert("Assessment title must contain at least 3 characters.");
+            title.focus();
+        }
+
+    });
+
+});
+</script>
+
+{% endblock %}

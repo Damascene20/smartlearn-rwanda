@@ -1,0 +1,851 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+.question-page {
+    --qp-primary: #4361ee;
+    --qp-purple: #7950e8;
+    --qp-dark: #172554;
+    --qp-text: #334155;
+    --qp-muted: #64748b;
+    --qp-border: #e2e8f0;
+
+    max-width: 1050px;
+    margin: auto;
+    padding: 30px 16px 55px;
+    color: var(--qp-text);
+}
+
+.qp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.qp-header h2 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 800;
+    color: var(--qp-dark);
+    margin-bottom: 7px;
+}
+
+.qp-header p {
+    color: var(--qp-muted);
+    margin: 0;
+}
+
+.qp-header-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 17px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--qp-primary), var(--qp-purple));
+    color: white;
+    font-size: 1.6rem;
+    box-shadow: 0 8px 20px rgba(67, 97, 238, .2);
+}
+
+.qp-card {
+    background: #ffffff;
+    border: 1px solid var(--qp-border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .05);
+    margin-bottom: 25px;
+}
+
+.qp-card-top {
+    height: 6px;
+    background: linear-gradient(90deg, var(--qp-primary), var(--qp-purple));
+}
+
+.qp-card-body {
+    padding: clamp(20px, 4vw, 38px);
+}
+
+.qp-section-title {
+    color: var(--qp-dark);
+    font-weight: 800;
+    font-size: 1.1rem;
+    margin-bottom: 6px;
+}
+
+.qp-section-description {
+    color: var(--qp-muted);
+    font-size: .88rem;
+    margin-bottom: 25px;
+}
+
+.qp-course-info {
+    background: #f1f5ff;
+    border: 1px solid #dce5ff;
+    border-radius: 13px;
+    padding: 15px;
+    margin-bottom: 25px;
+}
+
+.qp-course-info small {
+    display: block;
+    color: var(--qp-muted);
+    font-size: .76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+}
+
+.qp-course-info strong {
+    color: var(--qp-dark);
+    font-size: .92rem;
+}
+
+.qp-field {
+    margin-bottom: 23px;
+}
+
+.qp-label {
+    display: block;
+    font-size: .9rem;
+    font-weight: 750;
+    color: #334155;
+    margin-bottom: 9px;
+}
+
+.qp-label i {
+    color: var(--qp-primary);
+    margin-right: 5px;
+}
+
+.qp-form .form-control,
+.qp-form .form-select {
+    min-height: 51px;
+    border: 1px solid #dbe3ef;
+    border-radius: 11px;
+    padding: 12px 14px;
+    font-size: .93rem;
+    box-shadow: none;
+    color: #1e293b;
+    transition: all .2s ease;
+}
+
+.qp-form textarea.form-control {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.qp-form .form-control:focus,
+.qp-form .form-select:focus {
+    border-color: var(--qp-primary);
+    box-shadow: 0 0 0 4px rgba(67, 97, 238, .10);
+}
+
+.qp-hint {
+    display: block;
+    color: var(--qp-muted);
+    font-size: .8rem;
+    margin-top: 7px;
+}
+
+.qp-options-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.qp-options-heading h5 {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--qp-dark);
+    margin: 0;
+}
+
+.qp-options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.qp-option {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 15px;
+    border-radius: 13px;
+}
+
+.qp-option label {
+    display: block;
+    font-weight: 750;
+    font-size: .85rem;
+    margin-bottom: 9px;
+    color: #334155;
+}
+
+.qp-option label span {
+    display: inline-grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
+    border-radius: 7px;
+    background: #e0e7ff;
+    color: #4338ca;
+    margin-right: 6px;
+}
+
+.qp-correct-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 13px;
+    padding: 17px;
+    margin-top: 23px;
+}
+
+.qp-correct-box .qp-label {
+    color: #166534;
+}
+
+.qp-correct-box .form-select {
+    border-color: #bbf7d0;
+}
+
+.qp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 23px;
+    margin-top: 25px;
+    border-top: 1px solid #edf0f5;
+}
+
+.qp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 11px;
+    font-weight: 750;
+    font-size: .88rem;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.qp-btn:hover {
+    transform: translateY(-2px);
+}
+
+.qp-btn-primary {
+    background: linear-gradient(135deg, var(--qp-primary), var(--qp-purple));
+    color: white;
+    box-shadow: 0 6px 16px rgba(67, 97, 238, .18);
+}
+
+.qp-btn-primary:hover {
+    color: white;
+    box-shadow: 0 9px 20px rgba(67, 97, 238, .25);
+}
+
+.qp-btn-secondary {
+    background: white;
+    color: #475569;
+    border-color: #dbe3ef;
+}
+
+.qp-btn-secondary:hover {
+    background: #f8fafc;
+    color: var(--qp-dark);
+}
+
+/* WORD IMPORT */
+
+.qp-import-card {
+    background: #f8faff;
+    border: 1px solid #dce5ff;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 28px;
+}
+
+.qp-import-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 12px;
+}
+
+.qp-word-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    background: #e0e7ff;
+    color: #3157c9;
+    display: grid;
+    place-items: center;
+    font-size: 1.4rem;
+}
+
+.qp-import-heading h5 {
+    color: var(--qp-dark);
+    font-weight: 800;
+    margin: 0;
+}
+
+.qp-import-heading p {
+    color: var(--qp-muted);
+    font-size: .82rem;
+    margin: 4px 0 0;
+}
+
+.qp-upload-area {
+    background: white;
+    border: 2px dashed #c7d2fe;
+    border-radius: 13px;
+    padding: 23px;
+    text-align: center;
+}
+
+.qp-upload-area i {
+    color: var(--qp-primary);
+    font-size: 2rem;
+}
+
+.qp-upload-area input {
+    max-width: 100%;
+}
+
+.qp-preview-question {
+    background: white;
+    border: 1px solid var(--qp-border);
+    border-radius: 13px;
+    padding: 17px;
+    margin-bottom: 13px;
+}
+
+.qp-preview-question h6 {
+    color: var(--qp-dark);
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+.qp-preview-option {
+    padding: 8px 11px;
+    margin-top: 6px;
+    background: #f8fafc;
+    border-radius: 8px;
+    font-size: .86rem;
+}
+
+.qp-preview-correct {
+    color: #15803d;
+    font-weight: 750;
+}
+
+.qp-import-alert {
+    border-radius: 11px;
+    font-size: .88rem;
+}
+
+.qp-security-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--qp-muted);
+    font-size: .8rem;
+    margin-top: 20px;
+}
+
+.qp-security-note i {
+    color: #16a34a;
+}
+
+@media (max-width: 650px) {
+    .question-page {
+        padding: 20px 11px 35px;
+    }
+
+    .qp-options-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .qp-actions {
+        flex-direction: column;
+    }
+
+    .qp-actions .qp-btn {
+        width: 100%;
+    }
+
+    .qp-header-icon {
+        width: 48px;
+        height: 48px;
+    }
+
+    .qp-import-card {
+        padding: 15px;
+    }
+}
+</style>
+
+
+<div class="question-page">
+
+    <!-- HEADER -->
+
+    <div class="qp-header">
+        <div>
+            <h2>{{ page_title }}</h2>
+            <p>Create questions manually or import them from a Word document.</p>
+        </div>
+
+        <div class="qp-header-icon">
+            <i class="bi bi-patch-question"></i>
+        </div>
+    </div>
+
+
+    <!-- ASSESSMENT INFORMATION -->
+
+    <div class="qp-card">
+        <div class="qp-card-top"></div>
+
+        <div class="qp-card-body">
+
+            <div class="qp-course-info">
+                <div class="mb-3">
+                    <small>Assessment</small>
+                    <strong>{{ quiz.title }}</strong>
+                </div>
+
+                <div>
+                    <small>Assessment ID</small>
+                    <strong>#{{ quiz.id }}</strong>
+                </div>
+            </div>
+
+
+            <!-- WORD DOCUMENT IMPORT -->
+
+            <div class="qp-import-card">
+
+                <div class="qp-import-heading">
+                    <div class="qp-word-icon">
+                        <i class="bi bi-file-earmark-word"></i>
+                    </div>
+
+                    <div>
+                        <h5>Import Questions from Word</h5>
+                        <p>Upload a .docx document to add multiple questions.</p>
+                    </div>
+                </div>
+
+                <div class="alert alert-info qp-import-alert">
+                    <strong>Supported format:</strong>
+                    Each question must have a number, four options (A–D),
+                    and a correct answer.
+                    <br>
+                    Example: <strong>1. What is ICT?</strong>,
+                    <strong>A. Option one</strong>,
+                    <strong>Answer: A</strong>.
+                </div>
+
+                {% if docx_errors %}
+                    <div class="alert alert-danger qp-import-alert">
+                        <strong>Import validation errors:</strong>
+                        <ul class="mb-0 mt-2">
+                            {% for error in docx_errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                <form method="POST"
+                      action="{{ url_for('assessment_question_add', quiz_id=quiz.id) }}"
+                      enctype="multipart/form-data">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <input type="hidden"
+                           name="action"
+                           value="upload_docx">
+
+                    <div class="qp-upload-area">
+
+                        <i class="bi bi-cloud-arrow-up"></i>
+
+                        <h6 class="fw-bold mt-2">
+                            Choose your Word document
+                        </h6>
+
+                        <p class="text-muted small">
+                            Only Microsoft Word .docx files are supported.
+                        </p>
+
+                        <input type="file"
+                               name="word_file"
+                               class="form-control mt-3"
+                               accept=".docx"
+                               required>
+
+                        <button type="submit"
+                                class="qp-btn qp-btn-primary mt-3">
+                            <i class="bi bi-search"></i>
+                            Upload and Preview Questions
+                        </button>
+
+                    </div>
+                </form>
+            </div>
+
+
+            <!-- IMPORT PREVIEW -->
+
+            {% if import_preview %}
+
+                <div class="mb-4">
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+                        <h5 class="fw-bold text-primary mb-0">
+                            <i class="bi bi-eye me-2"></i>
+                            Imported Questions Preview
+                        </h5>
+
+                        <span class="badge bg-success">
+                            {{ import_preview|length }} Questions Found
+                        </span>
+
+                    </div>
+
+                    <div class="alert alert-warning qp-import-alert">
+                        Review the questions and correct answers before importing.
+                        The questions will be saved to this assessment when you confirm.
+                    </div>
+
+                    {% for item in import_preview %}
+
+                        <div class="qp-preview-question">
+
+                            <h6>
+                                Question {{ loop.index }}:
+                                {{ item.question_text }}
+                            </h6>
+
+                            <div class="qp-preview-option">
+                                <strong>A.</strong> {{ item.option_a }}
+                            </div>
+
+                            <div class="qp-preview-option">
+                                <strong>B.</strong> {{ item.option_b }}
+                            </div>
+
+                            <div class="qp-preview-option">
+                                <strong>C.</strong> {{ item.option_c }}
+                            </div>
+
+                            <div class="qp-preview-option">
+                                <strong>D.</strong> {{ item.option_d }}
+                            </div>
+
+                            <div class="qp-preview-correct mt-3">
+                                <i class="bi bi-check-circle-fill me-1"></i>
+                                Correct answer: {{ item.correct_option }}
+                            </div>
+
+                            {% if item.explanation %}
+                                <div class="small text-muted mt-2">
+                                    <strong>Explanation:</strong>
+                                    {{ item.explanation }}
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+
+                    <!-- CONFIRM IMPORT -->
+
+                    <form method="POST"
+                          action="{{ url_for('assessment_question_add', quiz_id=quiz.id) }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <input type="hidden"
+                               name="action"
+                               value="import_docx">
+
+                        <input type="hidden"
+                               name="questions_json"
+                               value="{{ questions_json|e }}">
+
+                        <div class="qp-actions">
+
+                            <button type="submit"
+                                    class="qp-btn qp-btn-primary"
+                                    onclick="return confirm('Import all {{ import_preview|length }} questions into this assessment?');">
+
+                                <i class="bi bi-database-add"></i>
+                                Confirm and Import {{ import_preview|length }} Questions
+
+                            </button>
+
+                            <a href="{{ url_for('assessment_question_add', quiz_id=quiz.id) }}"
+                               class="qp-btn qp-btn-secondary">
+
+                                <i class="bi bi-x-circle"></i>
+                                Cancel Preview
+
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            {% endif %}
+
+
+            <hr class="my-4">
+
+
+            <!-- MANUAL QUESTION FORM -->
+
+            <div class="qp-section-title">
+                <i class="bi bi-pencil-square me-2 text-primary"></i>
+                Add Question Manually
+            </div>
+
+            <p class="qp-section-description">
+                Enter the question, four answer options and the correct answer.
+            </p>
+
+
+            <form method="POST"
+                  action="{{ url_for('assessment_question_add', quiz_id=quiz.id) }}"
+                  class="qp-form">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <input type="hidden"
+                       name="action"
+                       value="manual">
+
+
+                <!-- QUESTION TEXT -->
+
+                <div class="qp-field">
+
+                    <label class="qp-label" for="questionText">
+                        <i class="bi bi-chat-square-text"></i>
+                        Question Text
+                    </label>
+
+                    <textarea id="questionText"
+                              name="question_text"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Enter your question here..."
+                              required>{{ question.question_text if question else '' }}</textarea>
+
+                    <small class="qp-hint">
+                        Write a clear question that students can understand.
+                    </small>
+
+                </div>
+
+
+                <!-- ANSWER OPTIONS -->
+
+                <div class="qp-options-heading">
+
+                    <h5>
+                        <i class="bi bi-list-check text-primary me-2"></i>
+                        Answer Options
+                    </h5>
+
+                    <span class="badge bg-light text-dark border">
+                        4 Options Required
+                    </span>
+
+                </div>
+
+
+                <div class="qp-options-grid">
+
+                    <div class="qp-option">
+                        <label for="optionA">
+                            <span>A</span> Option A
+                        </label>
+
+                        <input type="text"
+                               id="optionA"
+                               name="option_a"
+                               class="form-control"
+                               value="{{ question.option_a if question else '' }}"
+                               placeholder="Enter option A"
+                               required>
+                    </div>
+
+
+                    <div class="qp-option">
+                        <label for="optionB">
+                            <span>B</span> Option B
+                        </label>
+
+                        <input type="text"
+                               id="optionB"
+                               name="option_b"
+                               class="form-control"
+                               value="{{ question.option_b if question else '' }}"
+                               placeholder="Enter option B"
+                               required>
+                    </div>
+
+
+                    <div class="qp-option">
+                        <label for="optionC">
+                            <span>C</span> Option C
+                        </label>
+
+                        <input type="text"
+                               id="optionC"
+                               name="option_c"
+                               class="form-control"
+                               value="{{ question.option_c if question else '' }}"
+                               placeholder="Enter option C"
+                               required>
+                    </div>
+
+
+                    <div class="qp-option">
+                        <label for="optionD">
+                            <span>D</span> Option D
+                        </label>
+
+                        <input type="text"
+                               id="optionD"
+                               name="option_d"
+                               class="form-control"
+                               value="{{ question.option_d if question else '' }}"
+                               placeholder="Enter option D"
+                               required>
+                    </div>
+
+                </div>
+
+
+                <!-- CORRECT ANSWER -->
+
+                <div class="qp-correct-box">
+
+                    <label class="qp-label" for="correctOption">
+                        <i class="bi bi-check-circle-fill me-1"></i>
+                        Select the Correct Answer
+                    </label>
+
+                    <select id="correctOption"
+                            name="correct_option"
+                            class="form-select"
+                            required>
+
+                        <option value="">-- Choose Correct Answer --</option>
+
+                        {% for option in ['A', 'B', 'C', 'D'] %}
+                            <option value="{{ option }}"
+                                {% if question and question.correct_option == option %}selected{% endif %}>
+                                {{ option }} - Option {{ option }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+
+                    <small class="qp-hint">
+                        Select the answer that students must choose to receive the mark.
+                    </small>
+
+                </div>
+
+
+                <!-- EXPLANATION -->
+
+                <div class="qp-field mt-4">
+
+                    <label class="qp-label" for="explanation">
+                        <i class="bi bi-lightbulb"></i>
+                        Explanation (Optional)
+                    </label>
+
+                    <textarea id="explanation"
+                              name="explanation"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Explain why this answer is correct...">{{ question.explanation if question else '' }}</textarea>
+
+                    <small class="qp-hint">
+                        Provide an explanation to support student learning after assessment.
+                    </small>
+
+                </div>
+
+
+                <!-- ACTION BUTTONS -->
+
+                <div class="qp-actions">
+
+                    <button type="submit"
+                            class="qp-btn qp-btn-primary">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        {% if question %}
+                            Update Question
+                        {% else %}
+                            Save Question
+                        {% endif %}
+
+                    </button>
+
+
+                    <a href="{{ url_for('assessment_manage', quiz_id=quiz.id) }}"
+                       class="qp-btn qp-btn-secondary">
+
+                        <i class="bi bi-arrow-left"></i>
+                        Back to Assessment
+
+                    </a>
+
+                </div>
+
+            </form>
+
+
+            <div class="qp-security-note">
+                <i class="bi bi-shield-check"></i>
+                Only authorized administrators can manage assessment questions.
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

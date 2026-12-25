@@ -1,0 +1,696 @@
+
+{% extends "base.html" %}
+
+{% block title %}Add New User | SmartLearn Rwanda{% endblock %}
+
+{% block extra_css %}
+<style>
+/* =====================================================
+   ADD USER - SMARTLEARN RWANDA
+===================================================== */
+
+.add-user-page {
+    max-width: 1050px;
+    margin: 10px auto 35px;
+}
+
+.page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.heading-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.heading-icon {
+    width: 55px;
+    height: 55px;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    color: white;
+    font-size: 24px;
+    background: linear-gradient(135deg, #3157d5, #7655dc);
+    box-shadow: 0 7px 18px rgba(49, 87, 213, .2);
+}
+
+.page-heading h1 {
+    margin: 0;
+    font-size: 27px;
+    font-weight: 850;
+    letter-spacing: -.7px;
+    color: #172554;
+}
+
+.page-heading p {
+    margin: 4px 0 0;
+    color: #718096;
+    font-size: 13px;
+}
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: 1px solid #e5eaf2;
+    border-radius: 10px;
+    color: #475569;
+    background: white;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s ease;
+}
+
+.back-btn:hover {
+    color: #3157d5;
+    border-color: #3157d5;
+    background: #f5f7ff;
+    transform: translateY(-2px);
+}
+
+/* MAIN CARD */
+
+.user-form-card {
+    overflow: hidden;
+    background: white;
+    border: 1px solid #e7ebf3;
+    border-radius: 19px;
+    box-shadow: 0 10px 35px rgba(25, 42, 75, .07);
+}
+
+.form-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 21px 25px;
+    background: linear-gradient(120deg, #f5f7ff, #faf8ff);
+    border-bottom: 1px solid #e7ebf3;
+}
+
+.form-card-header i {
+    color: #3157d5;
+    font-size: 21px;
+}
+
+.form-card-header h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    color: #172554;
+}
+
+.form-card-header p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: #718096;
+}
+
+.form-body {
+    padding: 28px;
+}
+
+/* FORM SECTIONS */
+
+.form-section {
+    margin-bottom: 28px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #edf0f5;
+    color: #172554;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.section-heading i {
+    color: #7655dc;
+    font-size: 17px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.form-group {
+    min-width: 0;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #34415a;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.required {
+    color: #dc4545;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+.input-wrapper > i {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    z-index: 2;
+    transform: translateY(-50%);
+    color: #8995aa;
+    font-size: 16px;
+    pointer-events: none;
+}
+
+.input-wrapper .form-control,
+.input-wrapper .form-select {
+    width: 100%;
+    min-height: 47px;
+    padding: 11px 13px 11px 42px;
+    border: 1px solid #e1e7f0;
+    border-radius: 11px;
+    background-color: #fff;
+    color: #172033;
+    font-size: 13px;
+    transition: .2s ease;
+}
+
+.input-wrapper .form-control:focus,
+.input-wrapper .form-select:focus {
+    border-color: #3157d5;
+    box-shadow: 0 0 0 4px rgba(49, 87, 213, .10);
+    outline: none;
+}
+
+.form-help {
+    display: block;
+    margin-top: 6px;
+    color: #8792a5;
+    font-size: 11px;
+}
+
+/* PASSWORD */
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 13px;
+    z-index: 3;
+    transform: translateY(-50%);
+    padding: 5px;
+    border: none;
+    background: transparent;
+    color: #718096;
+    cursor: pointer;
+}
+
+.password-toggle:hover {
+    color: #3157d5;
+}
+
+/* ROLE INFORMATION */
+
+.role-info {
+    display: flex;
+    gap: 12px;
+    padding: 15px;
+    margin-top: 18px;
+    border: 1px solid #dbe5ff;
+    border-radius: 12px;
+    background: #f5f8ff;
+}
+
+.role-info i {
+    color: #3157d5;
+    font-size: 19px;
+}
+
+.role-info strong {
+    display: block;
+    color: #243b7a;
+    font-size: 12px;
+}
+
+.role-info p {
+    margin: 3px 0 0;
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* BUTTONS */
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 22px;
+    border-top: 1px solid #edf0f5;
+}
+
+.btn-cancel,
+.btn-submit {
+    min-height: 44px;
+    padding: 11px 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    transition: .2s ease;
+    cursor: pointer;
+}
+
+.btn-cancel {
+    border: 1px solid #e1e7f0;
+    background: white;
+    color: #64748b;
+}
+
+.btn-cancel:hover {
+    background: #f5f7fc;
+    color: #172554;
+}
+
+.btn-submit {
+    border: none;
+    color: white;
+    background: linear-gradient(135deg, #3157d5, #7655dc);
+    box-shadow: 0 5px 15px rgba(49, 87, 213, .2);
+}
+
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(49, 87, 213, .27);
+}
+
+.btn-submit:disabled {
+    opacity: .7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* SECURITY NOTE */
+
+.security-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 13px 15px;
+    border-radius: 11px;
+    background: #f0fdf8;
+    color: #087b58;
+    font-size: 11px;
+}
+
+.security-note i {
+    font-size: 17px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+    .page-heading {
+        align-items: flex-start;
+    }
+
+    .page-heading h1 {
+        font-size: 22px;
+    }
+
+    .heading-icon {
+        width: 46px;
+        height: 46px;
+    }
+
+    .form-body {
+        padding: 19px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .form-group.full-width {
+        grid-column: auto;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .btn-cancel,
+    .btn-submit {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="add-user-page">
+
+    <!-- PAGE HEADING -->
+
+    <div class="page-heading">
+
+        <div class="heading-content">
+
+            <div class="heading-icon">
+                <i class="bi bi-person-plus-fill"></i>
+            </div>
+
+            <div>
+                <h1>Add New User</h1>
+                <p>Create a new SmartLearn Rwanda account.</p>
+            </div>
+
+        </div>
+
+        <a href="{{ url_for('admin_manage_users') }}"
+           class="back-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Users
+        </a>
+
+    </div>
+
+    <!-- USER FORM CARD -->
+
+    <div class="user-form-card">
+
+        <div class="form-card-header">
+
+            <i class="bi bi-person-vcard"></i>
+
+            <div>
+                <h2>User Account Information</h2>
+                <p>Complete the information below to create an account.</p>
+            </div>
+
+        </div>
+
+        <div class="form-body">
+
+            <form method="POST"
+                  action="{{ url_for('admin_add_user') }}"
+                  autocomplete="off">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <!-- PERSONAL INFORMATION -->
+
+                <div class="form-section">
+
+                    <div class="section-heading">
+                        <i class="bi bi-person-circle"></i>
+                        Personal Information
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label class="form-label"
+                                   for="full_name">
+                                Full Name <span class="required">*</span>
+                            </label>
+
+                            <div class="input-wrapper">
+                                <i class="bi bi-person"></i>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="full_name"
+                                       name="full_name"
+                                       placeholder="Enter full name"
+                                       maxlength="120"
+                                       required>
+                            </div>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label class="form-label"
+                                   for="email">
+                                Email Address <span class="required">*</span>
+                            </label>
+
+                            <div class="input-wrapper">
+                                <i class="bi bi-envelope"></i>
+
+                                <input type="email"
+                                       class="form-control"
+                                       id="email"
+                                       name="email"
+                                       placeholder="example@email.com"
+                                       maxlength="120"
+                                       required>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- ACCOUNT INFORMATION -->
+
+                <div class="form-section">
+
+                    <div class="section-heading">
+                        <i class="bi bi-shield-lock"></i>
+                        Account Information
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label class="form-label"
+                                   for="password">
+                                Password <span class="required">*</span>
+                            </label>
+
+                            <div class="input-wrapper">
+                                <i class="bi bi-lock"></i>
+
+                                <input type="password"
+                                       class="form-control"
+                                       id="password"
+                                       name="password"
+                                       placeholder="Create password"
+                                       minlength="8"
+                                       required>
+
+                                <button type="button"
+                                        class="password-toggle"
+                                        id="togglePassword"
+                                        aria-label="Show password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+
+                            <small class="form-help">
+                                Use at least 8 characters.
+                            </small>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label class="form-label"
+                                   for="role">
+                                User Role <span class="required">*</span>
+                            </label>
+
+                            <div class="input-wrapper">
+                                <i class="bi bi-person-badge"></i>
+
+                                <select class="form-select"
+                                        id="role"
+                                        name="role"
+                                        required>
+
+                                    <option value="">Select user role</option>
+                                    <option value="student">Student</option>
+                                    <option value="teacher">Teacher</option>
+                                    <option value="admin">Administrator</option>
+
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label class="form-label"
+                                   for="grade">
+                                Grade / Class
+                            </label>
+
+                            <div class="input-wrapper">
+                                <i class="bi bi-mortarboard"></i>
+
+                                <select class="form-select"
+                                        id="grade"
+                                        name="grade">
+
+                                    <option value="">Select grade</option>
+                                    <option value="S1">Senior 1</option>
+                                    <option value="S2">Senior 2</option>
+                                    <option value="S3">Senior 3</option>
+                                    <option value="S4">Senior 4</option>
+                                    <option value="S5">Senior 5</option>
+                                    <option value="S6">Senior 6</option>
+
+                                </select>
+                            </div>
+
+                            <small class="form-help">
+                                Mainly applicable to student accounts.
+                            </small>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label class="form-label"
+                                   for="language">
+                                Preferred Language
+                            </label>
+
+                            <div class="input-wrapper">
+                                <i class="bi bi-translate"></i>
+
+                                <select class="form-select"
+                                        id="language"
+                                        name="language">
+
+                                    <option value="English">English</option>
+                                    <option value="Kinyarwanda">Kinyarwanda</option>
+
+                                </select>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ROLE INFORMATION -->
+
+                    <div class="role-info">
+                        <i class="bi bi-info-circle-fill"></i>
+
+                        <div>
+                            <strong>Account permissions</strong>
+                            <p>
+                                Select the appropriate role. Students access
+                                learning materials, teachers manage their
+                                teaching activities, and administrators manage
+                                platform operations.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- FORM ACTIONS -->
+
+                <div class="form-actions">
+
+                    <a href="{{ url_for('admin_manage_users') }}"
+                       class="btn-cancel">
+                        <i class="bi bi-x-circle"></i>
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn-submit">
+                        <i class="bi bi-person-check-fill"></i>
+                        Create User Account
+                    </button>
+
+                </div>
+
+                <div class="security-note">
+                    <i class="bi bi-shield-check"></i>
+
+                    <span>
+                        Account creation is restricted to authorized
+                        administrators. Passwords should be securely
+                        hashed by the Flask backend.
+                    </span>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const passwordInput = document.getElementById("password");
+    const togglePassword = document.getElementById("togglePassword");
+
+    if (passwordInput && togglePassword) {
+
+        togglePassword.addEventListener("click", function () {
+
+            const showing = passwordInput.type === "text";
+
+            passwordInput.type = showing ? "password" : "text";
+
+            togglePassword.innerHTML = showing
+                ? '<i class="bi bi-eye"></i>'
+                : '<i class="bi bi-eye-slash"></i>';
+
+            togglePassword.setAttribute(
+                "aria-label",
+                showing ? "Show password" : "Hide password"
+            );
+
+        });
+
+    }
+
+});
+</script>
+{% endblock %}

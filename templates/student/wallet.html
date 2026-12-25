@@ -1,4 +1,4 @@
- 
+
 {% extends "base.html" %}
 
 {% block title %}My Wallet | SmartLearn Rwanda{% endblock %}
@@ -8,8 +8,18 @@
 {% set balance = current_user.wallet_balance|default(0, true)|float %}
 {% set deposits = wallet_deposits|default([], true) %}
 {% set transactions = wallet_transactions|default([], true) %}
+{% set student_withdrawals = student_withdrawals|default([], true) %}
+{% set earnings_available = student_earnings_available|default(0, true)|float %}
+{% set withdrawal_minimum = student_withdrawal_minimum|default(1000, true)|float %}
 
-{% set ns = namespace(approved=0, pending=0, rejected=0, approved_amount=0) %}
+{% set ns = namespace(
+    approved=0,
+    pending=0,
+    rejected=0,
+    approved_amount=0,
+    completed_earnings=0,
+    total_debits=0
+) %}
 
 {% for deposit in deposits %}
     {% set status = (deposit.status or 'pending')|lower|trim %}
@@ -20,6 +30,17 @@
         {% set ns.pending = ns.pending + 1 %}
     {% elif status == 'rejected' %}
         {% set ns.rejected = ns.rejected + 1 %}
+    {% endif %}
+{% endfor %}
+
+{% for transaction in transactions %}
+    {% set transaction_type = (transaction.transaction_type or '')|lower|trim %}
+    {% set transaction_status = (transaction.status or 'completed')|lower|trim %}
+    {% if transaction_status == 'completed' and transaction_type == 'lesson_completion_reward' and transaction.amount|float > 0 %}
+        {% set ns.completed_earnings = ns.completed_earnings + (transaction.amount|float) %}
+    {% endif %}
+    {% if transaction_status == 'completed' and transaction.amount|float < 0 %}
+        {% set ns.total_debits = ns.total_debits + (transaction.amount|float|abs) %}
     {% endif %}
 {% endfor %}
 
@@ -45,8 +66,6 @@
 }
 
 .wallet-page * { box-sizing: border-box; }
-
-/* HEADER */
 
 .wallet-header {
     display: flex;
@@ -97,8 +116,6 @@
     transform: translateY(-2px);
 }
 
-/* FLASH MESSAGES */
-
 .wallet-flash {
     padding: 14px 17px;
     border-radius: 11px;
@@ -112,16 +129,12 @@
 .wallet-flash.warning { background: #fef3c7; color: #92400e; }
 .wallet-flash.info, .wallet-flash.message { background: #eff6ff; color: #1d4ed8; }
 
-/* MAIN GRID */
-
 .wallet-main-grid {
     display: grid;
     grid-template-columns: 1.35fr 1fr;
     gap: 22px;
     margin-bottom: 23px;
 }
-
-/* BALANCE */
 
 .wallet-balance-card {
     padding: 30px;
@@ -186,8 +199,6 @@
 .wallet-amount span { font-size: 15px; }
 .wallet-balance-card p { font-size: 12px; opacity: .85; margin: 0; }
 
-/* SUMMARY */
-
 .wallet-summary-card {
     background: white;
     border: 1px solid var(--w-border);
@@ -215,8 +226,6 @@
 .wallet-summary-item:last-child { border-bottom: none; }
 .wallet-summary-item span { font-size: 12px; color: var(--w-muted); }
 .wallet-summary-item strong { color: var(--w-dark); font-size: 13px; }
-
-/* STATISTICS */
 
 .wallet-stat-grid {
     display: grid;
@@ -255,8 +264,6 @@
     margin-top: 5px;
 }
 
-/* SECTIONS */
-
 .wallet-section {
     background: white;
     border: 1px solid var(--w-border);
@@ -288,8 +295,6 @@
     margin: 6px 0 0;
 }
 
-/* NOTICE */
-
 .wallet-notice {
     display: flex;
     gap: 12px;
@@ -306,7 +311,11 @@
 .wallet-notice i { font-size: 19px; }
 .wallet-notice strong { display: block; margin-bottom: 4px; }
 
-/* FORM */
+.wallet-notice.warning {
+    background: #fffbeb;
+    color: #92400e;
+    border-color: #fde68a;
+}
 
 .deposit-grid {
     display: grid;
@@ -369,7 +378,11 @@
     box-shadow: 0 7px 18px rgba(49,87,213,.2);
 }
 
-/* TABLES */
+.wallet-submit:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
 
 .wallet-table-wrapper { overflow-x: auto; width: 100%; }
 
@@ -402,8 +415,6 @@
 .wallet-table tbody tr:last-child td { border-bottom: none; }
 .wallet-table .amount { color: var(--w-dark); font-weight: 850; white-space: nowrap; }
 
-/* STATUS */
-
 .wallet-status {
     display: inline-flex;
     align-items: center;
@@ -417,18 +428,21 @@
     color: #0369a1;
 }
 
-.wallet-status.pending { background: #fef3c7; color: #92400e; }
+.wallet-status.pending,
+.wallet-status.processing { background: #fef3c7; color: #92400e; }
+
 .wallet-status.approved,
+.wallet-status.paid,
 .wallet-status.completed,
 .wallet-status.success { background: #dcfce7; color: #15803d; }
+
 .wallet-status.rejected,
 .wallet-status.failed { background: #fee2e2; color: #b91c1c; }
+
 .wallet-status.cancelled { background: #f1f5f9; color: #475569; }
 
 .transaction-credit { color: #15803d; font-weight: 850; }
 .transaction-debit { color: #dc2626; font-weight: 850; }
-
-/* EMPTY STATE */
 
 .wallet-empty {
     text-align: center;
@@ -453,8 +467,6 @@
     font-size: 16px;
     font-weight: 850;
 }
-
-/* FOOTER */
 
 .wallet-security {
     background: #f8faff;
@@ -487,20 +499,16 @@
 
 <div class="wallet-page">
 
-    <!-- HEADER AND NAVIGATION -->
-
     <header class="wallet-header">
         <div>
             <h1>
                 <i class="fas fa-wallet me-2" style="color:#4361ee;"></i>
                 My Digital Wallet
             </h1>
-            <p>
-                Manage your SmartLearn Rwanda wallet and review your transactions.
-            </p>
+            <p>Manage your SmartLearn Rwanda wallet and review your transactions.</p>
         </div>
 
-        <nav class="wallet-navigation">
+        <nav class="wallet-navigation" aria-label="Wallet navigation">
             <a href="{{ url_for('dashboard') }}" class="wallet-nav-link">
                 <i class="fas fa-home"></i> Dashboard
             </a>
@@ -515,8 +523,6 @@
         </nav>
     </header>
 
-    <!-- FLASH MESSAGES -->
-
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
             {% for category, message in messages %}
@@ -528,13 +534,10 @@
         {% endif %}
     {% endwith %}
 
-    <!-- BALANCE AND SUMMARY -->
-
     <section class="wallet-main-grid">
 
         <div class="wallet-balance-card">
             <div class="wallet-balance-content">
-
                 <div class="wallet-balance-top">
                     <div>
                         <span class="wallet-balance-label">SMARTLEARN RWANDA</span>
@@ -573,6 +576,11 @@
             </div>
 
             <div class="wallet-summary-item">
+                <span>Completed Lesson Earnings</span>
+                <strong>{{ "{:,.0f}".format(ns.completed_earnings) }} RWF</strong>
+            </div>
+
+            <div class="wallet-summary-item">
                 <span>Total Transactions</span>
                 <strong>{{ transactions|length }}</strong>
             </div>
@@ -580,34 +588,31 @@
 
     </section>
 
-    <!-- STATISTICS -->
-
     <section class="wallet-stat-grid">
 
         <div class="wallet-stat-card">
             <span><i class="fas fa-check-circle me-1" style="color:#15803d;"></i> Approved Deposits</span>
             <strong>{{ "{:,.0f}".format(ns.approved_amount) }} RWF</strong>
-            <small>Total amount of approved deposit requests</small>
+            <small>Total amount of approved deposit requests.</small>
         </div>
 
         <div class="wallet-stat-card">
             <span><i class="fas fa-clock me-1" style="color:#b45309;"></i> Pending Requests</span>
             <strong>{{ ns.pending }}</strong>
-            <small>Waiting for administrator review</small>
+            <small>Waiting for administrator review.</small>
         </div>
 
         <div class="wallet-stat-card">
             <span><i class="fas fa-times-circle me-1" style="color:#dc2626;"></i> Rejected Requests</span>
             <strong>{{ ns.rejected }}</strong>
-            <small>Deposit requests not approved</small>
+            <small>Deposit requests not approved.</small>
         </div>
 
     </section>
 
-    <!-- DEPOSIT FORM -->
+    <!-- DEPOSIT REQUEST -->
 
     <section class="wallet-section">
-
         <div class="wallet-section-heading">
             <div>
                 <h2><i class="fas fa-plus-circle me-2" style="color:#4361ee;"></i>Request Wallet Deposit</h2>
@@ -629,7 +634,6 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <div class="deposit-grid">
-
                 <div class="wallet-field">
                     <label for="amount">Deposit Amount (RWF)</label>
                     <input type="number" id="amount" name="amount"
@@ -647,7 +651,6 @@
                         <option value="Other">Other</option>
                     </select>
                 </div>
-
             </div>
 
             <div class="wallet-field">
@@ -669,13 +672,161 @@
                 Submit Deposit Request
             </button>
         </form>
+    </section>
 
+    <!-- STUDENT WITHDRAWAL REQUEST -->
+
+    <section class="wallet-section">
+        <div class="wallet-section-heading">
+            <div>
+                <h2><i class="fas fa-money-bill-wave me-2" style="color:#7655dc;"></i>Withdraw Lesson Earnings</h2>
+                <p>Request payment of eligible earnings from completed lessons.</p>
+            </div>
+        </div>
+
+        <div class="wallet-notice warning">
+            <i class="fas fa-info-circle"></i>
+            <div>
+                <strong>Student withdrawal rules</strong>
+                Only eligible lesson-completion earnings can be withdrawn.
+                Deposits and the initial wallet balance are not withdrawable earnings.
+                Your request reserves the requested amount while it is pending or processing.
+                Your wallet is debited only after an administrator marks the request as paid.
+                A rejected request releases the reserved amount.
+            </div>
+        </div>
+
+        <div class="wallet-summary-item">
+            <span>Eligible earnings available for withdrawal</span>
+            <strong>{{ "{:,.0f}".format(earnings_available) }} RWF</strong>
+        </div>
+
+        <div class="wallet-summary-item" style="margin-bottom:20px;">
+            <span>Minimum withdrawal request</span>
+            <strong>{{ "{:,.0f}".format(withdrawal_minimum) }} RWF</strong>
+        </div>
+
+        <form method="POST" action="{{ url_for('request_student_withdrawal') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="deposit-grid">
+                <div class="wallet-field">
+                    <label for="withdrawal_amount">Withdrawal Amount (RWF)</label>
+                    <input type="number"
+                           id="withdrawal_amount"
+                           name="amount"
+                           min="{{ withdrawal_minimum|int }}"
+                           max="{{ earnings_available|int }}"
+                           step="1"
+                           placeholder="Enter amount"
+                           required>
+                </div>
+
+                <div class="wallet-field">
+                    <label for="withdrawal_method">Payment Method</label>
+                    <select id="withdrawal_method" name="method" required>
+                        <option value="">Select payment method</option>
+                        <option value="MTN MoMo">MTN Mobile Money</option>
+                        <option value="Airtel Money">Airtel Money</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="wallet-field">
+                <label for="withdrawal_account">Payment Account / Number</label>
+                <input type="text"
+                       id="withdrawal_account"
+                       name="account_reference"
+                       maxlength="120"
+                       placeholder="Enter your payment account or number"
+                       required>
+            </div>
+
+            <div class="wallet-field">
+                <label for="withdrawal_note">Additional Information</label>
+                <textarea id="withdrawal_note"
+                          name="note"
+                          maxlength="255"
+                          placeholder="Optional withdrawal information"></textarea>
+            </div>
+
+            <button type="submit"
+                    class="wallet-submit"
+                    {% if earnings_available < withdrawal_minimum %}disabled{% endif %}>
+                <i class="fas fa-paper-plane"></i>
+                Submit Withdrawal Request
+            </button>
+
+            {% if earnings_available < withdrawal_minimum %}
+                <p style="color:#92400e;font-size:12px;margin-top:12px;">
+                    You need at least {{ "{:,.0f}".format(withdrawal_minimum) }} RWF
+                    in eligible lesson earnings before requesting a withdrawal.
+                </p>
+            {% endif %}
+        </form>
+    </section>
+
+    <!-- STUDENT WITHDRAWAL HISTORY -->
+
+    <section class="wallet-section">
+        <div class="wallet-section-heading">
+            <div>
+                <h2><i class="fas fa-history me-2" style="color:#7655dc;"></i>My Withdrawal History</h2>
+                <p>Track the status of your lesson-earnings withdrawal requests.</p>
+            </div>
+        </div>
+
+        <div class="wallet-table-wrapper">
+            <table class="wallet-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Payment Method</th>
+                        <th>Account</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for withdrawal in student_withdrawals %}
+                        {% set withdrawal_status = (withdrawal.status or 'pending')|lower|trim %}
+
+                        <tr>
+                            <td>
+                                {{ withdrawal.created_at.strftime('%d %b %Y') if withdrawal.created_at else '—' }}
+                            </td>
+                            <td>{{ withdrawal.method or 'Not specified' }}</td>
+                            <td>{{ withdrawal.account_reference or 'Not provided' }}</td>
+                            <td class="amount">
+                                {{ "{:,.0f}".format(withdrawal.amount|float) }} RWF
+                            </td>
+                            <td>
+                                <span class="wallet-status {{ withdrawal_status }}">
+                                    {{ withdrawal_status|title }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5">
+                                <div class="wallet-empty">
+                                    <div class="wallet-empty-icon"><i class="fas fa-inbox"></i></div>
+                                    <h3>No Withdrawal Requests</h3>
+                                    <p>Your student withdrawal requests will appear here.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </section>
 
     <!-- DEPOSIT HISTORY -->
 
     <section class="wallet-section">
-
         <div class="wallet-section-heading">
             <div>
                 <h2><i class="fas fa-history me-2" style="color:#4361ee;"></i>Deposit Request History</h2>
@@ -705,7 +856,9 @@
                             </td>
                             <td>{{ deposit.payment_method or 'Not specified' }}</td>
                             <td>{{ deposit.payment_reference or 'Not provided' }}</td>
-                            <td class="amount">{{ "{:,.0f}".format(deposit.amount|float) }} RWF</td>
+                            <td class="amount">
+                                {{ "{:,.0f}".format(deposit.amount|float) }} RWF
+                            </td>
                             <td>
                                 <span class="wallet-status {{ deposit_status }}">
                                     {% if deposit_status == 'approved' %}
@@ -733,13 +886,11 @@
                 </tbody>
             </table>
         </div>
-
     </section>
 
     <!-- TRANSACTION HISTORY -->
 
     <section class="wallet-section">
-
         <div class="wallet-section-heading">
             <div>
                 <h2><i class="fas fa-exchange-alt me-2" style="color:#4361ee;"></i>Wallet Transaction History</h2>
@@ -763,7 +914,7 @@
                     {% for transaction in transactions %}
                         {% set transaction_type = (transaction.transaction_type or 'transaction')|lower|trim %}
                         {% set transaction_status = (transaction.status or 'completed')|lower|trim %}
-                        {% set debit_types = ['debit', 'withdrawal', 'payment', 'subscription', 'subscription_payment', 'purchase'] %}
+                        {% set transaction_amount = transaction.amount|float %}
 
                         <tr>
                             <td>
@@ -781,13 +932,13 @@
                             </td>
 
                             <td class="amount">
-                                {% if transaction_type in debit_types %}
+                                {% if transaction_amount < 0 %}
                                     <span class="transaction-debit">
-                                        -{{ "{:,.0f}".format(transaction.amount|float) }} RWF
+                                        {{ "{:,.0f}".format(transaction_amount) }} RWF
                                     </span>
                                 {% else %}
                                     <span class="transaction-credit">
-                                        +{{ "{:,.0f}".format(transaction.amount|float) }} RWF
+                                        +{{ "{:,.0f}".format(transaction_amount) }} RWF
                                     </span>
                                 {% endif %}
                             </td>
@@ -806,10 +957,7 @@
                 </tbody>
             </table>
         </div>
-
     </section>
-
-    <!-- SECURITY INFORMATION -->
 
     <div class="wallet-security">
         <strong>
@@ -819,9 +967,10 @@
 
         <p class="mb-0 mt-2">
             Your wallet balance is updated by the SmartLearn Rwanda system
-            after an administrator approves a valid deposit. Keep your payment
-            references for verification. Your displayed transaction history
-            reflects records stored in your wallet transaction database.
+            after an administrator approves a valid deposit. Student withdrawal
+            requests are handled separately from platform withdrawals. Your wallet
+            is debited only after an administrator marks a student withdrawal as paid.
+            Keep your payment references for verification.
         </p>
     </div>
 

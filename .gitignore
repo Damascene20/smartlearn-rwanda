@@ -39,3 +39,11 @@ build/
 dist/
 *.egg-info/
 
+
+# Local backup files
+*.withdrawal-backup
+*.bak
+
+# Local diagnostic scripts
+diagnose_*.py
+check_assessment.py

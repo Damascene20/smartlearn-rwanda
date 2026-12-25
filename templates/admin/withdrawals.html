@@ -1,0 +1,1289 @@
+
+{% extends "base.html" %}
+
+{% block title %}Withdrawals Management | SmartLearn Rwanda{% endblock %}
+
+{% block extra_css %}
+<style>
+:root {
+    --withdraw-navy: #101a35;
+    --withdraw-navy-light: #192747;
+    --withdraw-purple: #7950e8;
+    --withdraw-purple-light: #f1ebff;
+    --withdraw-text: #26334d;
+    --withdraw-muted: #8490a5;
+    --withdraw-border: #e8edf5;
+    --withdraw-bg: #f5f7fc;
+}
+
+.withdrawal-page {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 8px 0 35px;
+    color: var(--withdraw-text);
+}
+
+.withdrawal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.withdrawal-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.withdrawal-title-icon {
+    width: 53px;
+    height: 53px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    background: var(--withdraw-navy);
+    color: white;
+    font-size: 23px;
+}
+
+.withdrawal-title h1 {
+    font-size: 25px;
+    font-weight: 800;
+    margin: 0 0 5px;
+    color: var(--withdraw-navy);
+}
+
+.withdrawal-title p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--withdraw-muted);
+}
+
+.withdrawal-header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.balance-highlight {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #101a35 0%, #202d55 65%, #49328b 100%);
+    color: white;
+    padding: 29px;
+    border-radius: 19px;
+    margin-bottom: 23px;
+    box-shadow: 0 12px 28px rgba(16, 26, 53, .13);
+}
+
+.balance-highlight::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    right: -70px;
+    top: -110px;
+    background: rgba(255,255,255,.06);
+}
+
+.balance-label {
+    color: #c9d2eb;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+}
+
+.balance-highlight h2 {
+    font-size: clamp(27px, 4vw, 39px);
+    font-weight: 850;
+    margin: 10px 0;
+    color: #fff;
+    overflow-wrap: anywhere;
+}
+
+.balance-highlight small {
+    color: #c5cce1;
+    font-size: 11px;
+}
+
+.withdrawal-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 23px;
+}
+
+.withdrawal-stat {
+    background: #fff;
+    border: 1px solid var(--withdraw-border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 14px rgba(20, 35, 65, .035);
+    min-width: 0;
+}
+
+.stat-icon {
+    width: 41px;
+    height: 41px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    font-size: 18px;
+}
+
+.icon-purple { background: #f1ebff; color: #7950e8; }
+.icon-blue { background: #eaf2ff; color: #2563eb; }
+.icon-green { background: #e5f8ed; color: #15803d; }
+.icon-orange { background: #fff1df; color: #c2410c; }
+.icon-red { background: #ffebeb; color: #dc2626; }
+
+.stat-label {
+    margin-top: 15px;
+    font-size: 11px;
+    font-weight: 750;
+    color: var(--withdraw-muted);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.stat-value {
+    margin-top: 7px;
+    font-size: clamp(19px, 2vw, 24px);
+    font-weight: 850;
+    color: var(--withdraw-navy);
+    overflow-wrap: anywhere;
+}
+
+.stat-description {
+    font-size: 10px;
+    color: var(--withdraw-muted);
+    margin-top: 5px;
+}
+
+.withdrawal-panel {
+    background: #fff;
+    border: 1px solid var(--withdraw-border);
+    border-radius: 17px;
+    padding: 23px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 15px rgba(20, 35, 65, .035);
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 19px;
+}
+
+.panel-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--withdraw-navy);
+    margin: 0 0 5px;
+}
+
+.panel-description {
+    font-size: 11px;
+    color: var(--withdraw-muted);
+    margin: 0;
+}
+
+.panel-title i {
+    color: var(--withdraw-purple);
+    margin-right: 7px;
+}
+
+.status-overview {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.status-overview-item {
+    padding: 17px;
+    border-radius: 13px;
+    background: #f8f9fd;
+    border: 1px solid var(--withdraw-border);
+}
+
+.status-overview-item strong {
+    display: block;
+    font-size: 24px;
+    font-weight: 850;
+    color: var(--withdraw-navy);
+}
+
+.status-overview-item span {
+    font-size: 11px;
+    color: var(--withdraw-muted);
+    font-weight: 650;
+}
+
+.status-overview-item small {
+    display: block;
+    margin-top: 5px;
+    font-size: 11px;
+    color: var(--withdraw-text);
+}
+
+.withdrawal-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.form-label {
+    font-size: 11px;
+    font-weight: 750;
+    color: var(--withdraw-text);
+}
+
+.withdrawal-page .form-control,
+.withdrawal-page .form-select {
+    border: 1px solid #dfe5ef;
+    border-radius: 9px;
+    min-height: 43px;
+    font-size: 12px;
+    box-shadow: none;
+}
+
+.withdrawal-page .form-control:focus,
+.withdrawal-page .form-select:focus {
+    border-color: var(--withdraw-purple);
+    box-shadow: 0 0 0 3px rgba(121, 80, 232, .10);
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.withdrawal-submit {
+    background: var(--withdraw-purple);
+    border-color: var(--withdraw-purple);
+    border-radius: 9px;
+    font-weight: 750;
+    font-size: 12px;
+    padding: 11px 19px;
+}
+
+.withdrawal-submit:hover {
+    background: #643bd0;
+    border-color: #643bd0;
+}
+
+.withdrawal-filter {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 11px;
+}
+
+.withdrawal-filter .filter-field {
+    min-width: 180px;
+}
+
+.withdrawal-filter label {
+    display: block;
+    font-size: 10px;
+    font-weight: 750;
+    color: var(--withdraw-muted);
+    margin-bottom: 6px;
+}
+
+.withdrawal-table-wrapper {
+    overflow-x: auto;
+    border: 1px solid var(--withdraw-border);
+    border-radius: 12px;
+}
+
+.withdrawal-table {
+    width: 100%;
+    min-width: 1050px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.withdrawal-table thead th {
+    background: #f5f6fb;
+    color: #64718a;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    padding: 15px 13px;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--withdraw-border);
+}
+
+.withdrawal-table tbody td {
+    padding: 15px 13px;
+    vertical-align: middle;
+    font-size: 11px;
+    color: var(--withdraw-text);
+    border-bottom: 1px solid #edf0f6;
+}
+
+.withdrawal-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.withdrawal-table tbody tr:hover {
+    background: #fafaff;
+}
+
+.withdrawal-id {
+    font-weight: 800;
+    color: var(--withdraw-purple);
+}
+
+.withdrawal-amount {
+    font-weight: 850;
+    color: var(--withdraw-navy);
+    white-space: nowrap;
+}
+
+.withdrawal-user {
+    font-weight: 700;
+    color: var(--withdraw-navy);
+}
+
+.withdrawal-user small {
+    display: block;
+    color: var(--withdraw-muted);
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 30px;
+    font-size: 9px;
+    font-weight: 850;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.status-pending { background: #fff2df; color: #b45309; }
+.status-processing { background: #eaf2ff; color: #1d4ed8; }
+.status-paid { background: #e4f8eb; color: #15803d; }
+.status-rejected { background: #ffebeb; color: #b91c1c; }
+
+.action-form {
+    min-width: 190px;
+}
+
+.action-form .form-select,
+.action-form .form-control {
+    min-height: 35px;
+    margin-bottom: 7px;
+    font-size: 10px;
+}
+
+.action-form .btn {
+    width: 100%;
+    font-size: 10px;
+    font-weight: 750;
+    background: var(--withdraw-purple);
+    border-color: var(--withdraw-purple);
+}
+
+.finalized-label {
+    color: var(--withdraw-muted);
+    font-size: 10px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 55px 15px;
+    color: var(--withdraw-muted);
+}
+
+.empty-state i {
+    display: block;
+    font-size: 39px;
+    color: #a78bfa;
+    margin-bottom: 13px;
+}
+
+.empty-state h5 {
+    color: var(--withdraw-navy);
+    font-weight: 800;
+    font-size: 15px;
+}
+
+.pagination-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.pagination-wrapper .page-link {
+    color: var(--withdraw-purple);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.pagination-wrapper .page-item.active .page-link {
+    background: var(--withdraw-purple);
+    border-color: var(--withdraw-purple);
+    color: white;
+}
+
+.section-divider {
+    border: 0;
+    border-top: 1px solid var(--withdraw-border);
+    margin: 28px 0;
+}
+
+.section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 30px;
+    background: var(--withdraw-purple-light);
+    color: var(--withdraw-purple);
+    font-size: 10px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.account-details {
+    max-width: 190px;
+    overflow-wrap: anywhere;
+}
+
+@media(max-width: 1050px) {
+    .withdrawal-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 700px) {
+    .withdrawal-page {
+        padding: 0 2px 25px;
+    }
+
+    .withdrawal-title h1 {
+        font-size: 20px;
+    }
+
+    .withdrawal-panel {
+        padding: 16px;
+    }
+
+    .status-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .withdrawal-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full-width {
+        grid-column: auto;
+    }
+
+    .withdrawal-filter {
+        align-items: stretch;
+    }
+
+    .withdrawal-filter .filter-field {
+        width: 100%;
+    }
+}
+
+@media(max-width: 430px) {
+    .withdrawal-stat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .status-overview {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .balance-highlight {
+        padding: 21px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% set available = available_balance|default(0)|float %}
+{% set revenue = total_revenue|default(0)|float %}
+{% set withdrawn_total = total_withdrawn|default(0)|float %}
+{% set reserved = reserved_withdrawals|default(0)|float %}
+
+{% set student_withdrawals = student_withdrawals|default([], true) %}
+{% set student_selected_status = student_selected_status|default('all', true) %}
+{% set student_available = student_available_earnings|default(0)|float %}
+{% set student_paid = student_paid_amount|default(0)|float %}
+{% set student_reserved = student_reserved_amount|default(0)|float %}
+
+<div class="withdrawal-page">
+
+    <div class="withdrawal-header">
+        <div class="withdrawal-title">
+            <div class="withdrawal-title-icon">
+                <i class="bi bi-wallet2"></i>
+            </div>
+            <div>
+                <h1>Withdrawals Management</h1>
+                <p>Manage platform withdrawals and student cash-out requests separately.</p>
+            </div>
+        </div>
+
+        <div class="withdrawal-header-actions">
+            <a href="{{ url_for('admin_dashboard') }}"
+               class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i>
+                Admin Dashboard
+            </a>
+
+            <a href="#create-withdrawal"
+               class="btn btn-primary btn-sm"
+               style="background:#7950e8;border-color:#7950e8;">
+                <i class="bi bi-plus-circle"></i>
+                New Platform Withdrawal
+            </a>
+        </div>
+    </div>
+
+    <!-- =================================================
+         PLATFORM WITHDRAWALS
+    ================================================== -->
+
+    <div class="section-tag">
+        <i class="bi bi-bank"></i>
+        PLATFORM FINANCES
+    </div>
+
+    <div class="balance-highlight">
+        <div class="balance-label">
+            <i class="bi bi-bank"></i>
+            Available Platform Balance
+        </div>
+
+        <h2>RWF {{ "{:,.0f}".format(available) }}</h2>
+
+        <small>
+            Verified subscription revenue minus paid and reserved platform withdrawals.
+            Student wallet funds are excluded.
+        </small>
+    </div>
+
+    <div class="withdrawal-stat-grid">
+
+        <div class="withdrawal-stat">
+            <div class="stat-icon icon-blue">
+                <i class="bi bi-cash-stack"></i>
+            </div>
+            <div class="stat-label">Verified Revenue</div>
+            <div class="stat-value">RWF {{ "{:,.0f}".format(revenue) }}</div>
+            <div class="stat-description">Approved subscription revenue</div>
+        </div>
+
+        <div class="withdrawal-stat">
+            <div class="stat-icon icon-green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="stat-label">Total Paid</div>
+            <div class="stat-value">RWF {{ "{:,.0f}".format(withdrawn_total) }}</div>
+            <div class="stat-description">Completed platform withdrawals</div>
+        </div>
+
+        <div class="withdrawal-stat">
+            <div class="stat-icon icon-orange">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+            <div class="stat-label">Reserved Withdrawals</div>
+            <div class="stat-value">RWF {{ "{:,.0f}".format(reserved) }}</div>
+            <div class="stat-description">Pending and processing amounts</div>
+        </div>
+
+        <div class="withdrawal-stat">
+            <div class="stat-icon icon-purple">
+                <i class="bi bi-receipt"></i>
+            </div>
+            <div class="stat-label">Total Requests</div>
+            <div class="stat-value">{{ total_requests|default(0) }}</div>
+            <div class="stat-description">All platform withdrawal records</div>
+        </div>
+
+    </div>
+
+    <div class="withdrawal-panel">
+        <div class="panel-heading">
+            <div>
+                <h3 class="panel-title">
+                    <i class="bi bi-bar-chart-line"></i>
+                    Platform Withdrawal Overview
+                </h3>
+                <p class="panel-description">
+                    Status and amounts of platform withdrawal requests.
+                </p>
+            </div>
+        </div>
+
+        <div class="status-overview">
+            <div class="status-overview-item">
+                <strong>{{ pending_count|default(0) }}</strong>
+                <span>Pending Requests</span>
+                <small>RWF {{ "{:,.0f}".format(pending_amount|default(0)|float) }}</small>
+            </div>
+
+            <div class="status-overview-item">
+                <strong>{{ processing_count|default(0) }}</strong>
+                <span>Processing Requests</span>
+                <small>RWF {{ "{:,.0f}".format(processing_amount|default(0)|float) }}</small>
+            </div>
+
+            <div class="status-overview-item">
+                <strong>{{ paid_count|default(0) }}</strong>
+                <span>Paid Requests</span>
+                <small>RWF {{ "{:,.0f}".format(paid_amount|default(0)|float) }}</small>
+            </div>
+
+            <div class="status-overview-item">
+                <strong>{{ rejected_count|default(0) }}</strong>
+                <span>Rejected Requests</span>
+                <small>RWF {{ "{:,.0f}".format(rejected_amount|default(0)|float) }}</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- CREATE PLATFORM WITHDRAWAL -->
+
+    <div class="withdrawal-panel" id="create-withdrawal">
+        <div class="panel-heading">
+            <div>
+                <h3 class="panel-title">
+                    <i class="bi bi-plus-circle"></i>
+                    Create Platform Withdrawal
+                </h3>
+                <p class="panel-description">
+                    Record a withdrawal from available verified platform revenue.
+                </p>
+            </div>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('admin_create_withdrawal') }}"
+              onsubmit="return confirm('Are you sure you want to create this platform withdrawal?');">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="withdrawal-form-grid">
+
+                <div>
+                    <label class="form-label">Withdrawal Amount (RWF)</label>
+                    <input type="number"
+                           name="amount"
+                           class="form-control"
+                           min="1"
+                           max="{{ available|int }}"
+                           step="1"
+                           required
+                           {% if available <= 0 %}disabled{% endif %}
+                           placeholder="Enter amount">
+
+                    <small class="text-muted">
+                        Maximum: RWF {{ "{:,.0f}".format(available) }}
+                    </small>
+                </div>
+
+                <div>
+                    <label class="form-label">Payment Method</label>
+                    <select name="method"
+                            class="form-select"
+                            required
+                            {% if available <= 0 %}disabled{% endif %}>
+                        <option value="">Select payment method</option>
+                        <option value="Bank transfer">Bank Transfer</option>
+                        <option value="Mobile Money">Mobile Money</option>
+                    </select>
+                </div>
+
+                <div class="full-width">
+                    <label class="form-label">Withdrawal Note</label>
+                    <textarea name="note"
+                              class="form-control"
+                              rows="3"
+                              maxlength="2000"
+                              placeholder="Describe the purpose of this withdrawal..."
+                              {% if available <= 0 %}disabled{% endif %}></textarea>
+                </div>
+
+                <div class="full-width">
+                    <button type="submit"
+                            class="btn btn-primary withdrawal-submit"
+                            {% if available <= 0 %}disabled{% endif %}>
+                        <i class="bi bi-wallet2"></i>
+                        Create Platform Withdrawal
+                    </button>
+
+                    {% if available <= 0 %}
+                    <p class="text-muted small mt-2 mb-0">
+                        No verified platform balance is currently available.
+                    </p>
+                    {% endif %}
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <!-- PLATFORM WITHDRAWAL HISTORY -->
+
+    <div class="withdrawal-panel">
+        <div class="panel-heading">
+            <div>
+                <h3 class="panel-title">
+                    <i class="bi bi-clock-history"></i>
+                    Platform Withdrawal History
+                </h3>
+                <p class="panel-description">
+                    These records belong only to the platform.
+                </p>
+            </div>
+
+            <form method="GET"
+                  action="{{ url_for('admin_withdrawals') }}"
+                  class="withdrawal-filter">
+
+                <div class="filter-field">
+                    <label for="withdrawal-status">FILTER BY STATUS</label>
+                    <select name="status"
+                            id="withdrawal-status"
+                            class="form-select form-select-sm"
+                            onchange="this.form.submit()">
+                        {% for status_option in valid_statuses|default(['all', 'pending', 'processing', 'paid', 'rejected']) %}
+                        <option value="{{ status_option }}"
+                            {% if selected_status|default('all') == status_option %}selected{% endif %}>
+                            {{ status_option|title if status_option != 'all' else 'All Withdrawals' }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+        </div>
+
+        <div class="withdrawal-table-wrapper">
+            <table class="table withdrawal-table">
+                <thead>
+                    <tr>
+                        <th>Withdrawal ID</th>
+                        <th>Amount</th>
+                        <th>Payment Method</th>
+                        <th>Requested By</th>
+                        <th>Status</th>
+                        <th>Payout Reference</th>
+                        <th>Request Date</th>
+                        <th>Manage Withdrawal</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for withdrawal in withdrawals %}
+                    {% set status = (withdrawal.status or 'pending')|lower %}
+                    <tr>
+                        <td><span class="withdrawal-id">#{{ withdrawal.id }}</span></td>
+
+                        <td>
+                            <span class="withdrawal-amount">
+                                RWF {{ "{:,.0f}".format(withdrawal.amount|float) }}
+                            </span>
+                        </td>
+
+                        <td>{{ withdrawal.method or '—' }}</td>
+
+                        <td>
+                            {% if withdrawal.requested_by %}
+                            <div class="withdrawal-user">
+                                {{ withdrawal.requested_by.full_name|default(withdrawal.requested_by.email|default('Administrator'), true) }}
+                            </div>
+                            <small class="text-muted">
+                                {{ withdrawal.requested_by.email|default('', true) }}
+                            </small>
+                            {% else %}
+                            <span class="text-muted">Administrator</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="status-badge status-{{ status }}">
+                                {{ status }}
+                            </span>
+                        </td>
+
+                        <td>{{ withdrawal.payout_reference or '—' }}</td>
+
+                        <td>
+                            {% if withdrawal.created_at %}
+                            {{ withdrawal.created_at.strftime('%d %b %Y') }}
+                            <small class="d-block text-muted">
+                                {{ withdrawal.created_at.strftime('%H:%M') }}
+                            </small>
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if status in ['pending', 'processing'] %}
+                            <form method="POST"
+                                  action="{{ url_for('admin_update_withdrawal', withdrawal_id=withdrawal.id) }}"
+                                  class="action-form"
+                                  onsubmit="return confirm('Confirm this platform withdrawal status update?');">
+
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <select name="status" class="form-select" required>
+                                    <option value="">Select status</option>
+                                    {% if status == 'pending' %}
+                                    <option value="processing">Processing</option>
+                                    {% endif %}
+                                    <option value="paid">Paid</option>
+                                    <option value="rejected">Rejected</option>
+                                </select>
+
+                                <input type="text"
+                                       name="payout_reference"
+                                       class="form-control"
+                                       maxlength="150"
+                                       placeholder="Payout reference">
+
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-check2-circle"></i>
+                                    Update Status
+                                </button>
+                            </form>
+                            {% else %}
+                            <span class="finalized-label">
+                                <i class="bi bi-lock"></i> Finalized
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <i class="bi bi-wallet2"></i>
+                                <h5>No Platform Withdrawal Records Found</h5>
+                                <p>
+                                    {% if selected_status|default('all') != 'all' %}
+                                    No platform withdrawals currently have this status.
+                                    {% else %}
+                                    Platform withdrawal records will appear here after they are created.
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if pagination and pagination.pages > 1 %}
+        <div class="pagination-wrapper">
+            <span class="text-muted small">
+                Showing page {{ pagination.page }} of {{ pagination.pages }}
+                | {{ pagination.total }} records
+            </span>
+
+            <nav aria-label="Platform withdrawal pagination">
+                <ul class="pagination pagination-sm mb-0">
+                    {% if pagination.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="{{ url_for('admin_withdrawals', page=pagination.prev_num, status=selected_status|default('all'), student_status=student_selected_status) }}">
+                            Previous
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% if pagination.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="{{ url_for('admin_withdrawals', page=pagination.next_num, status=selected_status|default('all'), student_status=student_selected_status) }}">
+                            Next
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- =================================================
+         STUDENT WITHDRAWALS
+    ================================================== -->
+
+    <div class="section-tag">
+        <i class="bi bi-mortarboard"></i>
+        STUDENT EARNINGS AND CASH-OUT
+    </div>
+
+    <div class="withdrawal-panel">
+        <div class="panel-heading">
+            <div>
+                <h3 class="panel-title">
+                    <i class="bi bi-wallet"></i>
+                    Student Withdrawal Summary
+                </h3>
+                <p class="panel-description">
+                    Student lesson earnings are tracked independently from platform revenue.
+                </p>
+            </div>
+        </div>
+
+        <div class="withdrawal-stat-grid">
+
+            <div class="withdrawal-stat">
+                <div class="stat-icon icon-blue">
+                    <i class="bi bi-cash-coin"></i>
+                </div>
+                <div class="stat-label">Available Student Earnings</div>
+                <div class="stat-value">
+                    RWF {{ "{:,.0f}".format(student_available) }}
+                </div>
+                <div class="stat-description">
+                    Eligible earnings available for withdrawal
+                </div>
+            </div>
+
+            <div class="withdrawal-stat">
+                <div class="stat-icon icon-green">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div class="stat-label">Student Withdrawals Paid</div>
+                <div class="stat-value">
+                    RWF {{ "{:,.0f}".format(student_paid) }}
+                </div>
+                <div class="stat-description">
+                    Completed student cash-outs
+                </div>
+            </div>
+
+            <div class="withdrawal-stat">
+                <div class="stat-icon icon-orange">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <div class="stat-label">Student Earnings Reserved</div>
+                <div class="stat-value">
+                    RWF {{ "{:,.0f}".format(student_reserved) }}
+                </div>
+                <div class="stat-description">
+                    Pending and processing student requests
+                </div>
+            </div>
+
+            <div class="withdrawal-stat">
+                <div class="stat-icon icon-purple">
+                    <i class="bi bi-receipt"></i>
+                </div>
+                <div class="stat-label">Student Requests</div>
+                <div class="stat-value">
+                    {{ student_total_requests|default(student_withdrawals|length) }}
+                </div>
+                <div class="stat-description">
+                    Student withdrawal records
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- STUDENT WITHDRAWAL HISTORY -->
+
+    <div class="withdrawal-panel" id="student-withdrawals">
+        <div class="panel-heading">
+            <div>
+                <h3 class="panel-title">
+                    <i class="bi bi-people"></i>
+                    Student Withdrawal Requests
+                </h3>
+                <p class="panel-description">
+                    Review student cash-out requests. Student wallet funds are deducted only when a request is marked Paid.
+                </p>
+            </div>
+
+            <form method="GET"
+                  action="{{ url_for('admin_withdrawals') }}"
+                  class="withdrawal-filter">
+
+                <input type="hidden"
+                       name="status"
+                       value="{{ selected_status|default('all') }}">
+
+                <div class="filter-field">
+                    <label for="student-withdrawal-status">STUDENT REQUEST STATUS</label>
+                    <select name="student_status"
+                            id="student-withdrawal-status"
+                            class="form-select form-select-sm"
+                            onchange="this.form.submit()">
+                        {% for status_option in ['all', 'pending', 'processing', 'paid', 'rejected'] %}
+                        <option value="{{ status_option }}"
+                            {% if student_selected_status == status_option %}selected{% endif %}>
+                            {{ status_option|title if status_option != 'all' else 'All Student Requests' }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+        </div>
+
+        <div class="withdrawal-table-wrapper">
+            <table class="table withdrawal-table">
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Student</th>
+                        <th>Amount</th>
+                        <th>Payment Method</th>
+                        <th>Account Details</th>
+                        <th>Status</th>
+                        <th>Payout Reference</th>
+                        <th>Request Date</th>
+                        <th>Manage Request</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for student_withdrawal in student_withdrawals %}
+                    {% set student_status = (student_withdrawal.status or 'pending')|lower %}
+
+                    <tr>
+                        <td>
+                            <span class="withdrawal-id">
+                                #{{ student_withdrawal.id }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if student_withdrawal.student %}
+                            <div class="withdrawal-user">
+                                {{ student_withdrawal.student.full_name|default(student_withdrawal.student.email|default('Student'), true) }}
+                            </div>
+                            <small class="text-muted">
+                                {{ student_withdrawal.student.email|default('', true) }}
+                            </small>
+                            {% else %}
+                            <span class="text-muted">Student account unavailable</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="withdrawal-amount">
+                                RWF {{ "{:,.0f}".format(student_withdrawal.amount|float) }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ student_withdrawal.payment_method|default('—', true) }}
+                        </td>
+
+                        <td>
+                            <div class="account-details">
+                                {{ student_withdrawal.account_details|default('—', true) }}
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="status-badge status-{{ student_status }}">
+                                {{ student_status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ student_withdrawal.payout_reference|default('—', true) }}
+                        </td>
+
+                        <td>
+                            {% if student_withdrawal.created_at %}
+                            {{ student_withdrawal.created_at.strftime('%d %b %Y') }}
+                            <small class="d-block text-muted">
+                                {{ student_withdrawal.created_at.strftime('%H:%M') }}
+                            </small>
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if student_status in ['pending', 'processing'] %}
+                            <form method="POST"
+                                  action="{{ url_for('admin_update_student_withdrawal', withdrawal_id=student_withdrawal.id) }}"
+                                  class="action-form"
+                                  onsubmit="return confirm('Confirm this student withdrawal update?');">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <select name="status"
+                                        class="form-select"
+                                        required>
+                                    <option value="">Select status</option>
+
+                                    {% if student_status == 'pending' %}
+                                    <option value="processing">Processing</option>
+                                    {% endif %}
+
+                                    <option value="paid">Paid</option>
+                                    <option value="rejected">Rejected</option>
+                                </select>
+
+                                <input type="text"
+                                       name="payout_reference"
+                                       class="form-control"
+                                       maxlength="150"
+                                       placeholder="Payout reference">
+
+                                <input type="text"
+                                       name="admin_note"
+                                       class="form-control"
+                                       maxlength="1000"
+                                       placeholder="Admin note (optional)">
+
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-check2-circle"></i>
+                                    Update Student Request
+                                </button>
+                            </form>
+                            {% else %}
+                            <span class="finalized-label">
+                                <i class="bi bi-lock"></i>
+                                Finalized
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="9">
+                            <div class="empty-state">
+                                <i class="bi bi-person-wallet"></i>
+                                <h5>No Student Withdrawal Requests Found</h5>
+                                <p>
+                                    {% if student_selected_status != 'all' %}
+                                    No student withdrawal requests currently have this status.
+                                    {% else %}
+                                    Student cash-out requests will appear here when students submit them.
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if student_pagination and student_pagination.pages > 1 %}
+        <div class="pagination-wrapper">
+            <span class="text-muted small">
+                Showing page {{ student_pagination.page }}
+                of {{ student_pagination.pages }}
+                | {{ student_pagination.total }} student requests
+            </span>
+
+            <nav aria-label="Student withdrawal pagination">
+                <ul class="pagination pagination-sm mb-0">
+
+                    {% if student_pagination.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="{{ url_for('admin_withdrawals',
+                               page=pagination.page if pagination else 1,
+                               status=selected_status|default('all'),
+                               student_page=student_pagination.prev_num,
+                               student_status=student_selected_status) }}">
+                            Previous
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% if student_pagination.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="{{ url_for('admin_withdrawals',
+                               page=pagination.page if pagination else 1,
+                               status=selected_status|default('all'),
+                               student_page=student_pagination.next_num,
+                               student_status=student_selected_status) }}">
+                            Next
+                        </a>
+                    </li>
+                    {% endif %}
+
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="withdrawal-panel">
+        <div class="panel-heading">
+            <div>
+                <h3 class="panel-title">
+                    <i class="bi bi-shield-check"></i>
+                    Withdrawal Accounting Separation
+                </h3>
+                <p class="panel-description">
+                    Important rules used to protect platform and student funds.
+                </p>
+            </div>
+        </div>
+
+        <div class="status-overview">
+            <div class="status-overview-item">
+                <strong><i class="bi bi-bank text-primary"></i></strong>
+                <span>Platform Revenue</span>
+                <small>Approved subscription revenue only.</small>
+            </div>
+
+            <div class="status-overview-item">
+                <strong><i class="bi bi-mortarboard text-primary"></i></strong>
+                <span>Student Earnings</span>
+                <small>Eligible lesson-completion rewards only.</small>
+            </div>
+
+            <div class="status-overview-item">
+                <strong><i class="bi bi-hourglass-split text-primary"></i></strong>
+                <span>Pending Requests</span>
+                <small>Reserved without immediately deducting the wallet.</small>
+            </div>
+
+            <div class="status-overview-item">
+                <strong><i class="bi bi-check-circle text-success"></i></strong>
+                <span>Paid Requests</span>
+                <small>Student wallet is deducted when payment is confirmed.</small>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

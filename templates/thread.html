@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+
+{% block title %}Conversation | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+.chat-page {
+    max-width: 1050px;
+    margin: 25px auto;
+    padding: 18px;
+}
+
+.chat-panel {
+    background: white;
+    border: 1px solid #e8edf5;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(15,23,42,.04);
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 17px 20px;
+    background: linear-gradient(110deg, #3151cf, #7655dc);
+    color: white;
+}
+
+.chat-back {
+    display: grid;
+    place-items: center;
+    width: 37px;
+    height: 37px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.17);
+    color: white !important;
+    text-decoration: none !important;
+    font-size: 20px;
+}
+
+.chat-avatar {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255,255,255,.2);
+    font-size: 19px;
+    font-weight: 850;
+}
+
+.chat-user {
+    flex: 1;
+    min-width: 0;
+}
+
+.chat-user h2 {
+    margin: 0;
+    color: white;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.chat-user p {
+    margin: 4px 0 0;
+    font-size: 11px;
+    color: rgba(255,255,255,.8);
+}
+
+.chat-body {
+    min-height: 420px;
+    max-height: 560px;
+    overflow-y: auto;
+    padding: 23px;
+    background: #f7f9fd;
+}
+
+.chat-empty {
+    text-align: center;
+    color: #718096;
+    padding: 80px 15px;
+}
+
+.chat-empty strong {
+    display: block;
+    color: #172554;
+    margin-bottom: 7px;
+}
+
+.chat-message {
+    display: flex;
+    margin-bottom: 15px;
+}
+
+.chat-message.mine {
+    justify-content: flex-end;
+}
+
+.chat-bubble {
+    max-width: 75%;
+    padding: 12px 15px;
+    border-radius: 14px;
+    background: white;
+    border: 1px solid #e8edf5;
+    color: #334155;
+    box-shadow: 0 2px 7px rgba(15,23,42,.025);
+    overflow-wrap: anywhere;
+}
+
+.chat-message.mine .chat-bubble {
+    background: #4361ee;
+    border-color: #4361ee;
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+
+.chat-message:not(.mine) .chat-bubble {
+    border-bottom-left-radius: 4px;
+}
+
+.chat-text {
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+.chat-time {
+    display: block;
+    margin-top: 7px;
+    font-size: 9px;
+    text-align: right;
+    opacity: .7;
+}
+
+.chat-compose {
+    display: flex;
+    align-items: flex-end;
+    gap: 11px;
+    padding: 16px;
+    border-top: 1px solid #e8edf5;
+    background: white;
+}
+
+.chat-compose textarea {
+    flex: 1;
+    min-height: 45px;
+    max-height: 130px;
+    resize: vertical;
+    padding: 12px 14px;
+    border: 1px solid #dce3ef;
+    border-radius: 11px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.chat-compose textarea:focus {
+    border-color: #4361ee;
+    box-shadow: 0 0 0 3px rgba(67,97,238,.1);
+}
+
+.chat-send {
+    height: 45px;
+    padding: 0 19px;
+    border: none;
+    border-radius: 10px;
+    background: #4361ee;
+    color: white;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.chat-send:hover {
+    background: #3151cf;
+}
+
+.chat-help {
+    padding: 0 17px 12px;
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+@media(max-width:600px) {
+    .chat-page {
+        padding: 10px;
+    }
+
+    .chat-body {
+        min-height: 380px;
+        padding: 14px;
+    }
+
+    .chat-bubble {
+        max-width: 90%;
+    }
+
+    .chat-compose {
+        padding: 11px;
+    }
+
+    .chat-send {
+        padding: 0 13px;
+    }
+}
+</style>
+
+<div class="chat-page">
+
+    <div class="chat-panel">
+
+        <div class="chat-header">
+
+            <a href="{{ url_for('messages') }}"
+               class="chat-back"
+               title="Back to messages">
+                ←
+            </a>
+
+            <div class="chat-avatar">
+                {{ other_user_name[:1]|upper }}
+            </div>
+
+            <div class="chat-user">
+                <h2>{{ other_user_name }}</h2>
+                <p>SmartLearn Rwanda conversation</p>
+            </div>
+
+        </div>
+
+        <div class="chat-body" id="chatBody">
+
+            {% for message in conversation_messages %}
+
+                {% set is_mine = message.sender_id == current_user.id %}
+
+                <div class="chat-message {% if is_mine %}mine{% endif %}">
+
+                    <div class="chat-bubble">
+
+                        <div class="chat-text">{{ message.body }}</div>
+
+                        <span class="chat-time">
+                            {{ message.created_at.strftime('%d %b %Y, %H:%M') }}
+
+                            {% if is_mine %}
+                                · Sent
+                            {% endif %}
+                        </span>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="chat-empty">
+                    <strong>Start your conversation</strong>
+                    <span>Send your first message below.</span>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('message_thread', user_id=other_user.id) }}"
+              class="chat-compose">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <textarea
+                name="body"
+                id="messageBody"
+                maxlength="5000"
+                placeholder="Write your message..."
+                required></textarea>
+
+            <button type="submit" class="chat-send">
+                Send ➤
+            </button>
+
+        </form>
+
+        <div class="chat-help">
+            Maximum message length: 5,000 characters.
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const chatBody = document.getElementById("chatBody");
+
+    if (chatBody) {
+        chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+});
+</script>
+
+{% endblock %}

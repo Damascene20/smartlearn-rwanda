@@ -1,0 +1,784 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Assessment | SmartLearn Rwanda{% endblock %}
+
+{% block content %}
+
+<style>
+.assessment-manage {
+    --am-primary: #4361ee;
+    --am-purple: #7950e8;
+    --am-dark: #172554;
+    --am-text: #334155;
+    --am-muted: #64748b;
+    --am-border: #e2e8f0;
+
+    max-width: 1250px;
+    margin: auto;
+    padding: 30px 16px 55px;
+    color: var(--am-text);
+}
+
+.am-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.am-header h2 {
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    font-weight: 800;
+    color: var(--am-dark);
+    margin-bottom: 7px;
+}
+
+.am-header p {
+    color: var(--am-muted);
+    margin: 0;
+}
+
+.am-header-icon {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    color: white;
+    font-size: 1.6rem;
+    border-radius: 17px;
+    background: linear-gradient(135deg, var(--am-primary), var(--am-purple));
+    box-shadow: 0 8px 20px rgba(67, 97, 238, .2);
+}
+
+.am-card {
+    background: white;
+    border: 1px solid var(--am-border);
+    border-radius: 18px;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, .045);
+    margin-bottom: 22px;
+    overflow: hidden;
+}
+
+.am-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 19px 22px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.am-card-header h5 {
+    color: var(--am-dark);
+    font-weight: 750;
+    margin: 0;
+    font-size: 1.03rem;
+}
+
+.am-card-body {
+    padding: 22px;
+}
+
+.am-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.am-stat {
+    background: white;
+    border: 1px solid var(--am-border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, .035);
+}
+
+.am-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 13px;
+}
+
+.am-stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 1.2rem;
+    background: #eef2ff;
+    color: var(--am-primary);
+}
+
+.am-stat-value {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--am-dark);
+    line-height: 1.2;
+}
+
+.am-stat-label {
+    font-size: .84rem;
+    color: var(--am-muted);
+    margin-top: 5px;
+}
+
+.am-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.am-info-item {
+    background: #f8faff;
+    border: 1px solid #e8edff;
+    border-radius: 12px;
+    padding: 15px;
+}
+
+.am-info-label {
+    font-size: .77rem;
+    font-weight: 700;
+    color: var(--am-muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.am-info-value {
+    font-weight: 750;
+    color: var(--am-dark);
+    font-size: .95rem;
+    overflow-wrap: anywhere;
+}
+
+.am-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 30px;
+    padding: 7px 12px;
+    font-size: .78rem;
+    font-weight: 750;
+}
+
+.am-ready {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.am-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.am-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 15px;
+    border-radius: 10px;
+    font-size: .85rem;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: all .2s ease;
+    cursor: pointer;
+}
+
+.am-btn:hover {
+    transform: translateY(-1px);
+}
+
+.am-btn-primary {
+    color: white;
+    background: linear-gradient(135deg, var(--am-primary), var(--am-purple));
+}
+
+.am-btn-primary:hover {
+    color: white;
+    box-shadow: 0 6px 15px rgba(67, 97, 238, .2);
+}
+
+.am-btn-outline {
+    background: white;
+    color: #475569;
+    border-color: #dbe3ef;
+}
+
+.am-btn-outline:hover {
+    background: #f8fafc;
+    color: var(--am-dark);
+}
+
+.am-btn-danger {
+    background: #fff1f2;
+    color: #be123c;
+    border-color: #fecdd3;
+}
+
+.am-btn-danger:hover {
+    background: #ffe4e6;
+    color: #9f1239;
+}
+
+.am-btn-sm {
+    padding: 7px 10px;
+    font-size: .78rem;
+}
+
+.am-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.am-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+.am-table th {
+    background: #f8fafc;
+    color: #64748b;
+    font-size: .76rem;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    font-weight: 750;
+    padding: 14px 15px;
+    border-bottom: 1px solid var(--am-border);
+    white-space: nowrap;
+}
+
+.am-table td {
+    padding: 15px;
+    border-bottom: 1px solid #edf0f5;
+    font-size: .87rem;
+    vertical-align: middle;
+}
+
+.am-table tbody tr:hover {
+    background: #fafbff;
+}
+
+.am-question-text {
+    font-weight: 650;
+    color: var(--am-dark);
+    min-width: 220px;
+}
+
+.am-option-list {
+    color: var(--am-muted);
+    font-size: .8rem;
+    line-height: 1.7;
+}
+
+.am-empty {
+    padding: 35px 15px;
+    text-align: center;
+    color: var(--am-muted);
+}
+
+.am-empty i {
+    display: block;
+    font-size: 2.3rem;
+    color: #94a3b8;
+    margin-bottom: 12px;
+}
+
+.am-alert {
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 20px;
+    font-size: .88rem;
+}
+
+.am-alert-warning {
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.am-alert-success {
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.am-danger-zone {
+    border: 1px solid #fecdd3;
+    background: #fffafa;
+    border-radius: 14px;
+    padding: 19px;
+}
+
+.am-danger-zone h6 {
+    color: #be123c;
+    font-weight: 750;
+}
+
+@media (max-width: 900px) {
+    .am-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .am-info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+    .assessment-manage {
+        padding: 20px 11px 35px;
+    }
+
+    .am-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .am-stat {
+        padding: 14px;
+    }
+
+    .am-stat-value {
+        font-size: 1.45rem;
+    }
+
+    .am-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .am-card-body {
+        padding: 16px;
+    }
+
+    .am-card-header {
+        padding: 16px;
+    }
+
+    .am-header-icon {
+        width: 48px;
+        height: 48px;
+    }
+
+    .am-actions {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .am-actions .am-btn {
+        width: 100%;
+    }
+}
+</style>
+
+
+<div class="assessment-manage">
+
+    <!-- HEADER -->
+
+    <div class="am-header">
+
+        <div>
+            <h2>Manage Assessment</h2>
+
+            <p>
+                Manage questions, monitor readiness and review student performance.
+            </p>
+        </div>
+
+        <div class="am-header-icon">
+            <i class="bi bi-clipboard2-check"></i>
+        </div>
+
+    </div>
+
+
+    <!-- ASSESSMENT INFORMATION -->
+
+    <div class="am-card">
+
+        <div class="am-card-header">
+
+            <h5>
+                <i class="bi bi-info-circle me-2 text-primary"></i>
+                Assessment Information
+            </h5>
+
+            {% if assessment_ready %}
+                <span class="am-status am-ready">
+                    <i class="bi bi-check-circle-fill"></i>
+                    Ready for Students
+                </span>
+            {% else %}
+                <span class="am-status am-pending">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    Incomplete Assessment
+                </span>
+            {% endif %}
+
+        </div>
+
+        <div class="am-card-body">
+
+            <div class="am-info-grid">
+
+                <div class="am-info-item">
+                    <div class="am-info-label">Assessment</div>
+                    <div class="am-info-value">{{ quiz.title }}</div>
+                </div>
+
+                <div class="am-info-item">
+                    <div class="am-info-label">Course</div>
+                    <div class="am-info-value">{{ course.title }}</div>
+                </div>
+
+                <div class="am-info-item">
+                    <div class="am-info-label">Lesson</div>
+                    <div class="am-info-value">{{ lesson.title }}</div>
+                </div>
+
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4 am-actions">
+
+                <a href="{{ url_for('assessment_edit', quiz_id=quiz.id) }}"
+                   class="am-btn am-btn-outline">
+
+                    <i class="bi bi-pencil-square"></i>
+                    Edit Assessment
+
+                </a>
+
+                <a href="{{ url_for('assessment_dashboard') }}"
+                   class="am-btn am-btn-outline">
+
+                    <i class="bi bi-arrow-left"></i>
+                    Back to Dashboard
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+
+    <div class="am-stat-grid">
+
+        <div class="am-stat">
+
+            <div class="am-stat-top">
+                <div class="am-stat-icon">
+                    <i class="bi bi-question-circle"></i>
+                </div>
+            </div>
+
+            <div class="am-stat-value">{{ question_count }}</div>
+            <div class="am-stat-label">Total Questions</div>
+
+        </div>
+
+
+        <div class="am-stat">
+
+            <div class="am-stat-top">
+                <div class="am-stat-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+            </div>
+
+            <div class="am-stat-value">{{ attempt_count }}</div>
+            <div class="am-stat-label">Student Attempts</div>
+
+        </div>
+
+
+        <div class="am-stat">
+
+            <div class="am-stat-top">
+                <div class="am-stat-icon">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+            </div>
+
+            <div class="am-stat-value">{{ passed_attempts }}</div>
+            <div class="am-stat-label">Passed Attempts</div>
+
+        </div>
+
+
+        <div class="am-stat">
+
+            <div class="am-stat-top">
+                <div class="am-stat-icon">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+            </div>
+
+            <div class="am-stat-value">{{ failed_attempts }}</div>
+            <div class="am-stat-label">Failed Attempts</div>
+
+        </div>
+
+    </div>
+
+
+    <!-- READINESS -->
+
+    {% if assessment_ready %}
+
+        <div class="am-alert am-alert-success">
+
+            <i class="bi bi-check-circle-fill me-2"></i>
+
+            This assessment has at least 10 questions and meets
+            the minimum question requirement.
+
+        </div>
+
+    {% else %}
+
+        <div class="am-alert am-alert-warning">
+
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+            This assessment needs
+            <strong>{{ 10 - question_count }} more question(s)</strong>
+            before it meets the minimum requirement of 10 questions.
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- QUESTION MANAGEMENT -->
+
+    <div class="am-card">
+
+        <div class="am-card-header">
+
+            <h5>
+                <i class="bi bi-list-check me-2 text-primary"></i>
+                Assessment Questions
+            </h5>
+
+            {% if attempt_count == 0 %}
+
+                <a href="{{ url_for('assessment_question_add', quiz_id=quiz.id) }}"
+                   class="am-btn am-btn-primary">
+
+                    <i class="bi bi-plus-circle"></i>
+                    Add Question
+
+                </a>
+
+            {% else %}
+
+                <span class="am-status am-pending">
+                    <i class="bi bi-lock-fill"></i>
+                    Questions Locked
+                </span>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="am-table-wrapper">
+
+            <table class="am-table">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Question</th>
+                        <th>Answer Options</th>
+                        <th>Correct Answer</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for question in questions %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ loop.index }}</strong>
+                        </td>
+
+                        <td>
+                            <div class="am-question-text">
+                                {{ question.question_text }}
+                            </div>
+                        </td>
+
+                        <td>
+                            <div class="am-option-list">
+                                <div>A. {{ question.option_a }}</div>
+                                <div>B. {{ question.option_b }}</div>
+                                <div>C. {{ question.option_c }}</div>
+                                <div>D. {{ question.option_d }}</div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="am-status am-ready">
+                                {{ question.correct_option }}
+                            </span>
+                        </td>
+
+                        <td>
+
+                            {% if attempt_count == 0 %}
+
+                            <div class="d-flex flex-wrap gap-2">
+
+                                <a href="{{ url_for(
+                                    'assessment_question_edit',
+                                    question_id=question.id
+                                ) }}"
+                                   class="am-btn am-btn-outline am-btn-sm">
+
+                                    <i class="bi bi-pencil"></i>
+                                    Edit
+
+                                </a>
+
+                                <form method="POST"
+                                      action="{{ url_for(
+                                          'assessment_question_delete',
+                                          question_id=question.id
+                                      ) }}"
+                                      onsubmit="return confirm('Delete this question?');">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button type="submit"
+                                            class="am-btn am-btn-danger am-btn-sm">
+
+                                        <i class="bi bi-trash"></i>
+                                        Delete
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                            {% else %}
+
+                                <span class="text-muted small">
+                                    <i class="bi bi-lock"></i>
+                                    Locked
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5">
+
+                            <div class="am-empty">
+
+                                <i class="bi bi-clipboard-x"></i>
+
+                                <strong>No questions added yet.</strong>
+
+                                <p class="mb-0 mt-2">
+                                    Add questions to prepare this assessment for students.
+                                </p>
+
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- ASSESSMENT DELETE -->
+
+    <div class="am-card">
+
+        <div class="am-card-body">
+
+            <div class="am-danger-zone">
+
+                <h6>
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Delete Assessment
+                </h6>
+
+                <p class="text-muted small mb-3">
+                    Deleting this assessment also removes its associated
+                    questions. Assessments with existing student attempts
+                    cannot be deleted through this page.
+                </p>
+
+                {% if attempt_count == 0 %}
+
+                <form method="POST"
+                      action="{{ url_for('assessment_delete', quiz_id=quiz.id) }}"
+                      onsubmit="return confirm('Are you sure you want to permanently delete this assessment and all its questions?');">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit"
+                            class="am-btn am-btn-danger">
+
+                        <i class="bi bi-trash"></i>
+                        Delete Assessment
+
+                    </button>
+
+                </form>
+
+                {% else %}
+
+                    <span class="am-status am-pending">
+                        <i class="bi bi-lock-fill"></i>
+                        Deletion unavailable: student attempts exist
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

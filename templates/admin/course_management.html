@@ -37,4 +37,11 @@
     {% else %}<div class="empty">No courses have been created yet. Use “Add New Course” to begin.</div>{% endif %}
   </div>
 </div>
+<a href="{{ url_for('teacher_dashboard') }}"
+                   class="am-btn am-btn-outline">
+
+                    <i class="bi bi-arrow-left"></i>
+                    Back to Dashboard
+
+                </a>
 {% endblock %}
