@@ -8,6 +8,7 @@
 <style>
 /* =========================================
    SMARTLEARN - ASSESSMENT ANALYTICS
+   Professional readable dashboard
 ========================================= */
 
 .assessment-dashboard {
@@ -28,24 +29,27 @@
     background: var(--background);
     color: var(--text);
     min-height: 100vh;
-    padding: 18px;
+    padding: 22px;
+    font-size: 14px;
 }
 
 .ad-layout {
     max-width: 1700px;
     margin: auto;
     display: grid;
-    grid-template-columns: 215px minmax(0, 1fr);
-    gap: 15px;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 20px;
 }
 
-/* SIDEBAR */
+/* =========================================
+   SIDEBAR
+========================================= */
 
 .ad-sidebar {
     background: linear-gradient(180deg, #09234e, #061735);
     color: white;
-    border-radius: 12px;
-    padding: 17px 11px;
+    border-radius: 14px;
+    padding: 20px 14px;
     min-height: 850px;
     display: flex;
     flex-direction: column;
@@ -54,64 +58,65 @@
 .ad-brand {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 5px 8px 20px;
+    gap: 12px;
+    padding: 7px 9px 22px;
     border-bottom: 1px solid rgba(255,255,255,.13);
-    margin-bottom: 18px;
+    margin-bottom: 20px;
 }
 
 .ad-brand-icon {
-    width: 39px;
-    height: 39px;
+    width: 45px;
+    height: 45px;
     background: rgba(255,255,255,.13);
-    border-radius: 9px;
+    border-radius: 11px;
     display: grid;
     place-items: center;
-    font-size: 19px;
+    font-size: 22px;
 }
 
 .ad-brand strong {
     display: block;
-    font-size: 12px;
+    font-size: 15px;
     letter-spacing: .4px;
 }
 
 .ad-brand small {
     color: #a9c0df;
-    font-size: 9px;
+    font-size: 11px;
 }
 
 .ad-side-label {
     color: #8da9d0;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 800;
     letter-spacing: 1px;
-    padding: 10px 10px 7px;
+    padding: 12px 11px 8px;
     text-transform: uppercase;
 }
 
 .ad-nav {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
 }
 
 .ad-nav a {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 11px 10px;
+    gap: 12px;
+    padding: 13px 12px;
     color: #c6d4e8;
     text-decoration: none;
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 650;
-    border-radius: 7px;
+    border-radius: 8px;
     transition: .2s;
 }
 
 .ad-nav a i {
-    width: 17px;
+    width: 19px;
     text-align: center;
+    font-size: 15px;
 }
 
 .ad-nav a:hover,
@@ -123,26 +128,30 @@
 .ad-sidebar-info {
     background: rgba(255,255,255,.07);
     border: 1px solid rgba(255,255,255,.1);
-    border-radius: 9px;
-    padding: 12px;
-    margin-top: 25px;
-    font-size: 10px;
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 27px;
+    font-size: 12px;
     color: #c2d3e9;
-    line-height: 1.7;
+    line-height: 1.9;
 }
 
 .ad-sidebar-info strong {
     color: white;
+    font-size: 13px;
 }
 
 .ad-sidebar-footer {
     margin-top: auto;
-    padding: 20px 9px 5px;
-    font-size: 9px;
+    padding: 22px 10px 6px;
+    font-size: 11px;
     color: #9eb3d0;
+    line-height: 1.7;
 }
 
-/* MAIN */
+/* =========================================
+   MAIN CONTENT
+========================================= */
 
 .ad-main {
     min-width: 0;
@@ -153,37 +162,39 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 15px;
-    margin-bottom: 17px;
+    gap: 17px;
+    margin-bottom: 20px;
 }
 
 .ad-heading h2 {
-    font-size: clamp(19px, 2.5vw, 25px);
+    font-size: clamp(25px, 2.2vw, 32px);
     font-weight: 900;
     color: #142944;
     margin: 0;
-    letter-spacing: -.4px;
+    letter-spacing: -.5px;
+    line-height: 1.3;
 }
 
 .ad-heading p {
     color: var(--muted);
-    font-size: 11px;
-    margin: 5px 0 0;
+    font-size: 14px;
+    margin: 7px 0 0;
+    line-height: 1.6;
 }
 
 .ad-top-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     flex-wrap: wrap;
 }
 
 .ad-date {
-    padding: 9px 12px;
+    padding: 11px 14px;
     border: 1px solid var(--border);
     background: white;
-    border-radius: 7px;
-    font-size: 10px;
+    border-radius: 8px;
+    font-size: 13px;
     color: #516176;
     font-weight: 650;
 }
@@ -192,11 +203,11 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
-    border-radius: 7px;
-    padding: 9px 13px;
+    gap: 8px;
+    border-radius: 8px;
+    padding: 11px 15px;
     text-decoration: none !important;
-    font-size: 10px;
+    font-size: 13px;
     font-weight: 800;
     border: 1px solid transparent;
     transition: .2s;
@@ -222,18 +233,20 @@
     background: #eef3fa;
 }
 
-/* KPI CARDS */
+/* =========================================
+   KPI CARDS
+========================================= */
 
 .ad-kpis {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 15px;
+    gap: 14px;
+    margin-bottom: 20px;
 }
 
 .ad-kpi {
-    padding: 14px 13px;
-    border-radius: 9px;
+    padding: 19px 16px;
+    border-radius: 11px;
     color: white;
     min-width: 0;
     position: relative;
@@ -286,70 +299,73 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 5px;
+    gap: 7px;
     position: relative;
     z-index: 1;
 }
 
 .ad-kpi-label {
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 800;
     text-transform: uppercase;
-    opacity: .92;
+    opacity: .95;
     letter-spacing: .3px;
 }
 
 .ad-kpi-icon {
-    font-size: 19px;
+    font-size: 23px;
     opacity: .85;
 }
 
 .ad-kpi-value {
-    font-size: clamp(19px, 2vw, 26px);
+    font-size: clamp(27px, 2.2vw, 34px);
     font-weight: 900;
-    margin-top: 12px;
+    margin-top: 14px;
     position: relative;
     z-index: 1;
     overflow-wrap: anywhere;
 }
 
 .ad-kpi-sub {
-    font-size: 9px;
-    opacity: .85;
-    margin-top: 3px;
+    font-size: 12px;
+    opacity: .9;
+    margin-top: 5px;
     position: relative;
     z-index: 1;
+    line-height: 1.5;
 }
 
-/* PANELS AND CHARTS */
+/* =========================================
+   PANELS AND CHARTS
+========================================= */
 
 .ad-grid {
     display: grid;
     grid-template-columns: 1.1fr 1fr 1.2fr;
-    gap: 12px;
-    margin-bottom: 13px;
+    gap: 16px;
+    margin-bottom: 17px;
 }
 
 .ad-panel {
     background: white;
     border: 1px solid var(--border);
-    border-radius: 9px;
+    border-radius: 11px;
     min-width: 0;
     overflow: hidden;
-    box-shadow: 0 2px 8px rgba(20,40,70,.025);
+    box-shadow: 0 2px 8px rgba(20,40,70,.035);
 }
 
 .ad-panel-header {
-    padding: 13px 14px;
+    padding: 16px 17px;
     border-bottom: 1px solid #edf0f5;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
 }
 
 .ad-panel-header h5 {
-    font-size: 10px;
+    font-size: 14px;
     font-weight: 900;
     color: #253b58;
     text-transform: uppercase;
@@ -359,55 +375,57 @@
 
 .ad-panel-header small {
     color: #8b97a8;
-    font-size: 9px;
+    font-size: 12px;
 }
 
 .ad-panel-body {
-    padding: 13px;
+    padding: 17px;
 }
 
 .ad-chart {
     position: relative;
-    height: 215px;
+    height: 230px;
     width: 100%;
 }
 
 .ad-chart.tall {
-    height: 235px;
+    height: 250px;
 }
 
 .ad-chart-legend {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 12px;
-    margin-top: 10px;
-    font-size: 9px;
+    gap: 14px;
+    margin-top: 12px;
+    font-size: 12px;
     color: #68788b;
 }
 
 .ad-legend-dot {
-    width: 8px;
-    height: 8px;
+    width: 9px;
+    height: 9px;
     display: inline-block;
     border-radius: 50%;
-    margin-right: 4px;
+    margin-right: 5px;
 }
 
-/* STATUS OVERVIEW */
+/* =========================================
+   STATUS OVERVIEW
+========================================= */
 
 .ad-status-list {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 18px;
 }
 
 .ad-status-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
-    font-size: 10px;
+    gap: 12px;
+    font-size: 13px;
 }
 
 .ad-status-name {
@@ -421,11 +439,11 @@
 }
 
 .ad-progress {
-    height: 7px;
+    height: 9px;
     background: #edf1f6;
     border-radius: 20px;
     overflow: hidden;
-    margin-top: 6px;
+    margin-top: 8px;
 }
 
 .ad-progress span {
@@ -437,36 +455,38 @@
 .ad-status-footer {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    margin-top: 20px;
+    gap: 10px;
+    margin-top: 22px;
 }
 
 .ad-status-box {
-    padding: 11px;
-    border-radius: 7px;
+    padding: 14px;
+    border-radius: 8px;
     background: #f4f7fb;
 }
 
 .ad-status-box strong {
     display: block;
-    font-size: 18px;
+    font-size: 23px;
     color: #243c5c;
 }
 
 .ad-status-box small {
     color: #8290a2;
-    font-size: 9px;
+    font-size: 11px;
 }
 
-/* TABLES */
+/* =========================================
+   TABLES
+========================================= */
 
 .ad-table-panel {
     background: white;
     border: 1px solid var(--border);
-    border-radius: 9px;
+    border-radius: 11px;
     overflow: hidden;
-    margin-bottom: 13px;
-    box-shadow: 0 2px 8px rgba(20,40,70,.025);
+    margin-bottom: 17px;
+    box-shadow: 0 2px 8px rgba(20,40,70,.035);
 }
 
 .ad-table-header {
@@ -474,32 +494,32 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
-    padding: 14px 16px;
+    gap: 12px;
+    padding: 17px 19px;
     border-bottom: 1px solid #edf0f5;
 }
 
 .ad-table-header h5 {
     margin: 0;
-    font-size: 11px;
+    font-size: 15px;
     font-weight: 900;
     color: #263b58;
     text-transform: uppercase;
 }
 
 .ad-table-header p {
-    margin: 4px 0 0;
+    margin: 5px 0 0;
     color: #8995a5;
-    font-size: 9px;
+    font-size: 12px;
 }
 
 .ad-search {
-    width: 240px;
+    width: 260px;
     max-width: 100%;
     border: 1px solid #dfe6ef;
-    border-radius: 6px;
-    padding: 8px 10px;
-    font-size: 10px;
+    border-radius: 7px;
+    padding: 11px 13px;
+    font-size: 13px;
     outline: none;
 }
 
@@ -523,20 +543,21 @@
     background: #f4f7fb;
     color: #68788c;
     text-transform: uppercase;
-    font-size: 9px;
+    font-size: 12px;
     letter-spacing: .4px;
     font-weight: 900;
-    padding: 12px 13px;
+    padding: 15px 14px;
     white-space: nowrap;
     text-align: left;
 }
 
 .ad-table td {
-    padding: 12px 13px;
-    font-size: 10px;
+    padding: 15px 14px;
+    font-size: 13px;
     color: #526176;
     border-bottom: 1px solid #edf0f5;
     vertical-align: middle;
+    line-height: 1.6;
 }
 
 .ad-table tr:last-child td {
@@ -549,13 +570,14 @@
 
 .ad-table strong {
     color: #253b58;
+    font-weight: 800;
 }
 
 .ad-badge {
     display: inline-block;
-    padding: 5px 8px;
+    padding: 6px 10px;
     border-radius: 20px;
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 850;
     white-space: nowrap;
 }
@@ -579,12 +601,12 @@
 .ad-review {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     background: #eaf2ff;
     color: #1765c1 !important;
-    padding: 7px 10px;
-    border-radius: 6px;
-    font-size: 9px;
+    padding: 9px 12px;
+    border-radius: 7px;
+    font-size: 12px;
     font-weight: 850;
     text-decoration: none !important;
 }
@@ -596,46 +618,53 @@
 
 .ad-empty {
     text-align: center;
-    padding: 35px 15px !important;
+    padding: 45px 18px !important;
     color: #8b97a8 !important;
+    font-size: 14px !important;
 }
 
 .ad-empty i {
     display: block;
-    font-size: 28px;
-    margin-bottom: 9px;
+    font-size: 30px;
+    margin-bottom: 11px;
 }
 
-/* NOTICE */
+/* =========================================
+   NOTICE
+========================================= */
 
 .ad-notice {
     background: #eaf2ff;
     border: 1px solid #cbdcf6;
     border-left: 4px solid #1765c1;
-    border-radius: 7px;
-    padding: 12px 15px;
-    margin-bottom: 14px;
+    border-radius: 8px;
+    padding: 15px 18px;
+    margin-bottom: 18px;
     color: #315780;
-    font-size: 10px;
-    line-height: 1.7;
+    font-size: 13px;
+    line-height: 1.8;
 }
 
-/* FOOTER */
+/* =========================================
+   FOOTER
+========================================= */
 
 .ad-footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
     color: #8995a5;
-    font-size: 9px;
-    padding: 10px 2px;
+    font-size: 12px;
+    padding: 15px 3px;
 }
 
-/* RESPONSIVE */
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
 
-@media(max-width: 1350px) {
+@media(max-width: 1450px) {
     .ad-kpis {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -645,7 +674,7 @@
     }
 }
 
-@media(max-width: 900px) {
+@media(max-width: 1000px) {
     .ad-layout {
         grid-template-columns: 1fr;
     }
@@ -660,18 +689,22 @@
     }
 
     .ad-nav a {
-        padding: 9px;
+        padding: 11px;
     }
 
     .ad-sidebar-info,
     .ad-sidebar-footer {
         display: none;
     }
+
+    .ad-brand {
+        padding-bottom: 15px;
+    }
 }
 
-@media(max-width: 650px) {
+@media(max-width: 700px) {
     .assessment-dashboard {
-        padding: 9px;
+        padding: 12px;
     }
 
     .ad-kpis {
@@ -701,11 +734,43 @@
     .ad-search {
         width: 100%;
     }
+
+    .ad-heading h2 {
+        font-size: 23px;
+    }
+
+    .ad-heading p {
+        font-size: 13px;
+    }
+
+    .ad-kpi {
+        padding: 15px 12px;
+    }
+
+    .ad-kpi-value {
+        font-size: 27px;
+    }
+
+    .ad-table th {
+        font-size: 11px;
+    }
+
+    .ad-table td {
+        font-size: 12px;
+    }
 }
 
-@media(max-width: 380px) {
+@media(max-width: 420px) {
     .ad-kpis {
         grid-template-columns: 1fr;
+    }
+
+    .ad-nav a {
+        font-size: 12px;
+    }
+
+    .ad-heading h2 {
+        font-size: 21px;
     }
 }
 </style>
@@ -718,9 +783,7 @@
 
 <div class="ad-layout">
 
-    <!-- =================================
-         SIDEBAR
-    ================================== -->
+    <!-- SIDEBAR -->
 
     <aside class="ad-sidebar">
 
@@ -796,13 +859,11 @@
 
     </aside>
 
-    <!-- =================================
-         MAIN DASHBOARD
-    ================================== -->
+    <!-- MAIN DASHBOARD -->
 
     <main class="ad-main">
 
-        <!-- TOP HEADER -->
+        <!-- HEADER -->
 
         <div class="ad-topbar">
 
@@ -846,9 +907,7 @@
             Unlimited retries are allowed.
         </div>
 
-        <!-- =================================
-             KPI CARDS
-        ================================== -->
+        <!-- KPI CARDS -->
 
         <section class="ad-kpis">
 
@@ -908,9 +967,7 @@
 
         </section>
 
-        <!-- =================================
-             ANALYTICS CHARTS
-        ================================== -->
+        <!-- ANALYTICS CHARTS -->
 
         <section class="ad-grid">
 
@@ -997,9 +1054,7 @@
 
         </section>
 
-        <!-- =================================
-             PERFORMANCE OVERVIEW
-        ================================== -->
+        <!-- PERFORMANCE OVERVIEW -->
 
         <section class="ad-grid">
 
@@ -1159,9 +1214,7 @@
 
         </section>
 
-        <!-- =================================
-             CREATED ASSESSMENTS
-        ================================== -->
+        <!-- CREATED ASSESSMENTS -->
 
         <section class="ad-table-panel">
 
@@ -1299,9 +1352,7 @@
 
         </section>
 
-        <!-- =================================
-             RECENT STUDENT ATTEMPTS
-        ================================== -->
+        <!-- RECENT STUDENT ATTEMPTS -->
 
         <section class="ad-table-panel">
 
@@ -1461,6 +1512,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     Chart.defaults.font.family = "Arial, sans-serif";
+    Chart.defaults.font.size = 12;
     Chart.defaults.color = "#718096";
 
     /* PASS AND FAIL CHART */
@@ -1597,7 +1649,10 @@ document.addEventListener("DOMContentLoaded", function () {
                         beginAtZero: true,
 
                         ticks: {
-                            precision: 0
+                            precision: 0,
+                            font: {
+                                size: 12
+                            }
                         },
 
                         grid: {
@@ -1612,7 +1667,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                         ticks: {
                             font: {
-                                size: 9
+                                size: 12
                             }
                         }
                     }
