@@ -9,3 +9,4 @@ email-validator
 gunicorn
 psycopg[binary]
 openai
+python-docx
