@@ -10,3 +10,4 @@ gunicorn
 psycopg[binary]
 openai
 python-docx
+requests
